@@ -27,12 +27,14 @@ test('mobile menu works with keyboard and layouts do not overflow', async ({
 }) => {
   for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+    for (const path of ['/', '/products/', '/about/', '/contact/']) {
+      await page.goto(path);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }
   }
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/');
@@ -46,4 +48,10 @@ test('mobile menu works with keyboard and layouts do not overflow', async ({
 test('missing pages return 404', async ({ page }) => {
   const response = await page.goto('/missing-page/');
   expect(response?.status()).toBe(404);
+  await page.goto('/404.html');
+  await expect(
+    page.getByRole('heading', { name: /off the map/i }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: /return home/i }).click();
+  await expect(page).toHaveURL('/');
 });

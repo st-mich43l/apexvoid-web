@@ -11,11 +11,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Commands: `pnpm build`, `pnpm preview`, `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test`, and `pnpm test:e2e`. Install Chromium for browser tests with `pnpm exec playwright install chromium`. Browser tests use the production build, so run `pnpm build` first. To format files, run `pnpm format`.
+Commands: `pnpm build`, `pnpm preview`, `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:privacy`, and `pnpm test:e2e`. Install Chromium for browser tests with `pnpm exec playwright install chromium`. Browser tests use the production build, so run `pnpm build` first. To format files, run `pnpm format`.
 
 ## Configuration and content
 
-`src/config/site.ts` holds brand text, navigation and verified contact links. Contact links may be HTTPS URLs or `mailto:` addresses; do not add unverified destinations. `src/data/products.ts` is the typed product registry. Add a product with a name, category, description and visibility; lifecycle status and public HTTPS website, documentation and download links are optional. Never put secrets or private product details in this repository: filtering controls presentation, not confidentiality.
+`src/config/site.ts` holds brand text, navigation and verified contact links. Contact links may be HTTPS URLs or `mailto:` addresses; do not add unverified destinations. `src/data/products.ts` is the typed product registry. Add a product with a name, category, description and visibility; lifecycle status, product logo and screenshot, and public HTTPS website, documentation and download links are optional. Images require a local public path, descriptive alternative text, width and height. Never put secrets or private product details in this repository: filtering controls presentation, not confidentiality.
 
 `src/styles/global.css` holds the visual tokens and components. The current wordmark is typographic and can be replaced when official assets are supplied. Put public assets in `public/`, and supply meaningful alternative text and dimensions for content images.
 
@@ -47,3 +47,13 @@ The multi-stage image builds static files and serves them from unprivileged Ngin
 ## AV-WEB-2 integration
 
 Confirm the public domain, approved contact channels, official brand assets, and any public product URLs and lifecycle states. Then integrate the image with ApexVoid routing, the VPS and Ansible deployment library, add TLS at the edge, and define a container publishing and deployment workflow. This repository does not deploy or modify infrastructure. No license has been selected.
+
+## Local performance measurement
+
+On 9 December 2026, Lighthouse 13.7.0 audited a production-mode build served
+locally using Python's HTTP server and headless Chromium 159. The CLI used its
+default mobile emulation and simulated throttling (150 ms RTT, approximately
+1.6 Mbps and 4× CPU slowdown). One run measured performance 95, accessibility
+100, best practices 100 and SEO 100, with LCP 0.8 s and CLS 0. An earlier run
+on the same host measured performance 89, so treat these results as variable
+local measurements, not a guarantee for real users or a deployed environment.

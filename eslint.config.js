@@ -17,6 +17,8 @@ export default [
   { files: ['**/*.astro'], rules: { 'no-undef': 'off' } },
   {
     files: ['**/*.{js,mjs}'],
-    languageOptions: { globals: { process: 'readonly' } },
+    languageOptions: {
+      globals: { process: 'readonly', URL: 'readonly', console: 'readonly' },
+    },
   },
 ];

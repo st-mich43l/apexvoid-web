@@ -1,5 +1,5 @@
 ---
-import { site } from '../config/site';
+import { site, publicContactUrl } from '../config/site';
 import '../styles/global.css';
 interface Props {
   title: string;
@@ -12,6 +12,17 @@ const canonical = production
   ? new URL(Astro.url.pathname, import.meta.env.SITE).href
   : undefined;
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const contacts = site.contacts.filter((contact) =>
+  publicContactUrl(contact.href),
+);
+const github = contacts.find(
+  (contact) =>
+    contact.label.toLowerCase() === 'github' &&
+    publicExternalGithub(contact.href),
+);
+function publicExternalGithub(href: string) {
+  return href.startsWith('https://');
+}
 ---
 
 <!doctype html>
@@ -80,6 +91,11 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
                 </a>
               </li>
             ))}
+            {github && (
+              <li>
+                <a href={github.href}>GitHub ↗</a>
+              </li>
+            )}
           </ul>
         </nav>
         <a class="nav-cta" href="/contact/">
@@ -113,6 +129,18 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
             ))}
           </ul>
         </div>
+        {contacts.length > 0 && (
+          <div>
+            <span class="eyebrow">Connect</span>
+            <ul>
+              {contacts.map((contact) => (
+                <li>
+                  <a href={contact.href}>{contact.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div class="footer-note">
           <span class="eyebrow">Made for what’s next</span>
           <p>

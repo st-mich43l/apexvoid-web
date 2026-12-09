@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:privacy": "node tests/check-hidden-products.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
