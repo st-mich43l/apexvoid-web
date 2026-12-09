@@ -9,7 +9,29 @@ concurrency:
   group: apexvoid-web-production
   cancel-in-progress: false
 jobs:
+  credentials:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require repository deployment secrets
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          ANSIBLE_VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+        run: |
+          set -eu
+          missing=0
+          for name in DOCKERHUB_TOKEN ANSIBLE_VAULT_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing or inaccessible Actions secret: $name"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Configure repository Actions secrets (or grant this repository access to organization secrets). Environment-only secrets in the approval job do not reach the reusable deployment workflow."
+            exit 1
+          fi
   validate:
+    needs: credentials
     if: github.ref == 'refs/heads/master'
     uses: ./.github/workflows/ci.yml
   approval:

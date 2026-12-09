@@ -43,7 +43,14 @@ Builds default to preview: `noindex`, disallowing `robots.txt`, and no canonical
 
 The approved production image must use the build arguments above and join the existing external `routing` network as `apexvoid-web`, listening on port 8080 without publishing a host port. `deployment-template/docker-compose.yml.j2` is consumed by the existing `deploy_image` Ansible role. The corresponding Ansible project registration and reusable action changes must be merged before using `.github/workflows/release.yml`. The `production` environment applies any native GitHub environment protection rules configured by the owner. Configure required reviewers if manual approval is desired; without reviewers the validated master push deploys automatically. Verify branch protection and existing secrets before release.
 
-The release workflow runs automatically on pushes to `master` (including merged PRs) and also supports manual dispatch from `master`. It validates first, enters the `production` environment, builds with production metadata, scans before publishing, publishes a full commit tag, and passes the scanned registry digest to the existing Ansible deployment. It verifies public routes and existing public services afterwards. Review workflow and protection settings before use; no production deployment is performed by a pull request.
+The release requires two repository-level Actions secrets (or organization secrets explicitly available to this repository):
+
+- `DOCKERHUB_TOKEN`: Docker Hub access token for `mich43l` with permission to push `mich43l/apexvoid-web`.
+- `ANSIBLE_VAULT_PASSWORD`: the password for the existing `ansible-library` Vault.
+
+Configure them under repository Settings → Secrets and variables → Actions. Secrets scoped only to the `production` environment are not forwarded by the separate reusable-workflow caller. The release checks both secret names for nonempty values before building; it never prints their values. If either is missing, configure it and rerun the failed release from Actions or dispatch a new release on `master`.
+
+The release workflow runs automatically on pushes to `master` (including merged PRs) and also supports manual dispatch from `master`. After the credential preflight, it validates, enters the `production` environment, builds with production metadata, scans before publishing, publishes a full commit tag, and passes the scanned registry digest to the existing Ansible deployment. It verifies public routes and existing public services afterwards. Review workflow and protection settings before use; no production deployment is performed by a pull request.
 
 For rollback, before deployment record the current `apexvoid-web` image tag and digest, the website and Ansible revisions and the routing revision. If a release fails, retain logs, stop rollout and, when authorized, redeploy the previously approved image tag using the existing Ansible `project=apexvoid-web` and `image_tag` interface with the previous approved configuration revision. Verify website health and the other public services. Do not remove volumes or restart unrelated services. Rollback has not been exercised on production.
 
