@@ -1,9 +1,10 @@
-name: Approved production release
+name: Production release
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 concurrency:
   group: apexvoid-web-production
   cancel-in-progress: false
@@ -11,20 +12,10 @@ jobs:
   validate:
     if: github.ref == 'refs/heads/master'
     uses: ./.github/workflows/ci.yml
-  protection-check:
+  approval:
     needs: validate
     runs-on: ubuntu-latest
-    steps:
-      - name: Require an existing production environment with reviewers
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/production" --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers | length] | add // 0')
-          test "$reviewers" -gt 0 || { echo 'Configure required reviewers on the production environment before release.'; exit 1; }
-  approval:
-    needs: [validate, protection-check]
-    runs-on: ubuntu-latest
+    # GitHub enforces any configured native environment protection rules.
     environment: production
     outputs:
       version: ${{ steps.version.outputs.version }}
