@@ -1,59 +1,67 @@
-# ApexVoid website
+# ApexVoid Web
 
-The public gateway to the ApexVoid ecosystem. This repository builds a static, accessible website with Astro, TypeScript and Tailwind CSS. It does not include a backend or client framework.
+The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and Tailwind generate HTML without a client framework; Nginx serves the output as a non-root container. The application version is defined in `package.json`.
 
-## Development
+## Development and checks
 
-Use Node.js 22.12 or newer and pnpm 12.28.0 (the version is declared in `package.json`). Enable Corepack or install pnpm, then:
+Use Node.js 22.23.4 or later in the Node 22 line and pnpm 12.28.0. Enable Corepack, then:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
+pnpm format:check && pnpm lint && pnpm check && pnpm test
+pnpm test:privacy
+SITE_ENV=production SITE_URL=https://apexvoid.net pnpm build
+pnpm test:artifacts
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
-Commands: `pnpm build`, `pnpm preview`, `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:privacy`, and `pnpm test:e2e`. Install Chromium for browser tests with `pnpm exec playwright install chromium`. Browser tests use the production build, so run `pnpm build` first. To format files, run `pnpm format`.
-
-## Configuration and content
-
-`src/config/site.ts` holds brand text, navigation and verified contact links. Contact links may be HTTPS URLs or `mailto:` addresses; do not add unverified destinations. `src/data/products.ts` is the typed product registry. Add a product with a name, category, description and visibility; lifecycle status, product logo and screenshot, and public HTTPS website, documentation and download links are optional. Images require a local public path, descriptive alternative text, width and height. Never put secrets or private product details in this repository: filtering controls presentation, not confidentiality.
-
-`src/styles/global.css` holds the visual tokens and components. The current wordmark is typographic and can be replaced when official assets are supplied. Put public assets in `public/`, and supply meaningful alternative text and dimensions for content images.
-
-Preview builds deliberately emit `noindex` and a disallowing `robots.txt`, with no canonical URLs or sitemap. For an approved production origin, set `SITE_ENV=production` and `SITE_URL` to the verified HTTPS origin at build time (see `.env.example`); production builds reject a missing or malformed origin and generate canonical URLs and a sitemap. Environment variables must be passed to the build process, not only to the running container. Preview access should also be restricted at the hosting layer; robots directives are not access control.
-
-## Production and Docker
+Playwright serves the built files locally; it does not build them. Container checks require Docker:
 
 ```sh
-pnpm build
-pnpm preview
-# Preview configuration, served on localhost:8080
-docker compose up --build
-# Production metadata (replace with the verified origin)
-docker build --build-arg SITE_ENV=production --build-arg SITE_URL=https://your-domain.example -t apexvoid-web .
+docker build --build-arg SITE_ENV=production --build-arg SITE_URL=https://apexvoid.net \
+  --build-arg APP_VERSION="$(node -p 'require("./package.json").version')" -t apexvoid-web:check .
+scripts/test-container.sh apexvoid-web:check
 ```
 
-The multi-stage image builds static files and serves them from unprivileged Nginx on port 8080. Nginx returns a real 404 for missing routes, sends static security headers, and caches fingerprinted Astro assets. TLS and edge routing are responsibilities of the deployment environment.
+## Content and design
 
-## Structure
+`src/i18n/index.ts` defines the typed English and Vietnamese dictionaries and route helpers. English URLs remain at `/`; Vietnamese routes use `/vi/`. Add every new translation in both dictionaries; unit tests check dictionary shape and nonempty content. Shared page views live in `src/views`, and route wrappers in `src/pages` avoid duplicated page bodies. The language selector retains the current page, query and fragment when JavaScript is enabled.
 
-- `src/pages`: static routes and robots endpoint.
-- `src/layouts`, `src/components`: shared layout and presentation.
-- `src/config`, `src/data`: site settings and typed product registry.
-- `src/styles`: visual tokens and responsive styling.
-- `public`: static assets.
-- `tests`: unit and browser tests.
-- `docker`, `.github/workflows`: runtime and CI configuration.
+`src/data/products.ts` holds the typed registry. Give each public product a unique ID and slug, localized text, visibility, order and featured state. Add only verified public links and facts. Public products produce localized detail routes; private, unlisted and archived entries are excluded. Never store secrets, personal financial details, or private operational data in this public repository: visibility is not access control.
 
-## AV-WEB-2 integration
+`src/data/updates.ts` holds intentionally curated updates with ISO dates, visibility and both translations. No public entries are currently configured, so updates routes and navigation are absent. The privacy fixture test builds an isolated copy with hidden data and checks generated files. Do not publish unverified announcements.
 
-Confirm the public domain, approved contact channels, official brand assets, and any public product URLs and lifecycle states. Then integrate the image with ApexVoid routing, the VPS and Ansible deployment library, add TLS at the edge, and define a container publishing and deployment workflow. This repository does not deploy or modify infrastructure. No license has been selected.
+Brand colors, typography and responsive styles are in `src/styles/global.css`. The wordmark and generated social image use temporary typography; replace them only with approved official brand assets. Local images need localized descriptive alt text and intrinsic dimensions. The Photobooth frame-selection image is an optimized copy of the simulated screenshot published in the Photobooth website repository (`webpage` branch); it depicts test content, not physical hardware acceptance.
 
-## Local performance measurement
+## SEO and environment
 
-On 9 December 2026, Lighthouse 13.7.0 audited a production-mode build served
-locally using Python's HTTP server and headless Chromium 159. The CLI used its
-default mobile emulation and simulated throttling (150 ms RTT, approximately
-1.6 Mbps and 4× CPU slowdown). One run measured performance 95, accessibility
-100, best practices 100 and SEO 100, with LCP 0.8 s and CLS 0. An earlier run
-on the same host measured performance 89, so treat these results as variable
-local measurements, not a guarantee for real users or a deployed environment.
+Builds default to preview: `noindex`, disallowing `robots.txt`, and no canonical URLs or sitemap. Production requires `SITE_ENV=production` and `SITE_URL=https://apexvoid.net` **at build time**; runtime variables cannot alter static metadata. The production build emits canonical and reciprocal hreflang links, social metadata, sitemap and indexable robots directives. Robots directives are not access controls. See `.env.example`.
+
+## Deployment and operations
+
+The approved production image must use the build arguments above and join the existing external `routing` network as `apexvoid-web`, listening on port 8080 without publishing a host port. `deployment-template/docker-compose.yml.j2` is consumed by the existing `deploy_image` Ansible role. The corresponding Ansible project registration and reusable action changes must be merged before using `.github/workflows/release.yml`. Configure the GitHub `production` environment with required reviewers and verify branch protection and existing secrets before dispatching a release; an unprotected environment is not an approval gate.
+
+The release workflow is manual, validates first, requests the `production` environment, builds with production metadata, scans before publishing, publishes a full commit tag, and passes the scanned registry digest to the existing Ansible deployment. It verifies public routes and existing public services afterwards. Review workflow and protection settings before use; no production deployment is performed by a pull request.
+
+For rollback, before deployment record the current `apexvoid-web` image tag and digest, the website and Ansible revisions and the routing revision. If a release fails, retain logs, stop rollout and, when authorized, redeploy the previously approved image tag using the existing Ansible `project=apexvoid-web` and `image_tag` interface with the previous approved configuration revision. Verify website health and the other public services. Do not remove volumes or restart unrelated services. Rollback has not been exercised on production.
+
+Routing handles TLS and HTTP-to-HTTPS redirects. Verify DNS, certificate coverage and renewal and the existing product services before and after release. If the apex returns 502, check that the website container is healthy on the shared network under the expected alias. Do not change email or DNS records as part of the website deployment.
+
+No tracking, analytics, form submission, cookies or backend are introduced by this site. No official logo, public contact channel, or legal text has been approved; the contact page does not invent one. The repository has no selected license.
+
+## Local audit record
+
+On 9 December 2026, Lighthouse 13.7.0 audited the production build served on
+localhost with headless Chromium 159, default mobile emulation and simulated
+throttling (150 ms RTT, approximately 1.6 Mbps, 4× CPU slowdown). One run
+measured performance 100, accessibility 100, best practices 100, SEO 100,
+LCP 0.9 s and CLS 0. These are laboratory measurements and vary with the host;
+they do not establish field INP or WCAG conformance. The automated browser
+suite runs axe checks and keyboard interaction across the published routes.
+
+The Docker build upgrades runtime Alpine packages to pick up security fixes.
+Because the base image tags and Alpine package repository can change, identical
+source revisions are not guaranteed to produce byte-identical images. Record
+and deploy the scanned image digest; do not treat a rebuild as the same artifact.

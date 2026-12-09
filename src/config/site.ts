@@ -3,10 +3,10 @@ export const site = {
   tagline: 'Beyond Boundaries. Into the Void.',
   description: 'Independent technology, engineered with purpose.',
   navigation: [
-    { label: 'Home', href: '/' },
-    { label: 'Products', href: '/products/' },
-    { label: 'About', href: '/about/' },
-    { label: 'Contact', href: '/contact/' },
+    { key: 'home', href: '/' },
+    { key: 'products', href: '/products/' },
+    { key: 'about', href: '/about/' },
+    { key: 'contact', href: '/contact/' },
   ],
   // Add only verified public contact destinations.
   contacts: [] as { label: string; href: string }[],

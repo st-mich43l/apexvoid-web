@@ -6,6 +6,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  existsSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -26,7 +27,15 @@ try {
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'), 'dir');
   appendFileSync(
     join(dir, 'src/data/products.ts'),
-    `\nproducts.push({name: '${sentinel}', category: '${sentinel}', description: '${sentinel}', visible: false});\n`,
+    `\nproducts.push({...products[0], id: '${sentinel}', name: '${sentinel}', visibility: 'private'}); products.push({...products[0], id: '${sentinel}', name: '${sentinel}', visibility: 'unlisted'});\n`,
+  );
+  appendFileSync(
+    join(dir, 'src/data/updates.ts'),
+    `\nupdates.push({slug: '${sentinel}', published: '2026-01-01', visibility: 'draft', content: {en: {title:'${sentinel}', summary:'${sentinel}', body:'${sentinel}'}, vi: {title:'${sentinel}', summary:'${sentinel}', body:'${sentinel}'}}});\n`,
+  );
+  appendFileSync(
+    join(dir, 'src/data/updates.ts'),
+    `\nupdates.push({slug: 'fixture-update', published: '2026-01-01', visibility: 'public', content: {en: {title:'Fixture update', summary:'Fixture summary', body:'Fixture body'}, vi: {title:'Tin thử nghiệm', summary:'Tóm tắt thử nghiệm', body:'Nội dung thử nghiệm'}}});\n`,
   );
   const build = spawnSync(
     process.execPath,
@@ -48,6 +57,15 @@ try {
     }
   }
   inspect(join(dir, 'dist'));
+  for (const path of [
+    'updates/index.html',
+    'updates/fixture-update/index.html',
+    'vi/updates/index.html',
+    'vi/updates/fixture-update/index.html',
+  ]) {
+    if (!existsSync(join(dir, 'dist', path)))
+      throw new Error(`Published update route missing: ${path}`);
+  }
   console.log('Hidden product data is absent from the generated public files.');
 } finally {
   rmSync(dir, { recursive: true, force: true });

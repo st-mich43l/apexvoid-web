@@ -1,0 +1,26 @@
+{# Rendered by ansible-library deploy_image; image_tag is the approved immutable commit tag. #}
+services:
+  apexvoid-web:
+    image: "{{ registry_namespace }}/apexvoid-web{{ '@' if image_tag.startswith('sha256:') else ':' }}{{ image_tag }}"
+    container_name: apexvoid-web
+    expose:
+      - "8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - routing
+
+networks:
+  routing:
+    name: "{{ routing_network | default('routing') }}"
+    external: true

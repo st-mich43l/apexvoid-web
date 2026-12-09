@@ -1,22 +1,31 @@
+---
+import { dictionaries, localePath, type Locale } from '../i18n';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = dictionaries[locale].cta;
+---
+
 <section class="cta-section">
   <div class="shell cta-inner">
     <div>
       <span class="eyebrow">
-        <span class="dot"></span> The next chapter
+        <span class="dot"></span> {t.eyebrow}
       </span>
       <h2>
-        Good ideas deserve
+        {t.first}
         <br />
-        <em>to go further.</em>
+        <em>{t.second}</em>
       </h2>
     </div>
     <div>
-      <p>Explore the ecosystem or get to know the thinking behind it.</p>
-      <a class="button primary" href="/products/">
-        Explore products <span>↗</span>
+      <p>{t.text}</p>
+      <a class="button primary" href={localePath(locale, '/products/')}>
+        {t.primary} <span>↗</span>
       </a>
-      <a class="text-link" href="/contact/">
-        Get in touch <span>↗</span>
+      <a class="text-link" href={localePath(locale, '/contact/')}>
+        {t.secondary} <span>↗</span>
       </a>
     </div>
   </div>

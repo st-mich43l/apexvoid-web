@@ -1,0 +1,79 @@
+name: Approved production release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: apexvoid-web-production
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/ci.yml
+  protection-check:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require an existing production environment with reviewers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/production" --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers | length] | add // 0')
+          test "$reviewers" -gt 0 || { echo 'Configure required reviewers on the production environment before release.'; exit 1; }
+  approval:
+    needs: [validate, protection-check]
+    runs-on: ubuntu-latest
+    environment: production
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify existing public services before release
+        run: |
+          set -eu
+          for host in photobooth.apexvoid.net trading.apexvoid.net ledger.apexvoid.net; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$host/")
+            echo "$host: $code" >> "$GITHUB_STEP_SUMMARY"
+            test "$code" = 200
+          done
+      - id: version
+        run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+  release:
+    needs: [validate, approval]
+    uses: st-mich43l/action-library/.github/workflows/build-push-deploy.yml@f2e42aa87dff492384af3e0a7a67f184ffc7abc1
+    with:
+      project: apexvoid-web
+      registry-namespace: mich43l
+      ansible-library-ref: ba9976d218c02d9c8e6829472a0ffeb3ad2a1bc7
+      full-sha-tag: true
+      deploy-by-digest: true
+      scan-image: true
+      build-args: |
+        SITE_ENV=production
+        SITE_URL=https://apexvoid.net
+        APP_VERSION=${{ needs.approval.outputs.version }}
+      images: '[{"name":"apexvoid-web","context":".","dockerfile":"Dockerfile"}]'
+    secrets:
+      registry-token: ${{ secrets.DOCKERHUB_TOKEN }}
+      vault-password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+  smoke:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify website and existing public services
+        run: |
+          set -eu
+          for path in / /vi/ /products/ /vi/products/ /products/photobooth/ /vi/products/photobooth/ /about/ /vi/about/ /contact/ /vi/contact/ /robots.txt /sitemap-index.xml; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://apexvoid.net$path")
+            test "$code" = 200 || { echo "$path returned $code"; exit 1; }
+          done
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://apexvoid.net/nonexistent-release-check/)
+          test "$code" = 404
+          location=$(curl -sSI --max-time 20 http://apexvoid.net/ | tr -d '\r' | grep -i '^location:')
+          case "$location" in *https://apexvoid.net/*) ;; *) echo "Unexpected redirect: $location"; exit 1;; esac
+          for host in photobooth.apexvoid.net trading.apexvoid.net ledger.apexvoid.net; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$host/")
+            test "$code" = 200 || { echo "$host returned $code"; exit 1; }
+          done

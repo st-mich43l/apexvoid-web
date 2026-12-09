@@ -1,36 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
-import ProductList from '../components/ProductList.astro';
-import CTA from '../components/CTA.astro';
+import SitePage from '../views/SitePage.astro';
 ---
 
-<Base
-  title="Products"
-  description="Explore the ApexVoid ecosystem of creative software, trading technology, and personal finance tools."
->
-  <section class="page-hero shell">
-    <span class="eyebrow">
-      <span class="dot"></span> The ecosystem / 01
-    </span>
-    <h1>
-      Ideas made
-      <br />
-      <em>useful.</em>
-    </h1>
-    <p>
-      A collection of independent products, connected by a belief that
-      technology should have a clear purpose.
-    </p>
-  </section>
-  <section class="section page-products">
-    <div class="shell">
-      <h2 class="sr-only">Our products</h2>
-      <div class="mini-heading">
-        <span>OUR PRODUCTS</span>
-        <span>EXPLORE THE ECOSYSTEM ↓</span>
-      </div>
-      <ProductList />
-    </div>
-  </section>
-  <CTA />
-</Base>
+<SitePage locale="en" page="products" />

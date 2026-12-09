@@ -743,3 +743,36 @@ footer {
   height: auto;
   margin-top: 24px;
 }
+.locale-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.locale-switch a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.locale-switch a[aria-current='true'] {
+  color: var(--text);
+  font-weight: 700;
+}
+@media (max-width: 800px) {
+  .nav-wrap {
+    gap: 12px;
+  }
+  .menu-toggle {
+    margin-left: auto;
+  }
+}
+.page-hero h1,
+.hero h1 {
+  overflow-wrap: anywhere;
+}
+.update-body {
+  max-width: 720px;
+  margin-top: 40px;
+  white-space: pre-line;
+}

@@ -1,0 +1,19 @@
+---
+import UpdatePage from '../../../views/UpdatePage.astro';
+import { updates, publicUpdates } from '../../../data/updates';
+export function getStaticPaths() {
+  const entries = publicUpdates(updates);
+  return entries.length
+    ? [
+        { params: { slug: undefined }, props: { update: undefined } },
+        ...entries.map((update) => ({
+          params: { slug: update.slug },
+          props: { update },
+        })),
+      ]
+    : [];
+}
+const { update } = Astro.props;
+---
+
+<UpdatePage locale="vi" update={update} />

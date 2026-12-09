@@ -2,6 +2,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_call:
 permissions:
   contents: read
 concurrency:
@@ -18,12 +19,26 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --prod
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm check
       - run: pnpm test
       - run: pnpm test:privacy
       - run: pnpm build
+        env:
+          SITE_ENV: production
+          SITE_URL: https://apexvoid.net
+      - run: pnpm test:artifacts
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
-      - run: docker build -t apexvoid-web:ci .
+      - run: docker build --build-arg SITE_ENV=production --build-arg SITE_URL=https://apexvoid.net --build-arg APP_VERSION="$(node -p 'require("./package.json").version')" -t apexvoid-web:ci .
+      - run: scripts/test-container.sh apexvoid-web:ci
+      - name: Scan production image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: apexvoid-web:ci
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true

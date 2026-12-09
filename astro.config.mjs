@@ -12,6 +12,8 @@ if (production && !isValidProductionOrigin(site)) {
 }
 export default defineConfig({
   site: production ? site : undefined,
-  integrations: production ? [sitemap()] : [],
+  integrations: production
+    ? [sitemap({ filter: (page) => !/\/404(?:\.html|\/)?$/.test(page) })]
+    : [],
   vite: { plugins: [tailwindcss()] },
 });

@@ -1,24 +1,35 @@
 ---
-import { products, visibleProducts } from '../data/products';
 import { publicExternalUrl } from '../config/site';
+import { products, visibleProducts } from '../data/products';
+import { dictionaries, localePath, type Locale } from '../i18n';
+interface Props {
+  locale: Locale;
+  featured?: boolean;
+}
+const { locale, featured = false } = Astro.props;
+const list = visibleProducts(products).filter(
+  (product) => !featured || product.featured,
+);
+const t = dictionaries[locale];
 ---
 
 <div class="product-list">
-  {visibleProducts(products).map((product, i) => (
+  {list.map((product, i) => (
     <article class="product-row">
       <div class="product-number">
-        0{i + 1} <span> / 0{visibleProducts(products).length}</span>
+        {String(i + 1).padStart(2, '0')}{' '}
+        <span> / {String(list.length).padStart(2, '0')}</span>
       </div>
       <div class="product-main">
         <div class="product-category">
-          {product.category}
-          {product.status && ` · ${product.status}`}
+          {product.content[locale].category}
+          {product.status && ` · ${t.product.status[product.status]}`}
         </div>
         {product.logo && (
           <img
             class="product-logo"
             src={product.logo.src}
-            alt={product.logo.alt}
+            alt={product.logo.alt[locale]}
             width={product.logo.width}
             height={product.logo.height}
             loading="lazy"
@@ -26,32 +37,25 @@ import { publicExternalUrl } from '../config/site';
           />
         )}
         <h3>{product.name}</h3>
-        <p>{product.description}</p>
-        {product.screenshot && (
+        <p>{product.content[locale].short}</p>
+        {product.cover && (
           <img
             class="product-screenshot"
-            src={product.screenshot.src}
-            alt={product.screenshot.alt}
-            width={product.screenshot.width}
-            height={product.screenshot.height}
+            src={product.cover.src}
+            alt={product.cover.alt[locale]}
+            width={product.cover.width}
+            height={product.cover.height}
             loading="lazy"
             decoding="async"
           />
         )}
       </div>
       <div class="product-links">
-        {(
-          [
-            ['Website', product.website],
-            ['Documentation', product.documentation],
-            ['Download', product.download],
-          ] as const
-        ).map(
-          ([label, value]) =>
-            value &&
-            publicExternalUrl(value) && (
-              <a href={publicExternalUrl(value)}>{label} ↗</a>
-            ),
+        <a href={localePath(locale, `/products/${product.slug}/`)}>
+          {t.product.details} ↗
+        </a>
+        {product.website && publicExternalUrl(product.website) && (
+          <a href={publicExternalUrl(product.website)}>{t.product.website} ↗</a>
         )}
       </div>
     </article>
