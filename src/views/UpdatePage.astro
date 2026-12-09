@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { localePath, type Locale } from '../i18n';
+import { publicUpdates, updates, type Update } from '../data/updates';
+interface Props {
+  locale: Locale;
+  update?: Update;
+}
+const { locale, update } = Astro.props;
+const isVi = locale === 'vi';
+const heading = isVi ? 'Tin mới' : 'Updates';
+const description = isVi
+  ? 'Tin tức và cập nhật sản phẩm từ ApexVoid.'
+  : 'Product news and developments from ApexVoid.';
+const entries = publicUpdates(updates);
+---
+
+<Base
+  locale={locale}
+  title={update?.content[locale].title ?? heading}
+  description={update?.content[locale].summary ?? description}
+>
+  <section class="page-hero shell">
+    <span class="eyebrow">
+      <span class="dot"></span> {heading}
+    </span>
+    {update ? (
+      <>
+        <h1>{update.content[locale].title}</h1>
+        <p>{update.content[locale].summary}</p>
+        <p>
+          <time datetime={update.published}>{update.published}</time>
+        </p>
+        <div class="about-copy update-body">
+          <p>{update.content[locale].body}</p>
+        </div>
+        <a class="text-link" href={localePath(locale, '/updates/')}>
+          {isVi ? 'Tất cả tin mới' : 'All updates'} ↗
+        </a>
+      </>
+    ) : (
+      <>
+        <h1>{heading}</h1>
+        <div class="product-list">
+          {entries.map((item) => (
+            <article class="product-row">
+              <time datetime={item.published}>{item.published}</time>
+              <div class="product-main">
+                <h2>{item.content[locale].title}</h2>
+                <p>{item.content[locale].summary}</p>
+                <a
+                  class="text-link"
+                  href={localePath(locale, `/updates/${item.slug}/`)}
+                >
+                  {isVi ? 'Đọc thêm' : 'Read more'} ↗
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </>
+    )}
+  </section>
+</Base>

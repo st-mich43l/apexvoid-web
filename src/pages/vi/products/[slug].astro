@@ -1,0 +1,13 @@
+---
+import ProductPage from '../../../views/ProductPage.astro';
+import { products, visibleProducts } from '../../../data/products';
+export function getStaticPaths() {
+  return visibleProducts(products).map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+const { product } = Astro.props;
+---
+
+<ProductPage locale="vi" product={product} />

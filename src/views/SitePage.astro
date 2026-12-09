@@ -1,0 +1,250 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductList from '../components/ProductList.astro';
+import CTA from '../components/CTA.astro';
+import { site, publicContactUrl } from '../config/site';
+import { dictionaries, localePath, type Locale, type Page } from '../i18n';
+interface Props {
+  locale: Locale;
+  page: Page;
+}
+const { locale, page } = Astro.props;
+const t = dictionaries[locale];
+const contacts = site.contacts.filter((contact) =>
+  publicContactUrl(contact.href),
+);
+---
+
+<Base
+  locale={locale}
+  title={t.metadata[page].title}
+  description={t.metadata[page].description}
+  noAlternate={page === 'notFound'}
+>
+  {page === 'home' && (
+    <>
+      <section class="hero">
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="planet"></div>
+          <div class="cross cross-one">+</div>
+          <div class="cross cross-two">+</div>
+        </div>
+        <div class="shell hero-content">
+          <div class="eyebrow hero-kicker">
+            <span class="dot"></span> {t.hero.kicker}
+            <span class="kicker-line"></span>
+            {t.hero.label}
+          </div>
+          <h1>
+            {t.hero.headline}
+            <br />
+            <em>{t.hero.second}</em>
+          </h1>
+          <p>{t.hero.description}</p>
+          <div class="hero-actions">
+            <a class="button primary" href={localePath(locale, '/products/')}>
+              {t.hero.primary} <span>↗</span>
+            </a>
+            <a class="button secondary" href={localePath(locale, '/about/')}>
+              {t.hero.secondary} <span>→</span>
+            </a>
+          </div>
+        </div>
+        <div class="shell hero-bottom">
+          <span>01 / APEXVOID</span>
+          <span>{t.hero.scroll}</span>
+        </div>
+      </section>
+      <section class="section ecosystem">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">
+                <span class="dot"></span> {t.ecosystem.eyebrow}
+              </span>
+              <h2>
+                {t.ecosystem.line1}
+                <br />
+                <em>{t.ecosystem.line2}</em>
+              </h2>
+            </div>
+            <div>
+              <p>{t.ecosystem.description}</p>
+              <a class="text-link" href={localePath(locale, '/products/')}>
+                {t.ecosystem.all} <span>↗</span>
+              </a>
+            </div>
+          </div>
+          <ProductList locale={locale} featured />
+        </div>
+      </section>
+      <section class="section philosophy">
+        <div class="shell philosophy-grid">
+          <div>
+            <span class="eyebrow">
+              <span class="dot"></span> {t.approach.eyebrow}
+            </span>
+            <h2>
+              {t.approach.line1}
+              <br />
+              <em>{t.approach.line2}</em>
+            </h2>
+            <p class="lead">{t.approach.description}</p>
+            <a class="text-link" href={localePath(locale, '/about/')}>
+              {t.approach.link} <span>↗</span>
+            </a>
+          </div>
+          <div class="principles">
+            {t.approach.principles.map((item, i) => (
+              <div>
+                <span>0{i + 1}</span>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section class="statement">
+        <div class="shell statement-inner">
+          <span class="eyebrow">
+            <span class="dot"></span> {t.statement.eyebrow}
+          </span>
+          <p>
+            {t.statement.first}
+            <br />
+            {t.statement.second}
+            <br />
+            <em>{t.statement.third}</em>
+          </p>
+          <a class="text-link" href={localePath(locale, '/about/')}>
+            {t.statement.link} <span>↗</span>
+          </a>
+        </div>
+      </section>
+      <CTA locale={locale} />
+    </>
+  )}
+  {page === 'products' && (
+    <>
+      <section class="page-hero shell">
+        <span class="eyebrow">
+          <span class="dot"></span> {t.ecosystem.eyebrow}
+        </span>
+        <h1>
+          {t.productsPage.first}
+          <br />
+          <em>{t.productsPage.second}</em>
+        </h1>
+        <p>{t.productsPage.intro}</p>
+      </section>
+      <section class="section page-products">
+        <div class="shell">
+          <h2 class="sr-only">{t.ecosystem.ourProducts}</h2>
+          <div class="mini-heading">
+            <span>{t.ecosystem.ourProducts}</span>
+            <span>{t.ecosystem.explore}</span>
+          </div>
+          <ProductList locale={locale} />
+        </div>
+      </section>
+      <CTA locale={locale} />
+    </>
+  )}
+  {page === 'about' && (
+    <>
+      <section class="page-hero shell">
+        <span class="eyebrow">
+          <span class="dot"></span> {t.about.eyebrow}
+        </span>
+        <h1>
+          {t.about.first}
+          <br />
+          <em>{t.about.second}</em>
+        </h1>
+        <p>{t.about.intro}</p>
+      </section>
+      <section class="section philosophy">
+        <div class="shell philosophy-grid">
+          <div>
+            <span class="eyebrow">
+              <span class="dot"></span> {t.about.vision}
+            </span>
+            <h2>
+              {t.about.visionFirst}
+              <br />
+              <em>{t.about.visionSecond}</em>
+            </h2>
+          </div>
+          <div class="about-copy">
+            <p>{t.about.paragraph1}</p>
+            <p>{t.about.paragraph2}</p>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="shell">
+          <span class="eyebrow">
+            <span class="dot"></span> {t.about.valuesLabel}
+          </span>
+          <h2 class="sr-only">{t.about.valuesLabel}</h2>
+          <div class="values">
+            {t.about.values.map((item, i) => (
+              <div>
+                <span>0{i + 1}</span>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <CTA locale={locale} />
+    </>
+  )}
+  {page === 'contact' && (
+    <section class="page-hero shell contact-hero">
+      <span class="eyebrow">
+        <span class="dot"></span> {t.contact.eyebrow}
+      </span>
+      <h1>
+        {t.contact.first}
+        <br />
+        <em>{t.contact.second}</em>
+      </h1>
+      <p>{t.contact.intro}</p>
+      <div class="contact-links">
+        {contacts.length ? (
+          contacts.map((contact) => (
+            <a class="button primary" href={contact.href}>
+              {contact.label} ↗
+            </a>
+          ))
+        ) : (
+          <p>{t.contact.unavailable}</p>
+        )}
+        <a class="text-link" href={localePath(locale, '/products/')}>
+          {t.hero.primary} <span>↗</span>
+        </a>
+      </div>
+    </section>
+  )}
+  {page === 'notFound' && (
+    <section class="page-hero shell error-page">
+      <span class="eyebrow">
+        <span class="dot"></span> {t.error.eyebrow}
+      </span>
+      <h1>
+        {t.error.first}
+        <br />
+        <em>{t.error.second}</em>
+      </h1>
+      <p>{t.error.text}</p>
+      <a class="button primary" href={localePath(locale)}>
+        {t.error.back} <span>↗</span>
+      </a>
+    </section>
+  )}
+</Base>

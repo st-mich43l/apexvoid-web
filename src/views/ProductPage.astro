@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import { dictionaries, localePath, type Locale } from '../i18n';
+import { publicExternalUrl } from '../config/site';
+import type { Product } from '../data/products';
+interface Props {
+  locale: Locale;
+  product: Product;
+}
+const { locale, product } = Astro.props;
+const t = dictionaries[locale];
+const content = product.content[locale];
+---
+
+<Base
+  locale={locale}
+  title={product.seo?.[locale]?.title ?? product.name}
+  description={product.seo?.[locale]?.description ?? content.short}
+>
+  <section class="page-hero shell">
+    <span class="eyebrow">
+      <span class="dot"></span> {content.category}
+    </span>
+    <h1>{product.name}</h1>
+    <p>{content.description}</p>
+    <div class="hero-actions">
+      {product.website && publicExternalUrl(product.website) && (
+        <a class="button primary" href={publicExternalUrl(product.website)}>
+          {t.product.official} <span>↗</span>
+        </a>
+      )}
+      <a class="button secondary" href={localePath(locale, '/products/')}>
+        {t.product.back} <span>→</span>
+      </a>
+    </div>
+    {product.cover && (
+      <img
+        class="product-screenshot"
+        src={product.cover.src}
+        alt={product.cover.alt[locale]}
+        width={product.cover.width}
+        height={product.cover.height}
+        loading="lazy"
+        decoding="async"
+      />
+    )}
+  </section>
+  <section class="section philosophy">
+    <div class="shell philosophy-grid">
+      <div>
+        <span class="eyebrow">
+          <span class="dot"></span> {t.product.features}
+        </span>
+        <h2>{product.name}</h2>
+        <p class="lead">
+          {t.product.platform}: {product.platforms?.join(', ')}
+        </p>
+      </div>
+      <div class="principles">
+        {content.features.map((feature, i) => (
+          <div>
+            <span>0{i + 1}</span>
+            <h3>{feature}</h3>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  {(product.documentation || product.download || product.repository) && (
+    <section class="section">
+      <div class="shell product-links">
+        {(
+          [
+            [t.product.documentation, product.documentation],
+            [t.product.download, product.download],
+            [t.product.repository, product.repository],
+          ] as const
+        ).map(
+          ([label, url]) =>
+            url &&
+            publicExternalUrl(url) && (
+              <a class="text-link" href={publicExternalUrl(url)}>
+                {label} ↗
+              </a>
+            ),
+        )}
+      </div>
+    </section>
+  )}
+  {product.screenshots?.length && (
+    <section class="section">
+      <div class="shell">
+        <h2>{t.product.screenshots}</h2>
+        {product.screenshots.map((image) => (
+          <img
+            class="product-screenshot"
+            src={image.src}
+            alt={image.alt[locale]}
+            width={image.width}
+            height={image.height}
+            loading="lazy"
+            decoding="async"
+          />
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

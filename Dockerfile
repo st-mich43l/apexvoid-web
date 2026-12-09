@@ -9,7 +9,13 @@ ARG SITE_URL
 RUN SITE_ENV="$SITE_ENV" SITE_URL="$SITE_URL" pnpm build
 
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
+USER root
+RUN apk upgrade --no-cache
+USER 101
+ARG APP_VERSION
+LABEL org.opencontainers.image.title="ApexVoid Web" org.opencontainers.image.version="$APP_VERSION"
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
