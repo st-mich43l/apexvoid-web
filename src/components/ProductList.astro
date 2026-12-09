@@ -1,0 +1,40 @@
+---
+import { products, visibleProducts } from '../data/products';
+import { publicExternalUrl } from '../config/site';
+---
+
+<div class="product-list">
+  {visibleProducts(products).map((product, i) => (
+    <article class="product-row">
+      <div class="product-number">
+        0{i + 1} <span> / 0{visibleProducts(products).length}</span>
+      </div>
+      <div class="product-main">
+        <div class="product-category">
+          {product.category}
+          {product.status && ` · ${product.status}`}
+        </div>
+        <h3>{product.name}</h3>
+        <p>{product.description}</p>
+      </div>
+      <div class="product-links">
+        {(
+          [
+            ['Website', product.website],
+            ['Documentation', product.documentation],
+            ['Download', product.download],
+          ] as const
+        ).map(
+          ([label, value]) =>
+            value &&
+            publicExternalUrl(value) && (
+              <a href={publicExternalUrl(value)}>{label} ↗</a>
+            ),
+        )}
+      </div>
+      <span class="product-arrow" aria-hidden="true">
+        ↗
+      </span>
+    </article>
+  ))}
+</div>
