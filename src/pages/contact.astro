@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, publicExternalUrl } from '../config/site';
+const contacts = site.contacts.filter(
+  (contact) =>
+    contact.href.startsWith('mailto:') || publicExternalUrl(contact.href),
+);
+---
+
+<Base
+  title="Contact"
+  description="Connect with ApexVoid and explore the technology behind the brand."
+>
+  <section class="page-hero shell contact-hero">
+    <span class="eyebrow">
+      <span class="dot"></span> Contact / 03
+    </span>
+    <h1>
+      Let’s make
+      <br />
+      <em>something matter.</em>
+    </h1>
+    <p>
+      Interested in the ideas behind ApexVoid? Explore the ecosystem and learn
+      more about our approach.
+    </p>
+    <div class="contact-links">
+      {contacts.length > 0 ? (
+        contacts.map((contact) => (
+          <a class="button primary" href={contact.href}>
+            {contact.label} ↗
+          </a>
+        ))
+      ) : (
+        <p>Public contact channels will be shared here when available.</p>
+      )}
+      <a class="text-link" href="/products/">
+        Explore products <span>↗</span>
+      </a>
+    </div>
+  </section>
+</Base>
