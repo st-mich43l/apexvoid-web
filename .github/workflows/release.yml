@@ -42,12 +42,13 @@ jobs:
         run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
   release:
     needs: [validate, approval]
-    uses: st-mich43l/action-library/.github/workflows/build-push-deploy.yml@eb47f6a724dc814b1a43d2d9e9d5933b7da3c77d
+    uses: st-mich43l/action-library/.github/workflows/build-push-deploy.yml@f2e42aa87dff492384af3e0a7a67f184ffc7abc1
     with:
       project: apexvoid-web
       registry-namespace: mich43l
       ansible-library-ref: ba9976d218c02d9c8e6829472a0ffeb3ad2a1bc7
       full-sha-tag: true
+      deploy-by-digest: true
       scan-image: true
       build-args: |
         SITE_ENV=production

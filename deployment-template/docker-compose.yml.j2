@@ -1,7 +1,7 @@
 {# Rendered by ansible-library deploy_image; image_tag is the approved immutable commit tag. #}
 services:
   apexvoid-web:
-    image: "{{ registry_namespace }}/apexvoid-web:{{ image_tag }}"
+    image: "{{ registry_namespace }}/apexvoid-web{{ '@' if image_tag.startswith('sha256:') else ':' }}{{ image_tag }}"
     container_name: apexvoid-web
     expose:
       - "8080"
