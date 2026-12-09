@@ -22,3 +22,8 @@ export function publicExternalUrl(value: string): string | undefined {
     return undefined;
   }
 }
+
+export function publicContactUrl(value: string): string | undefined {
+  if (/^mailto:[^\s@?&#]+@[^\s@?&#]+$/i.test(value)) return value;
+  return publicExternalUrl(value);
+}

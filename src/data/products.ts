@@ -1,11 +1,19 @@
 export type ProductStatus =
   'Development' | 'Preview' | 'Available' | 'Archived';
+export interface ProductImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
 export interface Product {
   name: string;
   category: string;
   description: string;
   visible: boolean;
   status?: ProductStatus;
+  logo?: ProductImage;
+  screenshot?: ProductImage;
   website?: string;
   documentation?: string;
   download?: string;

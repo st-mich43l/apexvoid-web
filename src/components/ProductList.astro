@@ -14,8 +14,30 @@ import { publicExternalUrl } from '../config/site';
           {product.category}
           {product.status && ` · ${product.status}`}
         </div>
+        {product.logo && (
+          <img
+            class="product-logo"
+            src={product.logo.src}
+            alt={product.logo.alt}
+            width={product.logo.width}
+            height={product.logo.height}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
         <h3>{product.name}</h3>
         <p>{product.description}</p>
+        {product.screenshot && (
+          <img
+            class="product-screenshot"
+            src={product.screenshot.src}
+            alt={product.screenshot.alt}
+            width={product.screenshot.width}
+            height={product.screenshot.height}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
       </div>
       <div class="product-links">
         {(
@@ -32,9 +54,6 @@ import { publicExternalUrl } from '../config/site';
             ),
         )}
       </div>
-      <span class="product-arrow" aria-hidden="true">
-        ↗
-      </span>
     </article>
   ))}
 </div>

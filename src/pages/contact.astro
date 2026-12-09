@@ -1,9 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, publicExternalUrl } from '../config/site';
-const contacts = site.contacts.filter(
-  (contact) =>
-    contact.href.startsWith('mailto:') || publicExternalUrl(contact.href),
+import { site, publicContactUrl } from '../config/site';
+const contacts = site.contacts.filter((contact) =>
+  publicContactUrl(contact.href),
 );
 ---
 
