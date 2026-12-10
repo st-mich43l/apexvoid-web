@@ -1,0 +1,10 @@
+{
+  "method": "Local Playwright Chromium against static production build; no TLS, compression, CDN, Lighthouse or field data",
+  "viewport": "1440x900",
+  "domContentLoadedMs": 16,
+  "loadEventMs": 46,
+  "largestContentfulPaintMs": 124,
+  "sameOriginResourceCount": 5,
+  "sameOriginTransferredBytes": 206640,
+  "sameOriginDecodedBytes": 205140
+}

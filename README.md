@@ -11,13 +11,13 @@
 
 The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and Tailwind generate HTML without a client framework; Nginx serves the output as a non-root container. The application version is defined in `package.json`.
 
-**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.2.0
+**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.3.0 (review draft)
 
 ## What this project includes
 
 - Static, localized routes for the homepage, products, product details, about, contact and not-found pages.
 - Responsive light, dark and system themes, with the saved preference applied before first paint.
-- Local Geist Sans and Geist Mono fonts with Vietnamese glyph coverage; optimized AVIF/WebP imagery and accessible SVG branding.
+- Local Geist Sans and Geist Mono fonts with Vietnamese glyph coverage; optimized AVIF/WebP imagery. The reference-based mark update is pending the supplied black-hole source image.
 - Search metadata, canonical URLs, reciprocal language links, social cards, `robots.txt` and an XML sitemap in production builds.
 - Privacy-conscious defaults: no analytics, tracking, cookies, backend or form submission.
 - Non-root production container served by Nginx on port 8080, designed for the existing `routing` network and deployment workflow.

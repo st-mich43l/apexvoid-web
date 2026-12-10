@@ -1,16 +1,14 @@
 # ApexVoid visual identity
 
-**Status:** Singularity is the provisional website identity for owner review. Eclipse and Apex Horizon remain available as alternatives. Trademark clearance has not been performed.
+**Status:** The reference-based black-hole mark is blocked pending the authoritative Image 3 source and confirmation of commercial-use rights. The earlier Singularity, Eclipse and Apex Horizon studies are retired and must not be used as substitutes. The website header and footer use a Geist Sans wordmark while the symbol is pending; browser icon links are withheld. Trademark clearance has not been performed.
 
-## Logo concepts
+## Required source geometry
 
-The three marks use a black hole as the primary image while exploring distinct silhouettes:
+Trace the supplied reference image directly when it is available. Preserve its circular event horizon, curved upper gravitational silhouette, diagonal accretion disk, lower crescent, inner detail, negative space and asymmetry. Do not invent geometry or reuse the retired concept assets as a stand-in.
 
-- **Singularity (A):** solid event horizon against an asymmetric, swept accretion field. This is the current provisional website mark.
-- **Eclipse (B):** an offset aperture revealed by a solid crescent shadow.
-- **Apex Horizon (C):** an apex-shaped light break crossing a gravitational field.
+The primary mark must use the signature purple palette in both themes. Light mode uses `#4C1D95`, `#7C3AED` and `#A78BFA`; dark mode uses `#6D28D9`, `#A855F7` and `#C4B5FD`. The treatment must remain recognizable without glow. Keep the background transparent. Monochrome is a secondary export only.
 
-`brand-presentation.svg` and its PNG export show dark, light, monochrome, horizontal lockup, app-icon and favicon-scale examples. Standalone marks are `concept-singularity.svg`, `concept-eclipse.svg` and `concept-apex-horizon.svg`. The website lockup is a custom vector drawing, not text rendered in the interface typeface. Use the mark without glow; the core must remain a visible cutout.
+The wordmark is real Geist Sans text: `ApexVoid`, weight 600, restrained tracking. Do not outline or distort its letterforms. Rebuild horizontal and stacked lockups, favicons, touch icon and social artwork from the approved reference geometry after receipt.
 
 ## Artwork and product imagery
 
@@ -22,14 +20,14 @@ Photobooth product imagery consists of real application screenshots from the pro
 
 | Role           | Cosmic Void | Cosmic Dawn |
 | -------------- | ----------- | ----------- |
-| Page           | `#07070B`   | `#F8F8FC`   |
-| Surface        | `#101019`   | `#FFFFFF`   |
-| Raised surface | `#181725`   | `#F0EDF8`   |
-| Text           | `#F5F5F7`   | `#15131D`   |
-| Muted text     | `#A6A4B5`   | `#666277`   |
-| Accent         | `#A58AFF`   | `#6D28D9`   |
+| Page           | `#09090B`   | `#FAFAFA`   |
+| Surface        | `#111113`   | `#FFFFFF`   |
+| Raised surface | `#18181B`   | `#F4F4F5`   |
+| Text           | `#FAFAFA`   | `#18181B`   |
+| Muted text     | `#A1A1AA`   | `#52525B`   |
+| Accent         | `#A78BFA`   | `#7C3AED`   |
 
-Theme tokens live in `src/styles/global.css`. The light and dark themes are art-directed separately while sharing the same type system and identity geometry.
+Theme tokens live in `src/styles/global.css`. Keep surfaces neutral and reserve purple for the logo, primary action and focused interactive states.
 
 ## Typography
 
@@ -39,8 +37,7 @@ The CSS defines local subset faces with `font-display: swap` and preloads the cr
 
 ## Files
 
-- Marks and lockups: `public/brand/apexvoid-mark*.svg`, `apexvoid-logo-*.svg`, `apexvoid-wordmark.svg`
-- Concept review: `public/brand/concept-*.svg`, `brand-presentation.svg`, `brand-presentation.png`
-- Hero and social: `singularity-hero.avif`, `singularity-hero.webp`, `og-image.svg`, `og-image.png`
-- Browser icons: `public/favicon.svg`, `public/apple-touch-icon.png`
+- Legacy mark studies: `public/brand/apexvoid-mark*.svg`, `apexvoid-logo-*.svg`, `concept-*.svg` and `brand-presentation.*` are retired pending reference-based replacement; do not use them as current identity assets.
+- Hero and social: `singularity-hero.avif`, `singularity-hero.webp`, `og-image.svg`, `og-image.png`. Social artwork currently uses type and hero art without a symbol.
+- Browser icons are temporarily omitted until the reference can be traced accurately.
 - Local fonts and notices: `public/fonts/`

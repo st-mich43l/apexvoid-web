@@ -245,7 +245,7 @@ test('capture hero at required visual review sizes and themes', async ({
   page,
   browser,
 }) => {
-  mkdirSync('docs/visual-qa/after/1.2.0', { recursive: true });
+  mkdirSync('docs/visual-qa/after/1.3.0', { recursive: true });
   const sizes = [
     [1920, 1080],
     [1440, 900],
@@ -264,7 +264,7 @@ test('capture hero at required visual review sizes and themes', async ({
       await page.reload();
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({
-        path: `docs/visual-qa/after/1.2.0/home-${width}-${theme}.png`,
+        path: `docs/visual-qa/after/1.3.0/home-${width}-${theme}.png`,
       });
     }
     await page.setViewportSize({ width: 390, height: 844 });
@@ -276,7 +276,41 @@ test('capture hero at required visual review sizes and themes', async ({
     await page.reload();
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
-      path: `docs/visual-qa/after/1.2.0/home-vi-390-${theme}.png`,
+      path: `docs/visual-qa/after/1.3.0/home-vi-390-${theme}.png`,
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.evaluate(
+      (value) => localStorage.setItem('apexvoid-theme', value),
+      theme,
+    );
+    await page.reload();
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('.header').screenshot({
+      path: `docs/visual-qa/after/1.3.0/header-mobile-${theme}.png`,
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.evaluate(
+      (value) => localStorage.setItem('apexvoid-theme', value),
+      theme,
+    );
+    await page.reload();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: `docs/visual-qa/after/1.3.0/home-fullpage-1440-${theme}.png`,
+      fullPage: true,
+    });
+    for (const section of ['.header', '.cta-section', 'footer']) {
+      const name = section.replace('.', '');
+      await page.locator(section).screenshot({
+        path: `docs/visual-qa/after/1.3.0/${name}-desktop-${theme}.png`,
+      });
+    }
+    await page.goto('/404.html');
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('.error-page').screenshot({
+      path: `docs/visual-qa/after/1.3.0/not-found-desktop-${theme}.png`,
     });
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -285,7 +319,7 @@ test('capture hero at required visual review sizes and themes', async ({
   );
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
-    path: 'docs/visual-qa/after/1.2.0/hero-directions.png',
+    path: 'docs/visual-qa/after/1.3.0/hero-directions.png',
     fullPage: true,
   });
   await page.goto(
@@ -294,12 +328,12 @@ test('capture hero at required visual review sizes and themes', async ({
   );
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
-    path: 'docs/visual-qa/after/1.2.0/typography-desktop-dark.png',
+    path: 'docs/visual-qa/after/1.3.0/typography-desktop-dark.png',
     fullPage: true,
   });
   await page.locator('.switch').click();
   await page.screenshot({
-    path: 'docs/visual-qa/after/1.2.0/typography-desktop-light.png',
+    path: 'docs/visual-qa/after/1.3.0/typography-desktop-light.png',
     fullPage: true,
   });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -309,7 +343,7 @@ test('capture hero at required visual review sizes and themes', async ({
   );
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
-    path: 'docs/visual-qa/after/1.2.0/typography-mobile.png',
+    path: 'docs/visual-qa/after/1.3.0/typography-mobile.png',
     fullPage: true,
   });
   const metricContext = await browser.newContext();
@@ -356,8 +390,17 @@ test('capture hero at required visual review sizes and themes', async ({
     };
   });
   writeFileSync(
-    'docs/visual-qa/after/1.2.0/browser-metrics.json',
+    'docs/visual-qa/after/1.3.0/browser-metrics.json',
     `${JSON.stringify(browserMetrics, null, 2)}\n`,
   );
   await metricContext.close();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(
+    pathToFileURL(`${process.cwd()}/docs/visual-qa/ux3-comparison.html`).href,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: 'docs/visual-qa/after/1.3.0/ux3-comparison.png',
+    fullPage: true,
+  });
 });
