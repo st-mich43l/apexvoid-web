@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- Refine typography weights and scale, neutral theme surfaces, spacing, buttons, manifesto and closing call to action.
+- Compact the footer and use the correct Geist Sans `ApexVoid` wordmark in page chrome.
+- Remove the rejected symbol from active header/footer and browser icon references pending the authoritative black-hole reference needed for an accurate trace.
+
 ## 1.2.0
 
 - Rebuild the website around a cinematic Singularity direction with original transparent black-hole artwork.

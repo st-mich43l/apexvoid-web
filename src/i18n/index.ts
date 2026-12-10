@@ -64,7 +64,6 @@ interface Dictionary {
     eyebrow: string;
     first: string;
     second: string;
-    third: string;
     link: string;
   };
   cta: {
@@ -215,17 +214,16 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     statement: {
-      eyebrow: 'This is ApexVoid',
-      first: 'Independent thinking.',
-      second: 'Purposeful engineering.',
-      third: 'Possibility without a ceiling.',
+      eyebrow: 'How we build',
+      first: 'Built with purpose.',
+      second: 'Designed without limits.',
       link: 'Get to know us',
     },
     cta: {
       eyebrow: 'The next chapter',
-      first: 'Good ideas deserve',
-      second: 'to go further.',
-      text: 'Explore the ecosystem or get to know the thinking behind it.',
+      first: 'Create beyond',
+      second: 'boundaries.',
+      text: 'Explore purposeful software and independent products built to make ideas useful.',
       primary: 'Explore products',
       secondary: 'Get in touch',
     },
@@ -401,17 +399,16 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     statement: {
-      eyebrow: 'Đây là ApexVoid',
-      first: 'Tư duy độc lập.',
-      second: 'Kỹ thuật có mục đích.',
-      third: 'Không ngừng mở rộng khả năng.',
+      eyebrow: 'Cách chúng tôi xây dựng',
+      first: 'Xây dựng có mục đích.',
+      second: 'Thiết kế không giới hạn.',
       link: 'Tìm hiểu thêm',
     },
     cta: {
       eyebrow: 'Chặng đường tiếp theo',
-      first: 'Ý tưởng hay xứng đáng',
-      second: 'được tiến xa hơn.',
-      text: 'Khám phá hệ sinh thái hoặc tìm hiểu cách chúng tôi xây dựng sản phẩm.',
+      first: 'Sáng tạo vượt',
+      second: 'mọi giới hạn.',
+      text: 'Khám phá phần mềm có mục đích và những sản phẩm độc lập biến ý tưởng thành giá trị.',
       primary: 'Khám phá sản phẩm',
       secondary: 'Liên hệ',
     },

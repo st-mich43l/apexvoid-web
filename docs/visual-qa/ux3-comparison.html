@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UX-3 visual comparison · ApexVoid</title>
+    <style>
+      @font-face {
+        font-family: Geist;
+        src: url('../../public/fonts/geist-latin-wght-normal.woff2')
+          format('woff2');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 48px;
+        color: #f5f5f7;
+        background: #09090b;
+        font:
+          16px/1.5 Geist,
+          Arial,
+          sans-serif;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 40px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        margin: 40px 0 16px;
+        font-size: 24px;
+        font-weight: 550;
+      }
+      p {
+        max-width: 760px;
+        color: #a1a1aa;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        padding: 8px 0;
+        color: #c4b5fd;
+        font-size: 13px;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid #27272a;
+      }
+      .sections {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .source-note {
+        padding: 20px;
+        border: 1px solid #6141a3;
+        color: #e4ddf5;
+        background: #18181b;
+      }
+      @media (max-width: 850px) {
+        body {
+          padding: 24px;
+        }
+        .pair,
+        .sections {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>UX-3 visual review</h1>
+    <p>
+      Actual Chromium captures from the previous and corrected local production
+      builds. The homepage comparison uses the same 1440 × 900 viewport and dark
+      theme.
+    </p>
+    <h2>Homepage · previous to corrected</h2>
+    <div class="pair">
+      <figure>
+        <figcaption>Previous iteration · v1.2.0</figcaption>
+        <img
+          src="after/1.2.0/home-1440-dark.png"
+          alt="Previous ApexVoid homepage at 1440 by 900 in dark theme"
+        />
+      </figure>
+      <figure>
+        <figcaption>Corrected visual system · v1.3.0 review</figcaption>
+        <img
+          src="after/1.3.0/home-1440-dark.png"
+          alt="Corrected ApexVoid homepage at 1440 by 900 in dark theme"
+        />
+      </figure>
+    </div>
+    <h2>Corrected CTA and footer</h2>
+    <div class="sections">
+      <figure>
+        <figcaption>Closing CTA · dark theme</figcaption>
+        <img
+          src="after/1.3.0/cta-section-desktop-dark.png"
+          alt="Corrected closing call to action"
+        />
+      </figure>
+      <figure>
+        <figcaption>Footer · light theme</figcaption>
+        <img
+          src="after/1.3.0/footer-desktop-light.png"
+          alt="Compact corrected footer"
+        />
+      </figure>
+    </div>
+    <h2>Reference image required for logo approval</h2>
+    <div class="source-note">
+      The supplied files include the UX-3 brief but not its referenced Image 3.
+      The black-hole trace, purple logo variants, icon comparisons and logo
+      presentation remain pending that source image and confirmation of
+      commercial-use rights. No substitute geometry is presented here.
+    </div>
+  </body>
+</html>
