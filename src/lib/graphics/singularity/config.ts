@@ -10,12 +10,18 @@ export const MAX_PIXELS = 2_600_000;
 export const PROFILES: Record<QualityTier, QualityProfile> = {
   high: {
     tier: 'high',
+    march: 192,
+    samples: 4,
+    volumeScale: 1,
     stars: 260,
     dprCap: 2,
     fps: 60,
   },
   balanced: {
     tier: 'balanced',
+    march: 128,
+    samples: 2,
+    volumeScale: 1,
     stars: 170,
     dprCap: 1.5,
     // A rate phones can hold beats one they keep missing.
@@ -23,6 +29,9 @@ export const PROFILES: Record<QualityTier, QualityProfile> = {
   },
   low: {
     tier: 'low',
+    march: 80,
+    samples: 1,
+    volumeScale: 0.75,
     stars: 80,
     dprCap: 1,
     fps: 30,

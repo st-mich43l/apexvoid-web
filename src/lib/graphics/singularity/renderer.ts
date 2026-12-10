@@ -1,62 +1,135 @@
-import { SEED } from './config';
+import { PROFILES, SEED } from './config';
+import { buildChroma, buildProfile, CHROMA_SIZE, PROFILE_SIZE } from './disk';
 import { DISK, layoutViewport } from './geometry';
 import { traceTable } from './lensing';
 import { createNoise, NOISE_SIZE } from './noise';
-import { COLORS, PALETTES, rgb, rgba } from './palette';
-import { COMPOSITE, DOWNSAMPLE, FRAGMENT, UPSAMPLE, VERTEX } from './shader';
-import type { ThemeName, Viewport } from './types';
+import { ACTIVE_PALETTE, INK, LOOKS, palette, rgb } from './palette';
+import {
+  COMPOSITE,
+  DOWNSAMPLE,
+  GAP_STOPS,
+  SHADE,
+  TRACE,
+  UPSAMPLE,
+  VERTEX,
+} from './shader';
+import type { QualityProfile, ThemeName, Viewport } from './types';
 
 const PATH_SAMPLES = 512;
 const PATHS = 384;
 /** Each bloom level is half the size of the one before; the first is half. */
-const BLOOM_LEVELS = 6;
-/** Only light brighter than this (before tone mapping) feeds the bloom. */
-const BLOOM_THRESHOLD = 0.22;
+const BLOOM_LEVELS = 5;
+/** Only light brighter than this, the core of the ring, feeds the bloom. */
+const BLOOM_THRESHOLD = 0.5;
+/** The inner and outer light, then the shape of both. */
+const LAYERS = 3;
+/**
+ * Subsample offsets in pixels, laid out along and across the disk. The band's
+ * edges are long straight lines at the disk's roll, so the samples are spaced
+ * evenly across them.
+ */
+function jitter(samples: 1 | 2 | 4): readonly (readonly [number, number])[] {
+  const places: readonly (readonly [number, number])[] =
+    samples === 4
+      ? [
+          [-0.125, -0.375],
+          [0.375, -0.125],
+          [-0.375, 0.125],
+          [0.125, 0.375],
+        ]
+      : samples === 2
+        ? [
+            [-0.25, -0.25],
+            [0.25, 0.25],
+          ]
+        : [[0, 0]];
+  // The canvas rolls clockwise from the top; shader pixels count from below.
+  const cos = Math.cos(-DISK.roll);
+  const sin = Math.sin(-DISK.roll);
+  return places.map(([along, across]) => [
+    along * cos - across * sin,
+    along * sin + across * cos,
+  ]);
+}
 
-const SCENE_UNIFORMS = [
-  'uCenter',
-  'uScale',
-  'uTime',
-  'uLight',
-  'uDisk',
-  'uCore',
-  'uHalo',
-  'uPaths',
-  'uNoise',
-] as const;
+const UNIFORMS = {
+  trace: [
+    'uCenter',
+    'uScale',
+    'uJitter',
+    'uWeight',
+    'uSlice',
+    'uSteps',
+    'uPaths',
+    'uProfile',
+  ],
+  shade: [
+    'uInner',
+    'uOuter',
+    'uShape',
+    'uChroma',
+    'uNoise',
+    'uSize',
+    'uCenter',
+    'uScale',
+    'uTime',
+    'uWarm',
+    'uSlate',
+    'uDusk',
+  ],
+  down: ['uSource', 'uTexel', 'uThreshold'],
+  up: ['uSource', 'uTexel', 'uTarget'],
+  composite: [
+    'uScene',
+    'uBloom',
+    'uInner',
+    'uOuter',
+    'uSize',
+    'uCenter',
+    'uScale',
+    'uBloomStrength',
+    'uExposure',
+    'uLight',
+    'uGap',
+    'uRing',
+    'uHalo',
+    'uInk',
+    'uShadowInk',
+  ],
+} as const;
 
-type Uniforms<T extends readonly string[]> = Record<
-  T[number],
-  WebGLUniformLocation | null
->;
+type Name = keyof typeof UNIFORMS;
 
-interface Program<T extends readonly string[]> {
+interface Program<K extends Name> {
   program: WebGLProgram;
-  uniforms: Uniforms<T>;
+  uniforms: Record<(typeof UNIFORMS)[K][number], WebGLUniformLocation | null>;
 }
 
 interface Target {
-  texture: WebGLTexture;
+  textures: WebGLTexture[];
   framebuffer: WebGLFramebuffer;
   width: number;
   height: number;
 }
 
-const DOWN_UNIFORMS = ['uSource', 'uTexel', 'uThreshold'] as const;
-const UP_UNIFORMS = ['uSource', 'uTexel', 'uTarget'] as const;
-const COMPOSITE_UNIFORMS = [
-  'uScene',
-  'uBloom',
-  'uSize',
-  'uBloomStrength',
-  'uExposure',
-  'uLight',
-  'uTint',
-  'uCore',
-] as const;
+interface Targets {
+  /** The cached geometry: one texture per pass through the disk. */
+  volume: Target;
+  scene: Target;
+  bloom: Target[];
+}
 
 /** Texture units, fixed for the life of the context. */
-const UNIT = { paths: 0, noise: 1, source: 2, scene: 3, bloom: 4 } as const;
+const UNIT = {
+  paths: 0,
+  profile: 1,
+  chroma: 2,
+  noise: 3,
+  source: 4,
+  scene: 5,
+  bloom: 6,
+  volume: 7,
+} as const;
 
 function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
@@ -65,25 +138,22 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 }
 
 /**
- * Draws the singularity: a cached atmosphere, then the shader's lensed disk
- * and shadow. In the dark theme the shader renders unbounded light into a
- * floating-point target, which a blur chain turns into bloom before tone
- * mapping. Everything renders off screen so that the visible canvas stays an
- * ordinary 2D one.
+ * Draws the singularity. The light paths through the disk's volume are marched
+ * once per size into a cached geometry buffer; each frame then colors it with
+ * the moving gas into a floating-point target, adds bloom, and finishes with
+ * tone mapping, the shadow and the photon ring. Everything renders off screen
+ * so that the visible canvas stays an ordinary 2D one.
  */
 export class SingularityRenderer {
   private readonly context: CanvasRenderingContext2D;
   private readonly surface = document.createElement('canvas');
-  private readonly atmosphere = document.createElement('canvas');
   private readonly gl: WebGL2RenderingContext;
   private readonly noise = createNoise(SEED);
   private readonly paths = traceTable(PATH_SAMPLES, PATHS);
-  private scene!: Program<typeof SCENE_UNIFORMS>;
-  private down!: Program<typeof DOWN_UNIFORMS>;
-  private up!: Program<typeof UP_UNIFORMS>;
-  private composite!: Program<typeof COMPOSITE_UNIFORMS>;
-  private targets: { scene: Target; bloom: Target[] } | null = null;
-  private floatTargets = false;
+  private programs!: { [K in Name]: Program<K> };
+  private targets: Targets | null = null;
+  private traced = false;
+  private quality: QualityProfile = PROFILES.high;
   private view: Viewport = layoutViewport(1, 1);
   private ratio = 1;
   private theme: ThemeName = 'dark';
@@ -114,168 +184,242 @@ export class SingularityRenderer {
     return { width: this.view.width, height: this.view.height };
   }
 
+  /** How finely the geometry is marched; takes effect on the next frame. */
+  setQuality(quality: QualityProfile) {
+    if (quality.tier === this.quality.tier) return;
+    this.quality = quality;
+    this.releaseTargets();
+  }
+
   resize(width: number, height: number, ratio: number) {
     this.view = layoutViewport(width, height);
     this.ratio = ratio;
-    for (const surface of [this.canvas, this.surface, this.atmosphere]) {
-      surface.width = Math.max(1, Math.round(width * ratio));
-      surface.height = Math.max(1, Math.round(height * ratio));
+    const w = Math.max(1, Math.round(width * ratio));
+    const h = Math.max(1, Math.round(height * ratio));
+    if (this.canvas.width === w && this.canvas.height === h) return;
+    for (const surface of [this.canvas, this.surface]) {
+      surface.width = w;
+      surface.height = h;
     }
     this.releaseTargets();
-    this.paintAtmosphere();
   }
 
   setTheme(theme: ThemeName) {
-    if (theme === this.theme) return;
     this.theme = theme;
-    this.paintAtmosphere();
   }
 
   draw(time: number) {
-    const { context, gl, view, ratio } = this;
-    const palette = PALETTES[this.theme];
+    const { context, gl, view, ratio, programs } = this;
     const { width, height } = this.canvas;
     const targets = this.ensureTargets(width, height);
+    if (!this.traced) this.trace(targets.volume);
     const light = this.theme === 'light';
+    const look = LOOKS[this.theme];
 
-    // 1. The scene, into the floating-point target.
-    const scene = this.scene.uniforms;
-    gl.useProgram(this.scene.program);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.scene.framebuffer);
-    gl.viewport(0, 0, width, height);
-    gl.disable(gl.BLEND);
-    gl.uniform2f(scene.uCenter, view.cx * ratio, height - view.cy * ratio);
-    gl.uniform1f(scene.uScale, view.unit * ratio);
-    gl.uniform1f(scene.uTime, time);
-    gl.uniform1f(scene.uLight, light ? 1 : 0);
-    gl.uniform3fv(scene.uDisk, palette.disk.flatMap(rgb));
-    gl.uniform3fv(scene.uCore, rgb(palette.core));
-    const [halo, haloAlpha] = palette.halo;
-    gl.uniform4f(scene.uHalo, ...rgb(halo), haloAlpha);
+    // 1. The moving gas, into the floating-point target.
+    gl.useProgram(programs.shade.program);
+    this.bind(targets.scene);
+    targets.volume.textures.forEach((texture, i) => {
+      gl.activeTexture(gl.TEXTURE0 + UNIT.volume + i);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+    });
+    gl.uniform2f(programs.shade.uniforms.uSize, width, height);
+    gl.uniform2f(
+      programs.shade.uniforms.uCenter,
+      view.cx * ratio,
+      height - view.cy * ratio,
+    );
+    gl.uniform1f(programs.shade.uniforms.uScale, view.unit * ratio);
+    gl.uniform1f(programs.shade.uniforms.uTime, time);
+    const colors = palette[ACTIVE_PALETTE];
+    gl.uniform3fv(programs.shade.uniforms.uWarm, colors.warm);
+    gl.uniform3fv(programs.shade.uniforms.uSlate, colors.slate);
+    gl.uniform3fv(programs.shade.uniforms.uDusk, colors.dusk);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     // 2. Bloom: blur down a chain of half-size levels, then add back up.
-    if (palette.bloom > 0) this.blur(targets);
+    if (look.bloom > 0) this.blur(targets);
 
     // 3. Tone mapping and compositing onto the visible surface.
-    const post = this.composite.uniforms;
-    gl.useProgram(this.composite.program);
+    const post = programs.composite.uniforms;
+    gl.useProgram(programs.composite.program);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
-    gl.disable(gl.BLEND);
     gl.activeTexture(gl.TEXTURE0 + UNIT.scene);
-    gl.bindTexture(gl.TEXTURE_2D, targets.scene.texture);
+    gl.bindTexture(gl.TEXTURE_2D, targets.scene.textures[0]);
     gl.activeTexture(gl.TEXTURE0 + UNIT.bloom);
-    gl.bindTexture(gl.TEXTURE_2D, targets.bloom[0].texture);
+    gl.bindTexture(gl.TEXTURE_2D, targets.bloom[0].textures[0]);
     gl.uniform2f(post.uSize, width, height);
-    gl.uniform1f(post.uBloomStrength, palette.bloom);
-    gl.uniform1f(post.uExposure, palette.exposure);
+    gl.uniform2f(post.uCenter, view.cx * ratio, height - view.cy * ratio);
+    gl.uniform1f(post.uScale, view.unit * ratio);
+    gl.uniform1f(post.uBloomStrength, look.bloom);
+    gl.uniform1f(post.uExposure, look.exposure);
     gl.uniform1f(post.uLight, light ? 1 : 0);
-    gl.uniform3fv(post.uTint, rgb(COLORS.starlightLavender));
-    gl.uniform3fv(post.uCore, rgb(palette.core));
+    const gap = Array.from(
+      { length: GAP_STOPS },
+      (_, i) => colors.gap[Math.min(i, colors.gap.length - 1)],
+    );
+    gl.uniform4fv(
+      post.uGap,
+      gap.flatMap(([at, color]) => [at, ...rgb(color)]),
+    );
+    gl.uniform3fv(post.uRing, rgb(light ? INK.photonRing : colors.photonRing));
+    gl.uniform3fv(post.uHalo, rgb(colors.halo));
+    gl.uniform3fv(post.uInk, INK.gas.flatMap(rgb));
+    gl.uniform3fv(post.uShadowInk, INK.shadow.flatMap(rgb));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    context.globalCompositeOperation = 'source-over';
-    context.globalAlpha = 1;
     context.clearRect(0, 0, width, height);
-    context.drawImage(this.atmosphere, 0, 0);
     context.drawImage(this.surface, 0, 0);
   }
 
-  private blur(targets: { scene: Target; bloom: Target[] }) {
-    const { gl } = this;
-    const levels = targets.bloom;
-    gl.useProgram(this.down.program);
+  /** Marches the geometry buffer, one subsample per draw, summed. */
+  private trace(volume: Target) {
+    const { gl, view, ratio } = this;
+    const { march, samples } = this.quality;
+    const { uniforms, program } = this.programs.trace;
+    const scale = volume.width / this.canvas.width;
+    gl.useProgram(program);
+    this.bind(volume);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniform2f(
+      uniforms.uCenter,
+      view.cx * ratio * scale,
+      volume.height - view.cy * ratio * scale,
+    );
+    gl.uniform1f(uniforms.uScale, view.unit * ratio * scale);
+    gl.uniform1i(uniforms.uSteps, march);
+    gl.uniform1f(uniforms.uWeight, 1 / samples);
+    jitter(samples).forEach(([x, y], i) => {
+      gl.uniform2f(uniforms.uJitter, x, y);
+      gl.uniform1f(uniforms.uSlice, (i + 0.5) / samples);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.flush();
+    });
     gl.disable(gl.BLEND);
+    this.traced = true;
+  }
+
+  private bind(target: Target) {
+    const { gl } = this;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+    gl.viewport(0, 0, target.width, target.height);
+  }
+
+  private blur(targets: Targets) {
+    const { gl, programs } = this;
+    const levels = targets.bloom;
+    gl.useProgram(programs.down.program);
     gl.activeTexture(gl.TEXTURE0 + UNIT.source);
     let source = targets.scene;
     levels.forEach((level, index) => {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, level.framebuffer);
-      gl.viewport(0, 0, level.width, level.height);
-      gl.bindTexture(gl.TEXTURE_2D, source.texture);
+      this.bind(level);
+      gl.bindTexture(gl.TEXTURE_2D, source.textures[0]);
       gl.uniform2f(
-        this.down.uniforms.uTexel,
+        programs.down.uniforms.uTexel,
         1 / source.width,
         1 / source.height,
       );
       gl.uniform1f(
-        this.down.uniforms.uThreshold,
+        programs.down.uniforms.uThreshold,
         index === 0 ? BLOOM_THRESHOLD : 0,
       );
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       source = level;
     });
 
-    gl.useProgram(this.up.program);
+    gl.useProgram(programs.up.program);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     for (let i = levels.length - 1; i > 0; i--) {
       const from = levels[i];
       const to = levels[i - 1];
-      gl.bindFramebuffer(gl.FRAMEBUFFER, to.framebuffer);
-      gl.viewport(0, 0, to.width, to.height);
-      gl.bindTexture(gl.TEXTURE_2D, from.texture);
-      gl.uniform2f(this.up.uniforms.uTexel, 1 / from.width, 1 / from.height);
-      gl.uniform2f(this.up.uniforms.uTarget, to.width, to.height);
+      this.bind(to);
+      gl.bindTexture(gl.TEXTURE_2D, from.textures[0]);
+      gl.uniform2f(
+        programs.up.uniforms.uTexel,
+        1 / from.width,
+        1 / from.height,
+      );
+      gl.uniform2f(programs.up.uniforms.uTarget, to.width, to.height);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     gl.disable(gl.BLEND);
   }
 
-  private createTarget(width: number, height: number): Target {
+  private texture(
+    unit: number,
+    format: number,
+    width: number,
+    height: number,
+    source: number,
+    type: number,
+    data: ArrayBufferView | null,
+    wrap: number = this.gl.CLAMP_TO_EDGE,
+  ): WebGLTexture {
     const { gl } = this;
     const texture = gl.createTexture()!;
-    gl.activeTexture(gl.TEXTURE0 + UNIT.source);
+    gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, texture);
-    if (this.floatTargets)
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      format,
+      width,
+      height,
+      0,
+      source,
+      type,
+      data,
+    );
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    return texture;
+  }
+
+  /** A framebuffer with `count` floating-point textures of one size. */
+  private createTarget(width: number, height: number, count = 1): Target {
+    const { gl } = this;
+    const framebuffer = gl.createFramebuffer()!;
+    const textures = Array.from({ length: count }, () =>
+      this.texture(
+        UNIT.source,
         gl.RGBA16F,
         width,
         height,
-        0,
         gl.RGBA,
         gl.HALF_FLOAT,
         null,
-      );
-    else
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA8,
-        width,
-        height,
-        0,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        null,
-      );
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const framebuffer = gl.createFramebuffer()!;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-    gl.framebufferTexture2D(
-      gl.FRAMEBUFFER,
-      gl.COLOR_ATTACHMENT0,
-      gl.TEXTURE_2D,
-      texture,
-      0,
+      ),
     );
-    return { texture, framebuffer, width, height };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    const buffers = textures.map((texture, i) => {
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        gl.COLOR_ATTACHMENT0 + i,
+        gl.TEXTURE_2D,
+        texture,
+        0,
+      );
+      return gl.COLOR_ATTACHMENT0 + i;
+    });
+    gl.drawBuffers(buffers);
+    return { textures, framebuffer, width, height };
   }
 
-  private ensureTargets(width: number, height: number) {
-    const current = this.targets;
-    if (
-      current &&
-      current.scene.width === width &&
-      current.scene.height === height
-    )
-      return current;
-    this.releaseTargets();
+  private ensureTargets(width: number, height: number): Targets {
+    if (this.targets) return this.targets;
+    const scale = this.quality.volumeScale;
+    const volume = this.createTarget(
+      Math.max(1, Math.round(width * scale)),
+      Math.max(1, Math.round(height * scale)),
+      LAYERS,
+    );
     const scene = this.createTarget(width, height);
     const bloom: Target[] = [];
     let w = width;
@@ -285,24 +429,21 @@ export class SingularityRenderer {
       h = Math.max(1, Math.round(h / 2));
       bloom.push(this.createTarget(w, h));
     }
-    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
-    return (this.targets = { scene, bloom });
+    this.traced = false;
+    return (this.targets = { volume, scene, bloom });
   }
 
   private releaseTargets() {
     const { gl, targets } = this;
     if (!targets) return;
-    for (const target of [targets.scene, ...targets.bloom]) {
-      gl.deleteTexture(target.texture);
+    for (const target of [targets.volume, targets.scene, ...targets.bloom]) {
+      target.textures.forEach((texture) => gl.deleteTexture(texture));
       gl.deleteFramebuffer(target.framebuffer);
     }
     this.targets = null;
   }
 
-  private link<T extends readonly string[]>(
-    fragment: string,
-    names: T,
-  ): Program<T> {
+  private link<K extends Name>(name: K, fragment: string): Program<K> {
     const { gl } = this;
     const program = gl.createProgram();
     for (const [type, source] of [
@@ -317,102 +458,89 @@ export class SingularityRenderer {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS))
       throw new Error(
-        `The singularity shader did not link: ${gl.getProgramInfoLog(program) ?? ''}`,
+        `The ${name} shader did not link: ${gl.getProgramInfoLog(program) ?? ''}`,
       );
     const uniforms = Object.fromEntries(
-      names.map((name) => [name, gl.getUniformLocation(program, name)]),
-    ) as Uniforms<T>;
+      UNIFORMS[name].map((uniform) => [
+        uniform,
+        gl.getUniformLocation(program, uniform),
+      ]),
+    ) as Program<K>['uniforms'];
     return { program, uniforms };
   }
 
-  /** Compiles the shaders and uploads the path table and the noise. */
+  /** Compiles the shaders and uploads the lookup tables. */
   private build() {
     const { gl } = this;
     // A restored context has none of the old objects.
     this.targets = null;
-    this.floatTargets = !!gl.getExtension('EXT_color_buffer_float');
-    this.scene = this.link(FRAGMENT, SCENE_UNIFORMS);
-    this.down = this.link(DOWNSAMPLE, DOWN_UNIFORMS);
-    this.up = this.link(UPSAMPLE, UP_UNIFORMS);
-    this.composite = this.link(COMPOSITE, COMPOSITE_UNIFORMS);
-
-    gl.useProgram(this.scene.program);
-    gl.uniform1i(this.scene.uniforms.uPaths, UNIT.paths);
-    gl.uniform1i(this.scene.uniforms.uNoise, UNIT.noise);
-    gl.useProgram(this.down.program);
-    gl.uniform1i(this.down.uniforms.uSource, UNIT.source);
-    gl.useProgram(this.up.program);
-    gl.uniform1i(this.up.uniforms.uSource, UNIT.source);
-    gl.useProgram(this.composite.program);
-    gl.uniform1i(this.composite.uniforms.uScene, UNIT.scene);
-    gl.uniform1i(this.composite.uniforms.uBloom, UNIT.bloom);
+    // The geometry buffer holds positions, so it needs floating point.
+    if (!gl.getExtension('EXT_color_buffer_float'))
+      throw new Error('Floating-point render targets are unavailable');
+    this.programs = {
+      trace: this.link('trace', TRACE),
+      shade: this.link('shade', SHADE),
+      down: this.link('down', DOWNSAMPLE),
+      up: this.link('up', UPSAMPLE),
+      composite: this.link('composite', COMPOSITE),
+    };
+    const { trace, shade, down, up, composite } = this.programs;
+    gl.useProgram(trace.program);
+    gl.uniform1i(trace.uniforms.uPaths, UNIT.paths);
+    gl.uniform1i(trace.uniforms.uProfile, UNIT.profile);
+    gl.useProgram(shade.program);
+    gl.uniform1i(shade.uniforms.uInner, UNIT.volume);
+    gl.uniform1i(shade.uniforms.uOuter, UNIT.volume + 1);
+    gl.uniform1i(shade.uniforms.uShape, UNIT.volume + 2);
+    gl.uniform1i(shade.uniforms.uChroma, UNIT.chroma);
+    gl.uniform1i(shade.uniforms.uNoise, UNIT.noise);
+    gl.useProgram(down.program);
+    gl.uniform1i(down.uniforms.uSource, UNIT.source);
+    gl.useProgram(up.program);
+    gl.uniform1i(up.uniforms.uSource, UNIT.source);
+    gl.useProgram(composite.program);
+    gl.uniform1i(composite.uniforms.uScene, UNIT.scene);
+    gl.uniform1i(composite.uniforms.uBloom, UNIT.bloom);
+    gl.uniform1i(composite.uniforms.uInner, UNIT.volume);
+    gl.uniform1i(composite.uniforms.uOuter, UNIT.volume + 1);
 
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    const texture = (unit: number) => {
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    };
-
-    texture(UNIT.paths);
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
+    this.texture(
+      UNIT.paths,
       gl.R16F,
       PATH_SAMPLES,
       PATHS,
-      0,
       gl.RED,
       gl.FLOAT,
       this.paths,
     );
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-    // Wraps in both directions; mipmaps keep distant filaments from sparkling.
-    texture(UNIT.noise);
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      gl.RG8,
-      NOISE_SIZE,
-      NOISE_SIZE,
-      0,
+    this.texture(
+      UNIT.profile,
+      gl.RG16F,
+      PROFILE_SIZE,
+      1,
       gl.RG,
+      gl.FLOAT,
+      buildProfile(),
+    );
+    this.texture(
+      UNIT.chroma,
+      gl.RGBA16F,
+      CHROMA_SIZE,
+      1,
+      gl.RGBA,
+      gl.FLOAT,
+      buildChroma(palette[ACTIVE_PALETTE].gas),
+    );
+    this.texture(
+      UNIT.noise,
+      gl.RGBA8,
+      NOISE_SIZE,
+      NOISE_SIZE,
+      gl.RGBA,
       gl.UNSIGNED_BYTE,
       this.noise,
+      gl.REPEAT,
     );
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(
-      gl.TEXTURE_2D,
-      gl.TEXTURE_MIN_FILTER,
-      gl.LINEAR_MIPMAP_LINEAR,
-    );
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  }
-
-  /** The nebula behind the disk; redrawn only on resize or theme change. */
-  private paintAtmosphere() {
-    const context = context2d(this.atmosphere);
-    const { cx, cy, width, height, unit } = this.view;
-    const [color, alpha] = PALETTES[this.theme].atmosphere;
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, this.atmosphere.width, this.atmosphere.height);
-    context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
-    context.translate(cx, cy);
-    context.rotate(DISK.roll);
-    // An ellipse that reaches zero before the edges leaves no visible box.
-    const reachX = Math.min(Math.min(cx, width - cx), unit * 4.2) * 0.96;
-    const reachY = Math.min(Math.min(cy, height - cy) * 0.8, unit * 2.4);
-    context.scale(reachX, reachY);
-    const halo = context.createRadialGradient(0, 0, 0, 0, 0, 1);
-    halo.addColorStop(0, rgba(color, alpha));
-    halo.addColorStop(0.45, rgba(color, alpha * 0.45));
-    halo.addColorStop(0.75, rgba(color, alpha * 0.1));
-    halo.addColorStop(1, rgba(color, 0));
-    context.fillStyle = halo;
-    context.fillRect(-1, -1, 2, 2);
   }
 }

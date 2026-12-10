@@ -100,6 +100,7 @@ export function defineSingularity() {
       this.fps = PROFILES[this.tier].fps;
       try {
         this.renderer = new SingularityRenderer(canvas);
+        this.renderer.setQuality(PROFILES[this.tier]);
         this.renderer.setTheme(currentTheme());
       } catch {
         // The CSS fallback stays in place.
@@ -305,6 +306,7 @@ export function defineSingularity() {
       this.tier = tier;
       this.fps = PROFILES[tier].fps;
       this.dataset.quality = tier;
+      this.renderer.setQuality(PROFILES[tier]);
       this.measure(canvas);
     }
 
