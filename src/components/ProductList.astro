@@ -18,18 +18,24 @@ const t = dictionaries[locale];
     <article class="product-row">
       <figure class="product-visual" aria-label={product.name}>
         {product.slug === 'photobooth' ? (
-          <img
-            src="/brand/photobooth-editorial.svg"
-            alt={
-              locale === 'vi'
-                ? 'Minh họa biên tập về những bản in ảnh photobooth'
-                : 'Editorial illustration of finished photobooth prints'
-            }
-            width="720"
-            height="510"
-            loading="lazy"
-            decoding="async"
-          />
+          <picture>
+            <source
+              srcset="/images/products/photobooth/studio-dashboard.avif"
+              type="image/avif"
+            />
+            <img
+              src="/images/products/photobooth/studio-dashboard.webp"
+              alt={
+                locale === 'vi'
+                  ? 'Ảnh chụp giao diện bảng điều khiển ApexVoid Photobooth ở chế độ demo với camera mô phỏng'
+                  : 'ApexVoid Photobooth operator dashboard screenshot in demo mode with a simulated camera'
+              }
+              width="1440"
+              height="900"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         ) : product.logo ? (
           <img
             src={product.logo.src}

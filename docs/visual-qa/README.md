@@ -1,20 +1,22 @@
 # Visual QA
 
-These captures document the redesign at desktop and mobile widths in both themes.
+## Before and after
 
-## Before
+`after/1.1.0/` preserves the earlier accepted implementation for direct comparison. `before/master-cf341cf/` is the original repository baseline; it is not a capture of the live site because production DNS was unavailable in the build environment.
 
-`before/master-cf341cf/` contains the 14 public page captures from the local build of master at `cf341cf`. That version only supported the dark theme, so the before set has no light captures. The production hostname could not be resolved from the build environment during this work, so these are repository-baseline screenshots, not captures of the live site.
+`after/1.2.0/` contains real browser screenshots from the v1.2.0 production build:
 
-## After
+- Home hero at 1920 × 1080, 1440 × 900, 1280 × 800, 768 × 1024 and 390 × 844 in both themes.
+- Vietnamese home at 390 × 844 in both themes.
+- Three internally reviewed hero compositions and the typography specimen at desktop dark, desktop light and mobile widths.
+- `public/brand/brand-presentation.png` shows the three logo directions, theme and monochrome examples, lockups and small-scale icons.
 
-`after/1.1.0/` contains 28 full-page captures from the production build for v1.1.0:
+The hero review sheet documents the chosen immersive overlap composition alongside two alternatives. The typography specimen is documentation-only and is not emitted as a public website route.
 
-- Home, products, Photobooth, about, contact, and 404 in English at desktop and mobile sizes in both themes.
-- Vietnamese home at desktop size and Vietnamese Photobooth at mobile size in both themes.
+`after/1.2.0/browser-metrics.json` records one cold local Chromium navigation at 1440 × 900: DOMContentLoaded 20 ms, load event 27 ms, LCP observer 188 ms, five same-origin resources and 205,577 transferred bytes. The static server has no TLS, compression, CDN or network throttling; these values are a local build comparison aid, not a Lighthouse score or field-user data.
 
-Captures were taken after local fonts finished loading. The redesigned pages were visually checked at desktop and mobile sizes in both themes. Automated E2E checks also verify responsive layouts, route rendering, image loading, accessibility, language links, and theme behavior.
+## Validation
 
-## Lighthouse
+The Playwright suite checks every public route and theme, loaded local English and Vietnamese type subsets, keyboard navigation, link resolution, responsive widths, image loading, theme persistence and representative WCAG 2 AA axe rules. It captures the screenshots above from a local production build after local fonts load. A separate Astro check and production-artifact scan validate static output, SEO metadata, privacy and bundled brand assets.
 
-Mobile Lighthouse against the production build scored Performance 99, Accessibility 100, Best Practices 100, and SEO 100. The static production artifact was served from a local Python HTTP server; this is a build-level measurement, not a field measurement of apexvoid.net. Lighthouse did not provide a field INP value.
+Original generated hero artwork is 89.6 kB AVIF and 180.7 kB WebP. The four Photobooth interface captures total 169.3 kB AVIF and 243.5 kB WebP. The browser prefers AVIF and keeps WebP as its fallback; both formats are shipped for the transparent hero and product screenshots.

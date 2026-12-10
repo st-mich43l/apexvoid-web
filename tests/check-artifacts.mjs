@@ -34,21 +34,29 @@ for (const asset of [
   'brand/apexvoid-mark-monochrome.svg',
   'brand/og-image.png',
   'brand/brand-presentation.png',
-  'fonts/space-grotesk-latin-wght-normal.woff2',
-  'fonts/space-grotesk-vietnamese-wght-normal.woff2',
-  'fonts/be-vietnam-pro-latin-400-normal.woff2',
-  'fonts/be-vietnam-pro-vietnamese-400-normal.woff2',
-  'fonts/jetbrains-mono-latin-wght-normal.woff2',
-  'fonts/jetbrains-mono-vietnamese-wght-normal.woff2',
-  'fonts/OFL-Space-Grotesk.txt',
-  'fonts/OFL-Be-Vietnam-Pro.txt',
-  'fonts/OFL-JetBrains-Mono.txt',
+  'brand/concept-singularity.svg',
+  'brand/concept-eclipse.svg',
+  'brand/concept-apex-horizon.svg',
+  'brand/singularity-hero.avif',
+  'images/products/photobooth/studio-dashboard.avif',
+  'images/products/photobooth/studio-camera.avif',
+  'images/products/photobooth/booth-welcome.avif',
+  'fonts/geist-latin-wght-normal.woff2',
+  'fonts/geist-vietnamese-wght-normal.woff2',
+  'fonts/geist-mono-latin-wght-normal.woff2',
+  'fonts/geist-mono-vietnamese-wght-normal.woff2',
+  'fonts/OFL-Geist.txt',
+  'fonts/OFL-Geist-Mono.txt',
 ]) {
   if (!existsSync(`dist/${asset}`))
     throw new Error(`Missing brand asset: ${asset}`);
 }
 if (
   !text('index.html').includes(`${origin}/brand/og-image.png`) ||
+  !text('index.html').includes('Beyond the known.') ||
+  !text('products/photobooth/index.html').includes(
+    'Demo mode, simulated camera',
+  ) ||
   !text('index.html').includes("const key = 'apexvoid-theme'") ||
   !text('index.html').includes('localStorage.getItem(key)') ||
   text('products/photobooth/index.html').includes('photobooth-frames.webp')

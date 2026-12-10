@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 88" fill="none">
-  <title>ApexVoid logo for dark backgrounds</title>
-  <g transform="translate(0 -16) scale(.72)">
-    <path d="M20 91 53.3 29.5c3.1-5.7 10.3-5.7 13.4 0L100 91" stroke="#A78BFA" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M37 66h46" stroke="#A78BFA" stroke-width="5" stroke-linecap="round"/>
-    <path d="M12 70.5C31.8 47.3 84 42.8 108 62.6c-16.8 20.3-66.9 28.6-96 7.9Z" stroke="#67E8F9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="60" cy="65" r="13.5" fill="#08080D" stroke="#F4F3FA" stroke-width="2"/>
-  </g>
-  <text x="96" y="57" fill="#F4F3FA" font-family="Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="2">APEXVOID</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 96"><title>ApexVoid</title><g transform="translate(3 3) scale(.75)"><path d="M11 89c5 5 14 3 23-6 12-12 20-31 35-48 14-16 29-24 43-22-9-10-23-13-37-7-22 9-33 32-46 52C21 70 14 82 11 89Z" fill="#9d7bff"/><path d="M12 88c15-9 28-21 43-33 18-15 39-26 57-28-8 18-22 35-41 49-19 14-44 25-59 12Z" fill="#6d28d9"/><path d="M18 87c16-12 31-25 47-38 13-11 26-18 39-22-11 11-22 24-33 39-13 18-29 31-43 32-6 0-9-4-10-11Z" fill="#d9cbff"/><circle cx="62" cy="57" r="23" fill="#07070b"/></g><g color="#f5f5f7"><g transform="translate(132 23)" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 48 15 3l15 45M6 33h18"/><path d="M40 20v43m1-31c4-9 18-12 25-4 8 9 4 25-8 28-8 2-15-2-17-8"/><path d="M76 32h28c0-10-8-15-17-13-11 2-15 13-10 22 5 9 19 11 28 4"/><path d="m112 20 23 28m0-28-23 28"/><path d="m150 20 15 28 15-28"/><path d="M207 20c-22 0-22 30 0 30s22-30 0-30Z"/><path d="M239 18v30m0-41v2"/><path d="M290 7v41m-1-20c-4-9-18-12-25-4-8 9-4 25 8 28 8 2 15-2 17-8"/></g></g></svg>

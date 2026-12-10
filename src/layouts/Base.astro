@@ -3,6 +3,7 @@ import { site, publicContactUrl } from '../config/site';
 import { dictionaries, localePath, switchLocale, type Locale } from '../i18n';
 import { products, visibleProducts } from '../data/products';
 import { updates, publicUpdates } from '../data/updates';
+import BrandLockup from '../components/BrandLockup.astro';
 import '../styles/global.css';
 interface Props {
   locale: Locale;
@@ -74,7 +75,7 @@ const socialImage = production
     )}
     {socialImage && <meta property="og:image" content={socialImage} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#08080D" />
+    <meta name="theme-color" content="#07070B" />
     <script is:inline>
       (() => {
         const key = 'apexvoid-theme';
@@ -97,7 +98,7 @@ const socialImage = production
           document.documentElement.dataset.theme = theme;
           document.documentElement.dataset.themePreference = preference;
           const color = document.querySelector('meta[name="theme-color"]');
-          if (color) color.content = theme === 'dark' ? '#08080D' : '#FAFAFC';
+          if (color) color.content = theme === 'dark' ? '#07070B' : '#F8F8FC';
         };
         apply();
         media.addEventListener('change', () => {
@@ -140,14 +141,7 @@ const socialImage = production
     </script>
     <link
       rel="preload"
-      href="/fonts/space-grotesk-latin-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/be-vietnam-pro-latin-400-normal.woff2"
+      href="/fonts/geist-latin-wght-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -177,15 +171,7 @@ const socialImage = production
           href={localePath(locale)}
           aria-label={t.nav.homeLabel}
         >
-          <img
-            src="/brand/apexvoid-mark-simple.svg"
-            alt=""
-            width="42"
-            height="42"
-          />
-          <span class="identity-wordmark">
-            APEX<span>VOID</span>
-          </span>
+          <BrandLockup />
         </a>
         <button
           class="menu-toggle"
@@ -323,16 +309,7 @@ const socialImage = production
             href={localePath(locale)}
             aria-label={t.nav.homeLabel}
           >
-            <img
-              src="/brand/apexvoid-mark-simple.svg"
-              alt=""
-              width="42"
-              height="42"
-              loading="lazy"
-            />
-            <span class="identity-wordmark">
-              APEX<span>VOID</span>
-            </span>
+            <BrandLockup />
           </a>
           <p>{t.footer.description}</p>
         </div>
@@ -367,6 +344,9 @@ const socialImage = production
       <div class="shell footer-bottom">
         <span>© {new Date().getFullYear()} ApexVoid</span>
         <span>{t.footer.tagline}</span>
+        <span class="release-version" aria-label="Website version">
+          1.2.0
+        </span>
       </div>
     </footer>
     <script>
