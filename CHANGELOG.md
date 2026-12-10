@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2
+
+- Keep the background still under the mouse: remove the depth shift of the stars and black hole and the pull toward the cursor. The cursor now only draws links to nearby stars.
+
 ## 1.5.1
 
 - Steady the motion: draw stars and black hole together at up to 60fps, stop stars jumping when the window resizes, fade links smoothly and limit how fast stars move near the black hole.

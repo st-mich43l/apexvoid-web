@@ -49,8 +49,6 @@ function storedPause(): boolean {
 const restingPointer = (): Pointer => ({
   x: -1e4,
   y: -1e4,
-  nx: 0,
-  ny: 0,
   strength: 0,
 });
 
@@ -270,7 +268,7 @@ export function defineSingularity() {
       });
     }
 
-    /** Eases toward the cursor, and back to rest once it leaves the scene. */
+    /** Fades the cursor links in while the mouse is over the scene. */
     private follow(seconds: number) {
       const box = this.scene.getBoundingClientRect();
       const { cursor, pointer } = this;
@@ -280,34 +278,17 @@ export function defineSingularity() {
         cursor.x <= box.right &&
         cursor.y >= box.top &&
         cursor.y <= box.bottom;
-      const ease = 1 - Math.exp(-seconds * 7);
-      if (inside && box.width && box.height) {
-        const x = cursor.x - box.left;
-        const y = cursor.y - box.top;
-        // A cursor that just arrived starts in place rather than sweeping in.
-        if (pointer.strength < 0.01) Object.assign(pointer, { x, y });
-        pointer.x += (x - pointer.x) * ease;
-        pointer.y += (y - pointer.y) * ease;
-        pointer.nx += ((x / box.width) * 2 - 1 - pointer.nx) * ease;
-        pointer.ny += ((y / box.height) * 2 - 1 - pointer.ny) * ease;
+      if (inside) {
+        // The links start exactly at the cursor, without trailing behind it.
+        pointer.x = cursor.x - box.left;
+        pointer.y = cursor.y - box.top;
       }
+      const ease = 1 - Math.exp(-seconds * 7);
       pointer.strength += ((inside ? 1 : 0) - pointer.strength) * ease;
-      this.tilt();
     }
 
     private rest() {
       this.pointer = restingPointer();
-      this.tilt();
-    }
-
-    /** Slight depth shift of the black hole, handled by the compositor. */
-    private tilt() {
-      const stage = this.querySelector<HTMLElement>('.stage');
-      if (!stage) return;
-      const { nx, ny, strength } = this.pointer;
-      stage.style.translate = strength
-        ? `${(-nx * 14 * strength).toFixed(2)}px ${(-ny * 10 * strength).toFixed(2)}px`
-        : '';
     }
 
     private render() {

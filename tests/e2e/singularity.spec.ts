@@ -327,18 +327,40 @@ test('the star field fills the hero behind the content', async ({ page }) => {
   expect((await stats(page)).stars).toBeGreaterThan(60);
 });
 
-test('stars and black hole follow the mouse, then settle', async ({ page }) => {
+test('the mouse links stars without moving the background', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await ready(page);
-  const stage = page.locator('apex-singularity .stage');
   await page.mouse.move(1300, 200);
   await page.mouse.move(1320, 220);
   await expect
     .poll(async () => (await stats(page)).pointer)
     .toBeGreaterThan(0.9);
-  expect(await stage.evaluate((node) => node.style.translate)).not.toBe('');
-  // Leaving the hero releases the effect.
+  // Same instant, with and without the cursor: every star stays put.
+  const result = await page.locator('apex-singularity').evaluate((element) => {
+    const host = element as unknown as {
+      pointer: { x: number; y: number; strength: number };
+      sky: {
+        x: Float32Array;
+        y: Float32Array;
+        draw(time: number, pointer: object): void;
+      };
+    };
+    const positions = (pointer: object) => {
+      host.sky.draw(50, pointer);
+      return [...host.sky.x, ...host.sky.y];
+    };
+    const active = positions(host.pointer);
+    const resting = positions({ x: -1e4, y: -1e4, strength: 0 });
+    return {
+      same: active.every((value, i) => value === resting[i]),
+      shift: element.querySelector<HTMLElement>('.stage')!.style.translate,
+    };
+  });
+  expect(result).toEqual({ same: true, shift: '' });
+  // Leaving the hero fades the links out.
   await page.mouse.move(700, 20);
   await expect.poll(async () => (await stats(page)).pointer).toBeLessThan(0.1);
 });
