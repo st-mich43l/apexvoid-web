@@ -31,6 +31,7 @@ interface Dictionary {
     homeLabel: string;
     explore: string;
     connect: string;
+    tradingChannel: string;
     allProducts: string;
     productsMenu: string;
   };
@@ -95,7 +96,6 @@ interface Dictionary {
     first: string;
     second: string;
     intro: string;
-    unavailable: string;
   };
   error: {
     eyebrow: string;
@@ -136,6 +136,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       homeLabel: 'ApexVoid home',
       explore: 'Explore',
       connect: 'Connect',
+      tradingChannel: 'Trading channel',
       allProducts: 'Explore all products',
       productsMenu: 'Show products',
     },
@@ -275,9 +276,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       first: 'Let’s make',
       second: 'something matter.',
       intro:
-        'Interested in the ideas behind ApexVoid? Explore the ecosystem and learn more about our approach.',
-      unavailable:
-        'Public contact channels will be shared here when available.',
+        'Questions about a product or the ideas behind ApexVoid? Send an email or connect through the profiles below.',
     },
     error: {
       eyebrow: '404 / Signal lost',
@@ -321,6 +320,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       homeLabel: 'Trang chủ ApexVoid',
       explore: 'Khám phá',
       connect: 'Kết nối',
+      tradingChannel: 'Kênh giao dịch',
       allProducts: 'Xem tất cả sản phẩm',
       productsMenu: 'Hiện danh sách sản phẩm',
     },
@@ -461,9 +461,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       first: 'Cùng tạo nên',
       second: 'điều ý nghĩa.',
       intro:
-        'Bạn quan tâm đến những ý tưởng của ApexVoid? Hãy khám phá hệ sinh thái và cách chúng tôi xây dựng sản phẩm.',
-      unavailable:
-        'Các kênh liên hệ công khai sẽ được cập nhật tại đây khi sẵn sàng.',
+        'Bạn có câu hỏi về sản phẩm hoặc ý tưởng đằng sau ApexVoid? Hãy gửi email hoặc kết nối qua các trang dưới đây.',
     },
     error: {
       eyebrow: '404 / Mất tín hiệu',

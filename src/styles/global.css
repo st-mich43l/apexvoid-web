@@ -505,54 +505,131 @@ h2 em {
 .page-hero > p {
   max-width: 720px;
 }
-.contact-links {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-top: 30px;
+.contact-cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 900px;
+  margin: 40px 0 32px;
+  padding: 0;
+}
+.contact-cards a {
+  position: relative;
+  display: grid;
+  height: 100%;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+.contact-cards a:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: var(--raised);
+}
+.contact-cards svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 26px;
+  color: var(--accent);
+}
+.contact-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.contact-handle {
+  font-size: 16px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.contact-arrow {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  color: var(--muted);
 }
 .error-page {
   min-height: 65vh;
 }
 footer {
-  padding-top: 48px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  position: relative;
+  padding-top: 72px;
+  background:
+    radial-gradient(
+      60% 220px at 50% 0,
+      color-mix(in srgb, var(--brand-middle) 9%, transparent),
+      transparent
+    ),
+    var(--surface);
+}
+footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--border),
+    color-mix(in srgb, var(--brand-middle) 70%, var(--border)),
+    var(--border)
+  );
 }
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(140px, 0.8fr) minmax(
-      140px,
-      0.8fr
-    );
-  gap: clamp(28px, 5vw, 64px);
-  padding-bottom: 36px;
+  grid-template-columns:
+    minmax(0, 1.7fr) minmax(0, 0.7fr) minmax(0, 1fr)
+    minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  padding-bottom: 56px;
 }
 .footer-grid > div {
   min-width: 0;
 }
-.footer-grid > div:first-child > p {
-  max-width: 380px;
+.footer-brand > p {
+  max-width: 300px;
+  margin: 16px 0 0;
   color: var(--muted);
+  font-size: 15px;
 }
 .footer-grid .eyebrow {
-  margin-bottom: 8px;
+  margin-bottom: 14px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
-.footer-grid ul a {
-  display: inline-block;
-  padding-block: 2px;
-}
-.footer-grid li,
-.footer-grid p {
-  margin: 2px 0;
+.footer-grid li {
   color: var(--muted);
   font-size: 14px;
 }
-.footer-grid a:hover {
+.footer-grid ul a {
+  display: inline-block;
+  padding-block: 4px;
+  transition: color 0.2s ease;
+}
+.footer-grid ul a:hover {
   color: var(--text);
 }
+.footer-connect ul a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.footer-connect svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
 .footer-bottom {
-  min-height: 68px;
+  min-height: 76px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -560,7 +637,7 @@ footer {
   gap: 6px 18px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 @media (max-width: 1050px) {
   .nav-wrap {
@@ -574,6 +651,12 @@ footer {
   }
   .hero {
     gap: 28px;
+  }
+  .footer-grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 900px) {
@@ -689,23 +772,44 @@ footer {
   .page-hero h1 {
     letter-spacing: -0.04em;
   }
-  .contact-links {
-    align-items: flex-start;
-    flex-direction: column;
+  .contact-cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .contact-cards svg {
+    margin-bottom: 14px;
+  }
+  footer {
+    padding-top: 28px;
   }
   .footer-grid {
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-    gap: 24px 18px;
-    padding-bottom: 24px;
+    gap: 16px 18px;
+    padding-bottom: 18px;
   }
-  .footer-grid > div:first-child {
+  .footer-brand > p {
+    margin-top: 8px;
+  }
+  .footer-grid .eyebrow {
+    margin-bottom: 6px;
+  }
+  .footer-grid ul a {
+    padding-block: 1px;
+  }
+  .footer-connect {
     grid-column: 1 / -1;
   }
+  .footer-connect ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
   .footer-bottom {
+    min-height: 0;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    padding-block: 16px;
+    padding-block: 12px;
   }
 }
 /*

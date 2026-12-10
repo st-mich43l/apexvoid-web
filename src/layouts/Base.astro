@@ -4,6 +4,7 @@ import { dictionaries, localePath, switchLocale, type Locale } from '../i18n';
 import { products, visibleProducts } from '../data/products';
 import { updates, publicUpdates } from '../data/updates';
 import BrandLockup from '../components/BrandLockup.astro';
+import ContactIcon from '../components/ContactIcon.astro';
 import '../styles/global.css';
 import '../styles/products.css';
 interface Props {
@@ -45,11 +46,6 @@ const active = (href: string) =>
       : undefined;
 const contacts = site.contacts.filter((contact) =>
   publicContactUrl(contact.href),
-);
-const github = contacts.find(
-  (contact) =>
-    contact.label.toLowerCase() === 'github' &&
-    contact.href.startsWith('https://'),
 );
 const altEn = production
   ? new URL(switchLocale(Astro.url.pathname, 'en'), import.meta.env.SITE).href
@@ -269,11 +265,6 @@ const socialImage = production
                 </li>
               ),
             )}
-            {github && (
-              <li>
-                <a href={github.href}>GitHub ↗</a>
-              </li>
-            )}
           </ul>
           <div class="nav-controls">
             <div class="locale-switch" role="group" aria-label={t.nav.language}>
@@ -371,7 +362,7 @@ const socialImage = production
     </main>
     <footer>
       <div class="shell footer-grid">
-        <div>
+        <div class="footer-brand">
           <a
             class="identity"
             href={localePath(locale)}
@@ -402,11 +393,30 @@ const socialImage = production
               </li>
             ))}
           </ul>
-          {contacts.map((contact) => (
-            <p>
-              <a href={contact.href}>{contact.label}</a>
-            </p>
-          ))}
+        </div>
+        <div class="footer-connect">
+          <span class="eyebrow">{t.nav.connect}</span>
+          <ul>
+            {contacts.map((contact) => (
+              <li>
+                <a
+                  href={contact.href}
+                  rel={
+                    contact.kind === 'email' || contact.kind === 'channel'
+                      ? undefined
+                      : 'me'
+                  }
+                >
+                  <ContactIcon kind={contact.kind} />
+                  {contact.kind === 'email'
+                    ? contact.handle
+                    : contact.kind === 'channel'
+                      ? t.nav.tradingChannel
+                      : contact.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
       <div class="shell footer-bottom">

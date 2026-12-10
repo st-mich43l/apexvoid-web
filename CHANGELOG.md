@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- Redesign the footer: brand, Explore, Products and a new Connect column, with a gradient top edge.
+- Publish the first contact channels: admin@apexvoid.net, GitHub, LinkedIn, Telegram and the trading Telegram channel, in the footer and as cards on the contact page.
+- Remove the unused conditional GitHub link from the header navigation.
+
 ## 1.6.0
 
 - List all four products: ApexVoid Fate, Trading, Ledger and Photobooth, each with localized homepage, Products page and detail presentations from one typed registry.

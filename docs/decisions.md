@@ -8,4 +8,4 @@
 - Public products and curated updates are filtered before rendering; visibility is not a security boundary and private information must not enter the repository.
 - Indexing is opt-in at build time with an HTTPS origin. Preview builds do not generate a sitemap or canonical URLs.
 - Unprivileged Nginx serves the static output and localized HTTP 404 responses without a Node.js runtime.
-- The brand mark is traced from the owner's reference; the social image is temporary and no public contact details were supplied.
+- The brand mark is traced from the owner's reference; the social image is temporary. Public contact details are owner-approved entries in `src/config/site.ts`; they appear in the footer and on the contact page, not in the header.
