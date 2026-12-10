@@ -11,56 +11,58 @@ import {
   DISK,
   layoutViewport,
   lensedDistance,
-  orbitalSpeed,
-  projectDisk,
-  projectUnder,
-  SHADOW_RADIUS,
 } from '../../src/lib/graphics/singularity/geometry';
-import { resolveMotion } from '../../src/lib/graphics/singularity/lifecycle';
 import {
-  BANDS,
-  BATCHES,
-  createParticles,
-} from '../../src/lib/graphics/singularity/particles';
+  CRITICAL_B,
+  HORIZON_U,
+  impactFromRow,
+  MAX_B,
+  MAX_PHI,
+  rowFromImpact,
+  tracePath,
+} from '../../src/lib/graphics/singularity/lensing';
+import { createNoise } from '../../src/lib/graphics/singularity/noise';
+import { resolveMotion } from '../../src/lib/graphics/singularity/lifecycle';
 import {
   createSky,
   nodeCount,
 } from '../../src/lib/graphics/singularity/starfield';
 
-const project = (radius: number, angle: number) =>
-  projectDisk(radius, Math.cos(angle), Math.sin(angle), { x: 0, y: 0 });
-const radii = [DISK.inner, 2, 2.7, 3.4, DISK.outer];
+describe('light around the black hole', () => {
+  const samples = 512;
+  const step = MAX_PHI / (samples - 1);
 
-describe('singularity geometry', () => {
-  it('never places far-side light inside the event horizon', () => {
-    for (const radius of radii)
-      for (let step = 1; step < 180; step++) {
-        const angle = Math.PI + (step * Math.PI) / 180;
-        const point = project(radius, angle);
-        expect(Math.hypot(point.x, point.y)).toBeGreaterThan(SHADOW_RADIUS);
-        expect(point.y).toBeLessThanOrEqual(1e-9);
-        const under = projectUnder(radius, Math.cos(angle), Math.sin(angle), {
-          x: 0,
-          y: 0,
-        });
-        expect(Math.hypot(under.x, under.y)).toBeGreaterThan(SHADOW_RADIUS);
-      }
+  it('captures light aimed inside the critical radius', () => {
+    for (const b of [0, 1, CRITICAL_B - 0.1])
+      expect(tracePath(b, samples).at(-1)).toBeCloseTo(HORIZON_U);
   });
-  it('joins the near and far halves of the disk without a gap', () => {
-    for (const radius of radii)
-      for (const side of [0, Math.PI]) {
-        const near = project(radius, side + (side ? -1e-4 : 1e-4));
-        const far = project(radius, side + (side ? 1e-4 : -1e-4));
-        expect(Math.hypot(near.x - far.x, near.y - far.y)).toBeLessThan(0.01);
-      }
+  it('lets light aimed outside it escape again', () => {
+    for (const b of [CRITICAL_B + 0.2, 9, MAX_B]) {
+      const path = tracePath(b, samples);
+      expect(path.at(-1)).toBe(0);
+      expect(Math.max(...path)).toBeLessThan(1 / 3);
+    }
   });
-  it('lifts far-side light above the flat disk', () => {
-    const top = project(DISK.outer, (3 * Math.PI) / 2);
-    expect(-top.y).toBeGreaterThan(DISK.outer * DISK.flatten);
+  it('bends distant light by the weak-field deflection', () => {
+    const b = 40;
+    const path = tracePath(b, samples);
+    const out = path.findIndex((u, i) => i > 0 && u === 0);
+    const expected = Math.PI + 4 / b + (15 * Math.PI) / 4 / b ** 2;
+    expect(Math.abs(out * step - expected)).toBeLessThan(2 * step);
   });
-  it('orbits faster near the horizon', () => {
-    expect(orbitalSpeed(DISK.inner)).toBeGreaterThan(orbitalSpeed(DISK.outer));
+  it('maps table rows to impact parameters and back', () => {
+    let previous = -1;
+    for (let i = 0; i <= 100; i++) {
+      const b = impactFromRow(i / 100);
+      expect(b).toBeGreaterThan(previous);
+      expect(rowFromImpact(b)).toBeCloseTo(i / 100, 5);
+      previous = b;
+    }
+    expect(previous).toBeCloseTo(MAX_B);
   });
+});
+
+describe('singularity layout', () => {
   it('bends the background smoothly, without flinging central stars', () => {
     expect(lensedDistance(0)).toBe(0);
     let previous = 0;
@@ -79,27 +81,16 @@ describe('singularity geometry', () => {
       [900, 300],
     ]) {
       const view = layoutViewport(width, height);
-      expect(DISK.outer * view.unit).toBeLessThan(width / 2);
+      expect((DISK.outer / CRITICAL_B) * view.unit).toBeLessThan(width / 2);
       expect(view.unit * 5.6).toBeLessThanOrEqual(height + 1e-9);
     }
   });
 });
 
-describe('singularity particles', () => {
+describe('disk gas', () => {
   it('is reproducible for a given seed', () => {
-    expect(createParticles(7, 500)).toEqual(createParticles(7, 500));
-    expect(createParticles(7, 500).phase).not.toEqual(
-      createParticles(8, 500).phase,
-    );
-  });
-  it('fills every draw bucket contiguously within the disk', () => {
-    const field = createParticles(1, 2000);
-    expect(field.buckets).toHaveLength(BANDS * BATCHES + 1);
-    expect(field.buckets[BANDS * BATCHES]).toBe(2000);
-    for (const radius of field.radius) {
-      expect(radius).toBeGreaterThanOrEqual(DISK.inner);
-      expect(radius).toBeLessThanOrEqual(DISK.outer + 0.31);
-    }
+    expect(createNoise(7, 64)).toEqual(createNoise(7, 64));
+    expect(createNoise(7, 64)).not.toEqual(createNoise(8, 64));
   });
 });
 
@@ -125,7 +116,7 @@ describe('singularity quality and motion', () => {
     expect(slowerRate(30)).toBe(20);
   });
   it('caps the backing store', () => {
-    expect(pixelRatio(3, PROFILES.high.dprCap, 600, 450)).toBe(1.5);
+    expect(pixelRatio(3, PROFILES.high.dprCap, 600, 450)).toBe(2);
     const ratio = pixelRatio(3, 3, 1200, 900);
     expect(1200 * 900 * ratio * ratio).toBeLessThanOrEqual(MAX_PIXELS + 1);
   });

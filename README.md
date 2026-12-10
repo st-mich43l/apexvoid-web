@@ -18,7 +18,7 @@ The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and T
 - Static, localized routes for the homepage, products, product details, about, contact and not-found pages.
 - A four-product ecosystem (Fate, Trading, Ledger, Photobooth) generated from one typed registry. See [the product ecosystem](docs/product-ecosystem.md).
 - Responsive light, dark and system themes, with the saved preference applied before first paint.
-- A procedural black hole drawn with Canvas 2D on the homepage, with a CSS fallback. See [the visual architecture](docs/visual-architecture.md).
+- A procedural black hole drawn by a WebGL 2 shader on the homepage, with a CSS fallback. See [the visual architecture](docs/visual-architecture.md).
 - Local Geist Sans and Geist Mono fonts with Vietnamese glyph coverage; optimized AVIF/WebP product screenshots.
 - Search metadata, canonical URLs, reciprocal language links, social cards, `robots.txt` and an XML sitemap in production builds.
 - Privacy-conscious defaults: no analytics, tracking, cookies, backend or form submission.

@@ -1,31 +1,15 @@
 import { SEED } from './config';
-import {
-  DISK,
-  layoutViewport,
-  projectDisk,
-  projectUnder,
-  SHADOW_RADIUS,
-} from './geometry';
-import { PALETTES, rgba, sample, type Stops } from './palette';
-import {
-  BANDS,
-  BATCHES,
-  createParticles,
-  createRandom,
-  type ParticleField,
-} from './particles';
-import type { Point, QualityProfile, ThemeName, Viewport } from './types';
+import { DISK, layoutViewport } from './geometry';
+import { traceTable } from './lensing';
+import { createNoise, NOISE_SIZE } from './noise';
+import { PALETTES, rgb, rgba } from './palette';
+import { FRAGMENT, VERTEX } from './shader';
+import type { ThemeName, Viewport } from './types';
 
-type Layer = 'back' | 'under' | 'front';
-
-const TAU = Math.PI * 2;
-const BATCH_ALPHA = [0.45, 0.65, 0.82, 1];
-/** Steps from the approaching (bright) side to the receding side. */
-const TONES = 5;
-
-/** Brightest toward the upper left, faint underneath (screen y points down). */
-const ringBrightness = (angle: number) =>
-  0.28 + 0.72 * Math.pow((1 + Math.cos(angle + (3 * Math.PI) / 4)) / 2, 0.8);
+const PATH_SAMPLES = 512;
+const PATHS = 384;
+/** Each bloom level is half the size of the one before it. */
+const BLOOM_LEVELS = 4;
 
 function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
@@ -33,39 +17,52 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return context;
 }
 
+const UNIFORMS = [
+  'uCenter',
+  'uScale',
+  'uTime',
+  'uLight',
+  'uDisk',
+  'uCore',
+  'uHalo',
+  'uPaths',
+  'uNoise',
+] as const;
+
 /**
- * Draws the singularity back to front: cached atmosphere and far-side glow,
- * far-side particles, event horizon and photon ring, then near-side
- * glow and particles. The layer order is the depth sort.
+ * Draws the singularity: a cached atmosphere, then the shader's lensed disk
+ * and shadow, then a soft bloom. The shader renders off screen so that the
+ * visible canvas stays an ordinary 2D one.
  */
 export class SingularityRenderer {
   private readonly context: CanvasRenderingContext2D;
-  private readonly back = document.createElement('canvas');
-  private readonly core = document.createElement('canvas');
-  private readonly front = document.createElement('canvas');
+  private readonly surface = document.createElement('canvas');
+  private readonly atmosphere = document.createElement('canvas');
+  private readonly bloom = Array.from({ length: BLOOM_LEVELS }, () =>
+    document.createElement('canvas'),
+  );
+  private readonly gl: WebGL2RenderingContext;
+  private readonly noise = createNoise(SEED);
+  private readonly paths = traceTable(PATH_SAMPLES, PATHS);
+  private uniforms!: Record<
+    (typeof UNIFORMS)[number],
+    WebGLUniformLocation | null
+  >;
   private view: Viewport = layoutViewport(1, 1);
   private ratio = 1;
   private theme: ThemeName = 'dark';
-  private profile: QualityProfile;
-  private field!: ParticleField;
-  private theta = new Float32Array(0);
-  private sine = new Float32Array(0);
-  private tone = new Uint8Array(0);
-  private bandStyles: string[][] = [];
-  private shimmerStyle: CanvasGradient | string = '';
-  private readonly point: Point = { x: 0, y: 0 };
 
-  constructor(
-    private readonly canvas: HTMLCanvasElement,
-    profile: QualityProfile,
-  ) {
+  constructor(private readonly canvas: HTMLCanvasElement) {
     this.context = context2d(canvas);
-    this.profile = profile;
-    this.populate();
-  }
-
-  get particles() {
-    return this.field.count;
+    const gl = this.surface.getContext('webgl2', { antialias: false });
+    if (!gl) throw new Error('WebGL 2 is unavailable');
+    this.gl = gl;
+    this.build();
+    // A lost context comes back empty; the next frame draws normally again.
+    this.surface.addEventListener('webglcontextlost', (event) =>
+      event.preventDefault(),
+    );
+    this.surface.addEventListener('webglcontextrestored', () => this.build());
   }
 
   get pixelRatio() {
@@ -79,123 +76,149 @@ export class SingularityRenderer {
   resize(width: number, height: number, ratio: number) {
     this.view = layoutViewport(width, height);
     this.ratio = ratio;
-    for (const surface of [this.canvas, this.back, this.core, this.front]) {
+    for (const surface of [this.canvas, this.surface, this.atmosphere]) {
       surface.width = Math.max(1, Math.round(width * ratio));
       surface.height = Math.max(1, Math.round(height * ratio));
     }
-    this.paint();
+    let { width: w, height: h } = this.canvas;
+    for (const level of this.bloom) {
+      level.width = w = Math.max(1, Math.round(w / 2));
+      level.height = h = Math.max(1, Math.round(h / 2));
+    }
+    this.paintAtmosphere();
   }
 
   setTheme(theme: ThemeName) {
     if (theme === this.theme) return;
     this.theme = theme;
-    this.paint();
-  }
-
-  setProfile(profile: QualityProfile) {
-    this.profile = profile;
-    this.populate();
+    this.paintAtmosphere();
   }
 
   draw(time: number) {
-    const { context, field } = this;
+    const { context, gl, uniforms, view, ratio } = this;
     const palette = PALETTES[this.theme];
-    for (let i = 0; i < field.count; i++) {
-      this.theta[i] = field.phase[i] - field.speed[i] * time;
-      this.sine[i] = Math.sin(this.theta[i]);
-      // Per-particle jitter dissolves the borders between tone steps.
-      const side = (Math.cos(this.theta[i]) + 1) / 2;
-      const jitter = ((field.phase[i] * 7.31) % 1) - 0.5;
-      this.tone[i] = Math.min(
-        TONES - 1,
-        Math.max(0, Math.floor(side * TONES + jitter)),
-      );
+    const { width, height } = this.canvas;
+
+    gl.viewport(0, 0, width, height);
+    gl.uniform2f(uniforms.uCenter, view.cx * ratio, height - view.cy * ratio);
+    gl.uniform1f(uniforms.uScale, view.unit * ratio);
+    gl.uniform1f(uniforms.uTime, time);
+    gl.uniform1f(uniforms.uLight, this.theme === 'light' ? 1 : 0);
+    gl.uniform3fv(uniforms.uDisk, palette.disk.flatMap(rgb));
+    gl.uniform3fv(uniforms.uCore, rgb(palette.core));
+    const [halo, haloAlpha] = palette.halo;
+    gl.uniform4f(uniforms.uHalo, ...rgb(halo), haloAlpha);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    context.globalCompositeOperation = 'source-over';
+    context.globalAlpha = 1;
+    context.clearRect(0, 0, width, height);
+    context.drawImage(this.atmosphere, 0, 0);
+    context.drawImage(this.surface, 0, 0);
+    if (palette.bloom) this.glow(palette.bloom);
+  }
+
+  /** Halving repeatedly and scaling back up is a cheap, even blur. */
+  private glow(strength: number) {
+    let source = this.surface;
+    for (const level of this.bloom) {
+      const target = context2d(level);
+      target.globalCompositeOperation = 'copy';
+      target.drawImage(source, 0, 0, level.width, level.height);
+      source = level;
     }
-
-    context.setTransform(1, 0, 0, 1, 0, 0);
+    const { context } = this;
+    const { width, height } = this.canvas;
+    context.globalCompositeOperation = 'lighter';
+    context.imageSmoothingQuality = 'high';
+    for (const level of this.bloom.slice(1)) {
+      context.globalAlpha = strength;
+      context.drawImage(level, 0, 0, width, height);
+    }
     context.globalCompositeOperation = 'source-over';
     context.globalAlpha = 1;
-    context.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    context.drawImage(this.back, 0, 0);
-
-    context.globalCompositeOperation = palette.blend;
-    this.drawStreaks('back', time);
-    this.drawStreaks('under', time);
-
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.globalCompositeOperation = 'source-over';
-    context.globalAlpha = 1;
-    context.drawImage(this.core, 0, 0);
-    this.drawShimmer(time);
-
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.globalCompositeOperation = palette.blend;
-    context.globalAlpha = 0.92 + 0.08 * Math.sin(time * 0.45);
-    context.drawImage(this.front, 0, 0);
-    this.drawStreaks('front', time);
   }
 
-  private populate() {
-    this.field = createParticles(SEED, this.profile.particles);
-    this.theta = new Float32Array(this.field.count);
-    this.sine = new Float32Array(this.field.count);
-    this.tone = new Uint8Array(this.field.count);
-  }
+  /** Compiles the shader and uploads the path table and the noise. */
+  private build() {
+    const { gl } = this;
+    const program = gl.createProgram();
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, VERTEX],
+      [gl.FRAGMENT_SHADER, FRAGMENT],
+    ] as const) {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+      throw new Error('The singularity shader did not link');
+    gl.useProgram(program);
+    this.uniforms = Object.fromEntries(
+      UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
+    ) as SingularityRenderer['uniforms'];
 
-  /** Redraws the cached layers; needed only on resize, theme or tier change. */
-  private paint() {
-    this.paintBack();
-    this.paintCore();
-    this.paintFront();
-    const bands = PALETTES[this.theme].bands;
-    this.bandStyles = bands.map((band) =>
-      Array.from({ length: TONES }, (_, tone) =>
-        sample(band.stops, (tone + 0.5) / TONES),
-      ),
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    const texture = (unit: number) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    };
+
+    texture(0);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.R16F,
+      PATH_SAMPLES,
+      PATHS,
+      0,
+      gl.RED,
+      gl.FLOAT,
+      this.paths,
     );
-    this.shimmerStyle = this.gradient(
-      this.context,
-      PALETTES[this.theme].ring[2].stops,
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(this.uniforms.uPaths, 0);
+
+    // Wraps in both directions; mipmaps keep distant filaments from sparkling.
+    texture(1);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.R8,
+      NOISE_SIZE,
+      NOISE_SIZE,
+      0,
+      gl.RED,
+      gl.UNSIGNED_BYTE,
+      this.noise,
     );
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MIN_FILTER,
+      gl.LINEAR_MIPMAP_LINEAR,
+    );
+    gl.uniform1i(this.uniforms.uNoise, 1);
   }
 
-  /** Pixel space centered on the singularity and rolled like the disk. */
-  private orient(context: CanvasRenderingContext2D) {
-    const { cx, cy } = this.view;
+  /** The nebula behind the disk; redrawn only on resize or theme change. */
+  private paintAtmosphere() {
+    const context = context2d(this.atmosphere);
+    const { cx, cy, width, height, unit } = this.view;
+    const [color, alpha] = PALETTES[this.theme].atmosphere;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, this.atmosphere.width, this.atmosphere.height);
     context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     context.translate(cx, cy);
     context.rotate(DISK.roll);
-  }
-
-  private gradient(context: CanvasRenderingContext2D, stops: Stops) {
-    const reach = DISK.outer * this.view.unit;
-    const gradient = context.createLinearGradient(-reach, 0, reach, 0);
-    for (const [offset, color, alpha] of stops)
-      gradient.addColorStop(offset, rgba(color, alpha));
-    return gradient;
-  }
-
-  private open(surface: HTMLCanvasElement) {
-    const context = context2d(surface);
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.globalCompositeOperation = 'source-over';
-    context.globalAlpha = 1;
-    context.clearRect(0, 0, surface.width, surface.height);
-    context.lineCap = 'round';
-    return context;
-  }
-
-  private paintBack() {
-    const context = this.open(this.back);
-    const { cx, cy, width, height } = this.view;
-    const palette = PALETTES[this.theme];
-
     // An ellipse that reaches zero before the edges leaves no visible box.
-    const [color, alpha] = palette.atmosphere;
-    context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
-    context.translate(cx, cy);
-    const reachX = Math.min(cx, width - cx) * 0.98;
-    const reachY = Math.min(cy, height - cy) * 0.98;
+    const reachX = Math.min(Math.min(cx, width - cx), unit * 4.2) * 0.96;
+    const reachY = Math.min(Math.min(cy, height - cy) * 0.8, unit * 2.4);
     context.scale(reachX, reachY);
     const halo = context.createRadialGradient(0, 0, 0, 0, 0, 1);
     halo.addColorStop(0, rgba(color, alpha));
@@ -204,196 +227,5 @@ export class SingularityRenderer {
     halo.addColorStop(1, rgba(color, 0));
     context.fillStyle = halo;
     context.fillRect(-1, -1, 2, 2);
-
-    this.paintGlow(context, false);
-  }
-
-  private paintFront() {
-    this.paintGlow(this.open(this.front), true);
-  }
-
-  /** Continuous luminous gas under the particles, following the same math. */
-  private paintGlow(context: CanvasRenderingContext2D, near: boolean) {
-    const { unit } = this.view;
-    const palette = PALETTES[this.theme];
-    const random = createRandom(SEED + (near ? 2 : 3));
-    const rings = this.profile.glowRings;
-    const span = DISK.outer - DISK.inner;
-    const start = near ? 0 : Math.PI;
-
-    this.orient(context);
-    context.globalCompositeOperation = palette.blend;
-    context.strokeStyle = this.gradient(context, palette.glow);
-
-    const trace = (radius: number, width: number, alpha: number) => {
-      context.lineWidth = width;
-      context.globalAlpha = Math.min(1, alpha);
-      context.beginPath();
-      for (let step = 0; step <= 64; step++) {
-        const angle = start + (step / 64) * Math.PI;
-        projectDisk(radius, Math.cos(angle), Math.sin(angle), this.point);
-        if (step === 0)
-          context.moveTo(this.point.x * unit, this.point.y * unit);
-        else context.lineTo(this.point.x * unit, this.point.y * unit);
-      }
-      context.stroke();
-    };
-
-    context.lineCap = 'butt';
-    for (let i = 0; i < rings; i++) {
-      const depth = i / (rings - 1);
-      const falloff = Math.pow(1 - depth, 1.4);
-      const grain = 0.4 + random() * 1.2;
-      const radius = DISK.inner + span * depth;
-      const strength = palette.glowAlpha * (0.18 + falloff * 1.7) * grain;
-      trace(radius, unit * (4.4 / rings), strength * (34 / rings) ** 0.5);
-      trace(
-        DISK.inner + span * Math.pow(random(), 1.4),
-        Math.max(0.6, unit * 0.012),
-        palette.glowAlpha * (1.2 + falloff * 4),
-      );
-    }
-    // Hot inner edge of the disk.
-    trace(DISK.inner + 0.04, unit * 0.09, palette.glowAlpha * 4.5);
-
-    if (!near) {
-      for (let i = 0; i < 5; i++) {
-        const radius = DISK.inner + i * 0.4;
-        context.lineWidth = unit * (i === 0 ? 0.02 : 0.07);
-        context.globalAlpha =
-          palette.glowAlpha * (i === 0 ? 2.2 : 1.1 - i * 0.2);
-        context.beginPath();
-        for (let step = 0; step <= 48; step++) {
-          const angle = Math.PI * (1.04 + (step / 48) * 0.92);
-          projectUnder(radius, Math.cos(angle), Math.sin(angle), this.point);
-          if (step === 0)
-            context.moveTo(this.point.x * unit, this.point.y * unit);
-          else context.lineTo(this.point.x * unit, this.point.y * unit);
-        }
-        context.stroke();
-      }
-    }
-    context.globalAlpha = 1;
-  }
-
-  private paintCore() {
-    const context = this.open(this.core);
-    const { unit } = this.view;
-    const palette = PALETTES[this.theme];
-    const radius = SHADOW_RADIUS * unit;
-    this.orient(context);
-
-    const [haloColor, haloAlpha] = palette.halo;
-    const halo = context.createRadialGradient(
-      0,
-      0,
-      radius,
-      0,
-      0,
-      radius * 1.55,
-    );
-    halo.addColorStop(0, rgba(haloColor, haloAlpha));
-    halo.addColorStop(0.5, rgba(haloColor, haloAlpha * 0.45));
-    halo.addColorStop(1, rgba(haloColor, 0));
-    context.fillStyle = halo;
-    context.beginPath();
-    context.arc(0, 0, radius * 1.55, 0, TAU);
-    context.arc(0, 0, radius, 0, TAU, true);
-    context.fill();
-
-    context.fillStyle = palette.core;
-    context.beginPath();
-    context.arc(0, 0, radius, 0, TAU);
-    context.fill();
-
-    context.globalCompositeOperation = palette.blend;
-    context.lineCap = 'butt';
-    const strokeRing = (distance: number, strength: number) => {
-      const segments = 72;
-      for (let i = 0; i < segments; i++) {
-        const angle = (i / segments) * TAU;
-        context.globalAlpha = strength * ringBrightness(angle);
-        context.beginPath();
-        context.arc(0, 0, distance, angle, angle + TAU / segments);
-        context.stroke();
-      }
-    };
-    for (const ring of palette.ring) {
-      context.strokeStyle = this.gradient(context, ring.stops);
-      context.lineWidth = Math.max(0.7, ring.width * unit);
-      strokeRing(radius * 1.035, 1);
-    }
-    // Faint higher-order ring just outside the photon ring.
-    context.lineWidth = Math.max(0.6, unit * 0.012);
-    strokeRing(radius * 1.14, 0.3);
-    context.globalAlpha = 1;
-  }
-
-  /** A slow, faint brightness drift around the photon ring. */
-  private drawShimmer(time: number) {
-    const { context } = this;
-    const { unit } = this.view;
-    const palette = PALETTES[this.theme];
-    this.orient(context);
-    context.globalCompositeOperation = palette.blend;
-    context.strokeStyle = this.shimmerStyle;
-    context.lineCap = 'round';
-    context.lineWidth = Math.max(0.8, unit * 0.03);
-    const angle = Math.PI * 0.8 + time * 0.09;
-    for (let i = 0; i < 3; i++) {
-      const reach = 1.5 - i * 0.4;
-      context.globalAlpha = 0.16 + 0.04 * Math.sin(time * 0.7 + i);
-      context.beginPath();
-      context.arc(0, 0, unit * 1.035, angle - reach, angle + reach);
-      context.stroke();
-    }
-    context.globalAlpha = 1;
-  }
-
-  private drawStreaks(layer: Layer, time: number) {
-    const { context, field, point, theta, sine, tone } = this;
-    const { unit } = this.view;
-    const bands = PALETTES[this.theme].bands;
-    const scale = Math.max(0.65, unit / 66);
-    const project = layer === 'under' ? projectUnder : projectDisk;
-    const stride = layer === 'under' ? 2 : 1;
-    this.orient(context);
-    context.lineCap = 'butt';
-    context.lineJoin = 'round';
-
-    for (let band = 0; band < BANDS; band++) {
-      context.lineWidth = bands[band].width * scale;
-      for (let step = 0; step < TONES * BATCHES; step++) {
-        const shade = Math.floor(step / BATCHES);
-        const bucket = band * BATCHES + (step % BATCHES);
-        context.strokeStyle = this.bandStyles[band][shade];
-        context.globalAlpha =
-          BATCH_ALPHA[step % BATCHES] * (layer === 'under' ? 0.28 : 1);
-        context.beginPath();
-        const end = field.buckets[bucket + 1];
-        for (let i = field.buckets[bucket]; i < end; i += stride) {
-          if (tone[i] !== shade) continue;
-          if (layer === 'front' && sine[i] < 0) continue;
-          if (layer === 'back' && sine[i] >= 0) continue;
-          if (layer === 'under' && sine[i] > -0.2) continue;
-          // A drifting spiral density wave reads as slow accretion flow.
-          const radius =
-            field.radius[i] *
-            (1 +
-              0.03 *
-                Math.sin(
-                  2 * theta[i] + 9 * Math.log(field.radius[i]) + time * 0.12,
-                ));
-          for (let node = 0; node <= 2; node++) {
-            const angle = theta[i] + field.trail[i] * (node / 2);
-            project(radius, Math.cos(angle), Math.sin(angle), point);
-            if (node === 0) context.moveTo(point.x * unit, point.y * unit);
-            else context.lineTo(point.x * unit, point.y * unit);
-          }
-        }
-        context.stroke();
-      }
-    }
-    context.globalAlpha = 1;
   }
 }

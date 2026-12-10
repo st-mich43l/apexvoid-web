@@ -5,31 +5,25 @@ export const SEED = 0x41564f49;
 export const STILL_TIME = 8;
 export const MOTION_STORAGE_KEY = 'apexvoid-motion';
 /** Largest backing store, in device pixels, for any tier. */
-export const MAX_PIXELS = 1_600_000;
+export const MAX_PIXELS = 2_600_000;
 
 export const PROFILES: Record<QualityTier, QualityProfile> = {
   high: {
     tier: 'high',
-    particles: 2600,
     stars: 260,
-    glowRings: 34,
-    dprCap: 1.5,
+    dprCap: 2,
     fps: 60,
   },
   balanced: {
     tier: 'balanced',
-    particles: 850,
     stars: 170,
-    glowRings: 26,
-    dprCap: 1.15,
+    dprCap: 1.5,
     // A rate phones can hold beats one they keep missing.
     fps: 30,
   },
   low: {
     tier: 'low',
-    particles: 600,
     stars: 80,
-    glowRings: 18,
     dprCap: 1,
     fps: 30,
   },

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0
+
+- Redraw the homepage black hole with a WebGL 2 shader: physically traced light bending, turbulent orbiting gas, a sharp photon ring and a soft glow, at up to twice the pixel density.
+- Without WebGL 2 the homepage shows the CSS composition.
+
 ## 1.7.0
 
 - Redesign the footer: brand, Explore, Products and a new Connect column, with a gradient top edge.

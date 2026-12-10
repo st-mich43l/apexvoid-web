@@ -4,7 +4,7 @@
  */
 import { lensedDistance } from './geometry';
 import { COLORS, rgba } from './palette';
-import { createRandom } from './particles';
+import { createRandom } from './random';
 import type { ThemeName } from './types';
 
 export interface SkyStar {

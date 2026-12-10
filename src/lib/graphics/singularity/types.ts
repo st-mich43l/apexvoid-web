@@ -4,11 +4,8 @@ export type MotionState = 'running' | 'paused' | 'static';
 
 export interface QualityProfile {
   tier: QualityTier;
-  particles: number;
   /** Linked stars in a 1440 x 800 sky; scaled by the actual area. */
   stars: number;
-  /** Concentric strokes that build the cached disk glow. */
-  glowRings: number;
   /** Upper bound for the backing-store pixel ratio. */
   dprCap: number;
   fps: number;
@@ -44,7 +41,6 @@ export interface RendererStats {
   /** Current target rate; lower than the profile's on slow devices. */
   fps: number;
   theme: ThemeName;
-  particles: number;
   stars: number;
   /** 0 to 1: how strongly the cursor is acting on the scene. */
   pointer: number;
