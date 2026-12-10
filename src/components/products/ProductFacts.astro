@@ -1,0 +1,29 @@
+---
+import type { Product } from '../../data/products';
+import { dictionaries, type Locale } from '../../i18n';
+interface Props {
+  product: Product;
+  locale: Locale;
+}
+const { product, locale } = Astro.props;
+const t = dictionaries[locale];
+const content = product.content[locale];
+const facts = [
+  [t.product.access, content.access],
+  [t.product.platform, product.platforms?.join(', ')],
+  [t.product.languages, content.languages],
+  [
+    t.product.liveAs,
+    product.officialName === product.name ? undefined : product.officialName,
+  ],
+].filter((fact): fact is [string, string] => Boolean(fact[1]));
+---
+
+<dl class="facts">
+  {facts.map(([term, detail]) => (
+    <div>
+      <dt>{term}</dt>
+      <dd>{detail}</dd>
+    </div>
+  ))}
+</dl>

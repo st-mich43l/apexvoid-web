@@ -1,0 +1,163 @@
+---
+/**
+ * Drawn from the structures Fate works with: the twelve palaces of a Zi Wei
+ * chart, the eight trigrams in the Fu Xi order (Heaven at the top) and the
+ * four pillars of BaZi.
+ */
+const cx = 320;
+const cy = 200;
+const round = (value: number) => Math.round(value * 100) / 100;
+const at = (radius: number, degrees: number) => {
+  const angle = ((degrees - 90) * Math.PI) / 180;
+  return [
+    round(cx + radius * Math.cos(angle)),
+    round(cy + radius * Math.sin(angle)),
+  ];
+};
+const palaces = Array.from({ length: 12 }, (_, i) => ({
+  from: at(140, i * 30 + 15),
+  to: at(172, i * 30 + 15),
+  dot: at(156, i * 30),
+}));
+// Clockwise from the top; lines run from the innermost outward, 1 is solid.
+const trigrams = [
+  '111',
+  '011',
+  '010',
+  '001',
+  '000',
+  '100',
+  '101',
+  '110',
+] as const;
+const pillars = [-45, -15, 15, 45];
+---
+
+<svg viewBox="0 0 640 400" aria-hidden="true" focusable="false">
+  <g class="orbit" transform={`rotate(-14 ${cx} ${cy})`}>
+    <ellipse cx={cx} cy={cy} rx="262" ry="66" class="line faint"></ellipse>
+    <circle cx="58" cy={cy} r="3.5" class="dot-soft"></circle>
+    <circle cx="582" cy={cy} r="5" class="dot-solid"></circle>
+  </g>
+  <g class="ring">
+    <circle cx={cx} cy={cy} r="172" class="line"></circle>
+    <circle cx={cx} cy={cy} r="140" class="line"></circle>
+    {palaces.map((palace, i) => (
+      <g class="step" style={`--i:${i}`}>
+        <line
+          x1={palace.from[0]}
+          y1={palace.from[1]}
+          x2={palace.to[0]}
+          y2={palace.to[1]}
+          class="line"
+        />
+        <circle
+          cx={palace.dot[0]}
+          cy={palace.dot[1]}
+          r={i === 0 ? 6 : 2.6}
+          class={i === 0 ? 'dot-solid' : 'dot-soft'}
+        />
+      </g>
+    ))}
+  </g>
+  <g class="trigrams">
+    {trigrams.map((lines, i) => (
+      <g class="step" style={`--i:${i + 4}`}>
+        <g transform={`rotate(${i * 45} ${cx} ${cy})`}>
+          {[...lines].map((line, level) =>
+            line === '1' ? (
+              <rect
+                x={cx - 17}
+                y={cy - 98 - level * 11}
+                width="34"
+                height="5"
+              />
+            ) : (
+              <>
+                <rect
+                  x={cx - 17}
+                  y={cy - 98 - level * 11}
+                  width="14"
+                  height="5"
+                />
+                <rect
+                  x={cx + 3}
+                  y={cy - 98 - level * 11}
+                  width="14"
+                  height="5"
+                />
+              </>
+            ),
+          )}
+        </g>
+      </g>
+    ))}
+  </g>
+  <circle cx={cx} cy={cy} r="74" class="line dashed"></circle>
+  <g class="pillars">
+    {pillars.map((offset, i) => (
+      <g class="step" style={`--i:${i + 10}`}>
+        <rect x={cx + offset - 10} y={cy - 24} width="20" height="21" rx="4" />
+        <rect
+          x={cx + offset - 10}
+          y={cy + 3}
+          width="20"
+          height="21"
+          rx="4"
+          class="hollow"
+        />
+      </g>
+    ))}
+  </g>
+  <path
+    class="star"
+    d="M548 46q3 13 16 16q-13 3-16 16q-3-13-16-16q13-3 16-16Z"
+  ></path>
+  <g class="stars">
+    <circle cx="92" cy="74" r="2"></circle>
+    <circle cx="136" cy="46" r="1.4"></circle>
+    <circle cx="110" cy="330" r="1.4"></circle>
+    <circle cx="520" cy="318" r="2"></circle>
+    <circle cx="560" cy="350" r="1.2"></circle>
+    <path d="M92 74 136 46" class="line faint"></path>
+    <path d="M520 318 560 350" class="line faint"></path>
+  </g>
+</svg>
+
+<style>
+  .line {
+    fill: none;
+    stroke: var(--p-art);
+    stroke-width: 1.4;
+    opacity: 0.55;
+  }
+  .faint {
+    opacity: 0.28;
+  }
+  .dashed {
+    stroke-dasharray: 2 7;
+  }
+  .dot-solid,
+  .star,
+  .trigrams rect,
+  .pillars rect {
+    fill: var(--p-art);
+  }
+  .dot-soft,
+  .stars circle {
+    fill: var(--p-art);
+    opacity: 0.55;
+  }
+  .trigrams rect {
+    opacity: 0.85;
+  }
+  .pillars .hollow {
+    fill: none;
+    stroke: var(--p-art);
+    stroke-width: 1.6;
+  }
+  .ring {
+    transform-origin: 320px 200px;
+    transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+</style>

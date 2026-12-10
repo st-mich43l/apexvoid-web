@@ -11,11 +11,12 @@
 
 The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and Tailwind generate HTML without a client framework; Nginx serves the output as a non-root container. The application version is defined in `package.json`.
 
-**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.5.2
+**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.6.0
 
 ## What this project includes
 
 - Static, localized routes for the homepage, products, product details, about, contact and not-found pages.
+- A four-product ecosystem (Fate, Trading, Ledger, Photobooth) generated from one typed registry. See [the product ecosystem](docs/product-ecosystem.md).
 - Responsive light, dark and system themes, with the saved preference applied before first paint.
 - A procedural black hole drawn with Canvas 2D on the homepage, with a CSS fallback. See [the visual architecture](docs/visual-architecture.md).
 - Local Geist Sans and Geist Mono fonts with Vietnamese glyph coverage; optimized AVIF/WebP product screenshots.
@@ -29,6 +30,9 @@ The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and T
 | ----------------------- | -------------------------- |
 | `/`                     | `/vi/`                     |
 | `/products/`            | `/vi/products/`            |
+| `/products/fate/`       | `/vi/products/fate/`       |
+| `/products/trading/`    | `/vi/products/trading/`    |
+| `/products/ledger/`     | `/vi/products/ledger/`     |
 | `/products/photobooth/` | `/vi/products/photobooth/` |
 | `/about/`               | `/vi/about/`               |
 | `/contact/`             | `/vi/contact/`             |
@@ -67,7 +71,7 @@ scripts/test-container.sh apexvoid-web:check
 
 `src/data/updates.ts` holds intentionally curated updates with ISO dates, visibility and both translations. No public entries are currently configured, so updates routes and navigation are absent. The privacy fixture test builds an isolated copy with hidden data and checks generated files. Do not publish unverified announcements.
 
-Brand assets and usage rules are in `public/brand/` and `docs/brand-guide.md`; trademark clearance has not been performed. Theme tokens, typography, motion and responsive rules live in `src/styles/global.css`. Light, dark and system preferences are stored locally and applied before first paint by the same-origin boot script in `src/layouts/Base.astro`. It uses the existing same-origin CSP allowance; CSP has not been loosened. Geist Sans and Geist Mono use locally hosted OFL WOFF2 subsets with Vietnamese glyph coverage and license notices in `public/fonts/`. Local images have descriptive alt text and intrinsic dimensions. Photobooth visuals are real application screenshots from demo mode with simulated camera/sample content, and captions preserve that context.
+Brand assets and usage rules are in `public/brand/` and `docs/brand-guide.md`; trademark clearance has not been performed. Theme tokens, typography, motion and responsive rules live in `src/styles/global.css`; product accents and layouts in `src/styles/products.css`. Light, dark and system preferences are stored locally and applied before first paint by the same-origin boot script in `src/layouts/Base.astro`. It uses the existing same-origin CSP allowance; CSP has not been loosened. Geist Sans and Geist Mono use locally hosted OFL WOFF2 subsets with Vietnamese glyph coverage and license notices in `public/fonts/`. Local images have descriptive alt text and intrinsic dimensions. Photobooth visuals are real application screenshots from demo mode with simulated camera/sample content, and captions preserve that context. The Fate, Trading and Ledger artwork is drawn in SVG from invented or structural data, never from a live product screen.
 
 ## SEO and environment
 

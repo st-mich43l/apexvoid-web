@@ -12,8 +12,10 @@ i=0
 until curl -fsS "$base/" > "$tmp/body"; do i=$((i+1)); if [ "$i" -ge 30 ]; then docker logs "$name"; exit 1; fi; sleep 1; done
 status() { expected=$1; path=$2; actual=$(curl -sS -o "$tmp/body" -w '%{http_code}' "$base$path"); [ "$actual" = "$expected" ] || { echo "$path: expected $expected, got $actual" >&2; exit 1; }; }
 status 200 /vi/
-status 200 /products/photobooth/
-status 200 /vi/products/photobooth/
+for slug in fate trading ledger photobooth; do
+  status 200 "/products/$slug/"
+  status 200 "/vi/products/$slug/"
+done
 status 404 /missing/
 grep -q 'Signal lost' "$tmp/body"
 status 404 /vi/missing/

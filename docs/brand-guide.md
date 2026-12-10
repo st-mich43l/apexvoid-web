@@ -33,7 +33,7 @@ Photobooth product imagery consists of real application screenshots from the pro
 | Muted text     | `#A1A1AA`   | `#52525B`   |
 | Accent         | `#A78BFA`   | `#7C3AED`   |
 
-Theme tokens live in `src/styles/global.css`. Keep surfaces neutral and reserve purple for the logo, primary action and focused interactive states.
+Theme tokens live in `src/styles/global.css`. Keep surfaces neutral and reserve purple for the logo, primary action and focused interactive states. Product accents (amethyst, emerald, sapphire, rose) apply only inside that product's own panel, page and menu marker; they never recolor the logo or global navigation. See [`product-ecosystem.md`](product-ecosystem.md).
 
 ## Typography
 
