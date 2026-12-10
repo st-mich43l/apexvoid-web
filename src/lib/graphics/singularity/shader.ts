@@ -218,6 +218,51 @@ void main() {
 }`;
 
 /**
+ * Run once after the march. Seen edge-on, a pixel of the outer disk covers a
+ * long stretch of it, so where its light came from is smoothed over the
+ * neighbors to stop the strands breaking into speckle. Writes those sums, their
+ * weight, and how much the radius jumps nearby.
+ */
+export const PREFILTER = `#version 300 es
+precision highp float;
+
+uniform sampler2D uOuter;
+uniform sampler2D uShape;
+
+layout(location = 0) out vec4 outPlace;
+layout(location = 1) out vec4 outSpread;
+
+${SCREEN}
+
+void main() {
+  vec2 texel = 1.0 / vec2(textureSize(uOuter, 0));
+  vec2 uv = gl_FragCoord.xy * texel;
+  vec4 outer = textureLod(uOuter, uv, 0.0);
+  vec4 shape = textureLod(uShape, uv, 0.0);
+  vec4 place = outer;
+  vec4 form = shape;
+  float centre = log(max(shape.w, 1e-6) / max(outer.z, 1e-6));
+  float rough = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec2 step = vec2(i < 2 ? 1.6 : -1.6, (i & 1) == 0 ? 0.8 : -0.8) * texel;
+    place += textureLod(uOuter, uv + step, 0.0);
+    form += textureLod(uShape, uv + step, 0.0);
+  }
+  /* The jumps lie along the band, so the spread is looked for across it, far
+     enough that the fade has no ragged edge. */
+  vec2 normal = vec2(-SIN_ROLL, COS_ROLL) * texel;
+  for (int i = 0; i < 4; i++) {
+    vec2 step = normal * (i < 2 ? 1.5 : 3.5) * ((i & 1) == 0 ? 1.0 : -1.0);
+    float near = textureLod(uOuter, uv + step, 0.0).z;
+    float radius = textureLod(uShape, uv + step, 0.0).w;
+    if (min(near, outer.z) > 1e-4)
+      rough = max(rough, abs(log(radius / near) - centre) * (i < 2 ? 1.0 : 0.6));
+  }
+  outPlace = vec4(place.xy, form.y, form.w);
+  outSpread = vec4(place.z, rough, 0.0, 0.0);
+}`;
+
+/**
  * The shading pass, every frame: colors the cached light with the moving gas.
  * Writes linear, unbounded light in rgb and the gas opacity in alpha.
  */
@@ -227,6 +272,8 @@ precision highp float;
 uniform sampler2D uInner;
 uniform sampler2D uOuter;
 uniform sampler2D uShape;
+uniform sampler2D uPlace;
+uniform sampler2D uSpread;
 uniform sampler2D uChroma;
 uniform sampler2D uNoise;
 uniform vec2 uSize;
@@ -408,33 +455,11 @@ void main() {
   shade(Sample(inner, inner, shape.x, shape.z, 0.0),
     q, lean, sweep, light, cover);
 
-  /* Seen edge-on, a pixel of the outer disk covers a long stretch of it, so
-     where its light came from is smoothed over the neighbors to stop the
-     strands breaking into speckle. */
+  /* The outer layer's place comes already smoothed. */
   vec4 outer = textureLod(uOuter, uv, 0.0);
-  vec4 place = outer;
-  vec4 form = shape;
-  vec2 texel = 1.0 / vec2(textureSize(uOuter, 0));
-  float centre = log(max(shape.w, 1e-6) / max(outer.z, 1e-6));
-  float rough = 0.0;
-  for (int i = 0; i < 4; i++) {
-    vec2 step = vec2(i < 2 ? 1.6 : -1.6, (i & 1) == 0 ? 0.8 : -0.8) * texel;
-    vec4 near = textureLod(uOuter, uv + step, 0.0);
-    vec4 nearForm = textureLod(uShape, uv + step, 0.0);
-    place += near;
-    form += nearForm;
-  }
-  /* The jumps lie along the band, so the spread is looked for across it, far
-     enough that the fade has no ragged edge. */
-  vec2 normal = vec2(-SIN_ROLL, COS_ROLL) * texel;
-  for (int i = 0; i < 4; i++) {
-    vec2 step = normal * (i < 2 ? 1.5 : 3.5) * ((i & 1) == 0 ? 1.0 : -1.0);
-    float near = textureLod(uOuter, uv + step, 0.0).z;
-    float radius = textureLod(uShape, uv + step, 0.0).w;
-    if (min(near, outer.z) > 1e-4)
-      rough = max(rough, abs(log(radius / near) - centre) * (i < 2 ? 1.0 : 0.6));
-  }
-  shade(Sample(outer, place, form.y, form.w, rough),
+  vec4 place = textureLod(uPlace, uv, 0.0);
+  vec2 spread = textureLod(uSpread, uv, 0.0).rg;
+  shade(Sample(outer, vec4(place.xy, spread.x, 0.0), place.z, place.w, spread.y),
     q, lean, sweep, light, cover);
   /* The tails fade out along the band, short of the canvas edge. */
   float ends = 1.0 - smoothstep(${float(TAIL.from)}, ${float(TAIL.to)}, abs(q.x));

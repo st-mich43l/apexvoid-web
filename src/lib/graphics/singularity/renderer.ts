@@ -8,6 +8,7 @@ import {
   COMPOSITE,
   DOWNSAMPLE,
   GAP_STOPS,
+  PREFILTER,
   SHADE,
   TRACE,
   UPSAMPLE,
@@ -21,8 +22,6 @@ const PATHS = 384;
 const BLOOM_LEVELS = 5;
 /** Only light brighter than this, the core of the ring, feeds the bloom. */
 const BLOOM_THRESHOLD = 0.5;
-/** The inner and outer light, then the shape of both. */
-const LAYERS = 3;
 /**
  * Subsample offsets in pixels, laid out along and across the disk. The band's
  * edges are long straight lines at the disk's roll, so the samples are spaced
@@ -63,10 +62,13 @@ const UNIFORMS = {
     'uPaths',
     'uProfile',
   ],
+  prefilter: ['uOuter', 'uShape'],
   shade: [
     'uInner',
     'uOuter',
     'uShape',
+    'uPlace',
+    'uSpread',
     'uChroma',
     'uNoise',
     'uSize',
@@ -115,6 +117,8 @@ interface Target {
 interface Targets {
   /** The cached geometry: one texture per pass through the disk. */
   volume: Target;
+  /** The outer layer smoothed, worked out once from the volume. */
+  smooth: Target;
   scene: Target;
   bloom: Target[];
 }
@@ -129,6 +133,7 @@ const UNIT = {
   scene: 5,
   bloom: 6,
   volume: 7,
+  smooth: 10,
 } as const;
 
 function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
@@ -212,7 +217,7 @@ export class SingularityRenderer {
     const { context, gl, view, ratio, programs } = this;
     const { width, height } = this.canvas;
     const targets = this.ensureTargets(width, height);
-    if (!this.traced) this.trace(targets.volume);
+    if (!this.traced) this.trace(targets);
     const light = this.theme === 'light';
     const look = LOOKS[this.theme];
 
@@ -221,6 +226,10 @@ export class SingularityRenderer {
     this.bind(targets.scene);
     targets.volume.textures.forEach((texture, i) => {
       gl.activeTexture(gl.TEXTURE0 + UNIT.volume + i);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+    });
+    targets.smooth.textures.forEach((texture, i) => {
+      gl.activeTexture(gl.TEXTURE0 + UNIT.smooth + i);
       gl.bindTexture(gl.TEXTURE_2D, texture);
     });
     gl.uniform2f(programs.shade.uniforms.uSize, width, height);
@@ -274,7 +283,7 @@ export class SingularityRenderer {
   }
 
   /** Marches the geometry buffer, one subsample per draw, summed. */
-  private trace(volume: Target) {
+  private trace({ volume, smooth }: Targets) {
     const { gl, view, ratio } = this;
     const { march, samples } = this.quality;
     const { uniforms, program } = this.programs.trace;
@@ -300,6 +309,14 @@ export class SingularityRenderer {
       gl.flush();
     });
     gl.disable(gl.BLEND);
+
+    gl.useProgram(this.programs.prefilter.program);
+    this.bind(smooth);
+    [1, 2].forEach((layer) => {
+      gl.activeTexture(gl.TEXTURE0 + UNIT.volume + layer);
+      gl.bindTexture(gl.TEXTURE_2D, volume.textures[layer]);
+    });
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.traced = true;
   }
 
@@ -382,17 +399,21 @@ export class SingularityRenderer {
     return texture;
   }
 
-  /** A framebuffer with `count` floating-point textures of one size. */
-  private createTarget(width: number, height: number, count = 1): Target {
+  /** A framebuffer of half-float textures of one size, by channel count. */
+  private createTarget(
+    width: number,
+    height: number,
+    channels: readonly (2 | 4)[] = [4],
+  ): Target {
     const { gl } = this;
     const framebuffer = gl.createFramebuffer()!;
-    const textures = Array.from({ length: count }, () =>
+    const textures = channels.map((count) =>
       this.texture(
         UNIT.source,
-        gl.RGBA16F,
+        count === 2 ? gl.RG16F : gl.RGBA16F,
         width,
         height,
-        gl.RGBA,
+        count === 2 ? gl.RG : gl.RGBA,
         gl.HALF_FLOAT,
         null,
       ),
@@ -415,11 +436,12 @@ export class SingularityRenderer {
   private ensureTargets(width: number, height: number): Targets {
     if (this.targets) return this.targets;
     const scale = this.quality.volumeScale;
-    const volume = this.createTarget(
+    const cached: [number, number] = [
       Math.max(1, Math.round(width * scale)),
       Math.max(1, Math.round(height * scale)),
-      LAYERS,
-    );
+    ];
+    const volume = this.createTarget(...cached, [4, 4, 4]);
+    const smooth = this.createTarget(...cached, [4, 2]);
     const scene = this.createTarget(width, height);
     const bloom: Target[] = [];
     let w = width;
@@ -430,13 +452,14 @@ export class SingularityRenderer {
       bloom.push(this.createTarget(w, h));
     }
     this.traced = false;
-    return (this.targets = { volume, scene, bloom });
+    return (this.targets = { volume, smooth, scene, bloom });
   }
 
   private releaseTargets() {
     const { gl, targets } = this;
     if (!targets) return;
-    for (const target of [targets.volume, targets.scene, ...targets.bloom]) {
+    const { volume, smooth, scene, bloom } = targets;
+    for (const target of [volume, smooth, scene, ...bloom]) {
       target.textures.forEach((texture) => gl.deleteTexture(texture));
       gl.deleteFramebuffer(target.framebuffer);
     }
@@ -479,16 +502,22 @@ export class SingularityRenderer {
       throw new Error('Floating-point render targets are unavailable');
     this.programs = {
       trace: this.link('trace', TRACE),
+      prefilter: this.link('prefilter', PREFILTER),
       shade: this.link('shade', SHADE),
       down: this.link('down', DOWNSAMPLE),
       up: this.link('up', UPSAMPLE),
       composite: this.link('composite', COMPOSITE),
     };
-    const { trace, shade, down, up, composite } = this.programs;
+    const { trace, prefilter, shade, down, up, composite } = this.programs;
     gl.useProgram(trace.program);
     gl.uniform1i(trace.uniforms.uPaths, UNIT.paths);
     gl.uniform1i(trace.uniforms.uProfile, UNIT.profile);
+    gl.useProgram(prefilter.program);
+    gl.uniform1i(prefilter.uniforms.uOuter, UNIT.volume + 1);
+    gl.uniform1i(prefilter.uniforms.uShape, UNIT.volume + 2);
     gl.useProgram(shade.program);
+    gl.uniform1i(shade.uniforms.uPlace, UNIT.smooth);
+    gl.uniform1i(shade.uniforms.uSpread, UNIT.smooth + 1);
     gl.uniform1i(shade.uniforms.uInner, UNIT.volume);
     gl.uniform1i(shade.uniforms.uOuter, UNIT.volume + 1);
     gl.uniform1i(shade.uniforms.uShape, UNIT.volume + 2);

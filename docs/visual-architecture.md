@@ -25,9 +25,10 @@ Screen lengths are multiples of the shadow radius R. Disk radii are in gravitati
 ### Passes
 
 1. **Geometry** (once per canvas size and tier). The disk does not move, only its gas does, so the expensive march is cached. Each pixel follows its light path in the path's orbital plane (`lensing.ts`, 512 × 384 table) and collects emission and absorption front to back through the volume. The result is three RGBA16F textures: the light, opacity and the light-weighted position, height and radius of an inner and an outer layer. Sub-samples are added together, on a rotated grid aligned with the disk so the long band edges stay smooth.
-2. **Gas** (every frame). Rebuilds radius and azimuth from the cache, moves the flow pattern, and colors the light by observed temperature.
-3. **Bloom.** A dual-filter (Kawase) blur of five half-size levels, fed only by light above a soft threshold, so only the ring core blooms.
-4. **Composite.** ACES film curve on luminance with highlights eased to cream, the dim gap around the shadow, a faint halo, the photon ring, triangular dither and the soft canvas border. The visible canvas stays 2D and receives this result.
+2. **Smoothing** (once, after the march). Seen edge-on, a pixel of the outer disk covers a long stretch of it, so its position is averaged with its neighbors', and the spread of radius nearby is recorded to fade the flow where it would break into dashes. Doing this once rather than every frame roughly halved the cost of a frame on a software rasterizer.
+3. **Gas** (every frame). Rebuilds radius and azimuth from the cache, moves the flow pattern, and colors the light by observed temperature.
+4. **Bloom.** A dual-filter (Kawase) blur of five half-size levels, fed only by light above a soft threshold, so only the ring core blooms.
+5. **Composite.** ACES film curve on luminance with highlights eased to cream, the dim gap around the shadow, a faint halo, the photon ring, triangular dither and the soft canvas border. The visible canvas stays 2D and receives this result.
 
 ### The disk
 
@@ -71,11 +72,11 @@ Measured on an NVIDIA RTX 3050 (headless Chrome, GPU readback after each draw):
 
 | Tier     | Canvas      | Frame, median | Geometry pass, once |
 | -------- | ----------- | ------------- | ------------------- |
-| high     | 1862 × 1396 | 2.5 ms        | about 44 ms         |
-| balanced | 1398 × 1049 | 1.8 ms        | about 25 ms         |
-| low      | 932 × 699   | 1.1 ms        | about 12 ms         |
+| high     | 1862 × 1396 | 1.9 ms        | about 54 ms         |
+| balanced | 1398 × 1049 | 1.4 ms        | about 29 ms         |
+| low      | 932 × 699   | 0.9 ms        | about 13 ms         |
 
-The geometry pass repeats when the canvas size or tier changes, not on a theme change. At 2.6 megapixels its cache takes about 62 MB of GPU memory. A software rasterizer takes over a second for it.
+The geometry pass repeats when the canvas size or tier changes, not on a theme change. At 2.6 megapixels its cache takes about 94 MB of GPU memory. A software rasterizer takes over a second for it.
 
 The backing store is also capped at 2.6 megapixels. When 90 frames average more than 1.15 times the frame budget, the rate drops (60, then 30, then 20) and stays there. Stars never change while visible.
 
