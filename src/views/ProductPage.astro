@@ -33,16 +33,20 @@ const content = product.content[locale];
         {t.product.back} <span>→</span>
       </a>
     </div>
-    {product.cover && (
-      <img
-        class="product-screenshot"
-        src={product.cover.src}
-        alt={product.cover.alt[locale]}
-        width={product.cover.width}
-        height={product.cover.height}
-        loading="lazy"
-        decoding="async"
-      />
+    {product.slug === 'photobooth' && (
+      <figure class="product-visual product-detail-visual">
+        <img
+          src="/brand/photobooth-editorial.svg"
+          alt={
+            locale === 'vi'
+              ? 'Minh họa biên tập về những bản in ảnh photobooth'
+              : 'Editorial illustration of finished photobooth prints'
+          }
+          width="720"
+          height="510"
+          fetchpriority="high"
+        />
+      </figure>
     )}
   </section>
   <section class="section philosophy">

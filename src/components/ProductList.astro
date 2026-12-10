@@ -16,11 +16,44 @@ const t = dictionaries[locale];
 <div class="product-list">
   {list.map((product, i) => (
     <article class="product-row">
-      <div class="product-number">
-        {String(i + 1).padStart(2, '0')}{' '}
-        <span> / {String(list.length).padStart(2, '0')}</span>
-      </div>
+      <figure class="product-visual" aria-label={product.name}>
+        {product.slug === 'photobooth' ? (
+          <img
+            src="/brand/photobooth-editorial.svg"
+            alt={
+              locale === 'vi'
+                ? 'Minh họa biên tập về những bản in ảnh photobooth'
+                : 'Editorial illustration of finished photobooth prints'
+            }
+            width="720"
+            height="510"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : product.logo ? (
+          <img
+            src={product.logo.src}
+            alt={product.logo.alt[locale]}
+            width={product.logo.width}
+            height={product.logo.height}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <img
+            src="/brand/apexvoid-mark.svg"
+            alt=""
+            width="120"
+            height="120"
+            loading="lazy"
+          />
+        )}
+      </figure>
       <div class="product-main">
+        <div class="product-number">
+          {String(i + 1).padStart(2, '0')}{' '}
+          <span> / {String(list.length).padStart(2, '0')}</span>
+        </div>
         <div class="product-category">
           {product.content[locale].category}
           {product.status && ` · ${t.product.status[product.status]}`}
@@ -38,25 +71,16 @@ const t = dictionaries[locale];
         )}
         <h3>{product.name}</h3>
         <p>{product.content[locale].short}</p>
-        {product.cover && (
-          <img
-            class="product-screenshot"
-            src={product.cover.src}
-            alt={product.cover.alt[locale]}
-            width={product.cover.width}
-            height={product.cover.height}
-            loading="lazy"
-            decoding="async"
-          />
-        )}
-      </div>
-      <div class="product-links">
-        <a href={localePath(locale, `/products/${product.slug}/`)}>
-          {t.product.details} ↗
-        </a>
-        {product.website && publicExternalUrl(product.website) && (
-          <a href={publicExternalUrl(product.website)}>{t.product.website} ↗</a>
-        )}
+        <div class="product-links">
+          <a href={localePath(locale, `/products/${product.slug}/`)}>
+            {t.product.details} ↗
+          </a>
+          {product.website && publicExternalUrl(product.website) && (
+            <a href={publicExternalUrl(product.website)}>
+              {t.product.website} ↗
+            </a>
+          )}
+        </div>
       </div>
     </article>
   ))}

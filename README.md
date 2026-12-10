@@ -33,7 +33,7 @@ scripts/test-container.sh apexvoid-web:check
 
 `src/data/updates.ts` holds intentionally curated updates with ISO dates, visibility and both translations. No public entries are currently configured, so updates routes and navigation are absent. The privacy fixture test builds an isolated copy with hidden data and checks generated files. Do not publish unverified announcements.
 
-Brand colors, typography and responsive styles are in `src/styles/global.css`. The wordmark and generated social image use temporary typography; replace them only with approved official brand assets. Local images need localized descriptive alt text and intrinsic dimensions. The Photobooth frame-selection image is an optimized copy of the simulated screenshot published in the Photobooth website repository (`webpage` branch); it depicts test content, not physical hardware acceptance.
+Brand assets and usage rules are in `public/brand/` and `docs/brand-guide.md`; the Singularity is a proposed identity pending owner approval and trademark clearance has not been performed. Theme tokens, type stacks, motion and responsive rules live in `src/styles/global.css`. Light, dark and system preferences are stored locally and applied before first paint by the same-origin boot script in `src/layouts/Base.astro`. It uses the existing same-origin CSP allowance; CSP has not been loosened. Space Grotesk, Be Vietnam Pro and JetBrains Mono use local WOFF2 subsets and include SIL Open Font License notices in `public/fonts/`; Noto Sans and platform fonts remain fallbacks. Local images need localized descriptive alt text and intrinsic dimensions. Product visuals are editorial illustrations, not application screenshots.
 
 ## SEO and environment
 

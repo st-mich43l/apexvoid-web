@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 const origin = 'https://apexvoid.net';
 const routes = ['', 'products/', 'products/photobooth/', 'about/', 'contact/'];
@@ -23,6 +23,37 @@ for (const route of routes) {
 }
 if (!text('robots.txt').includes(`Sitemap: ${origin}/sitemap-index.xml`))
   throw new Error('Production robots.txt is invalid');
+for (const asset of [
+  'favicon.svg',
+  'apple-touch-icon.png',
+  'brand/apexvoid-mark.svg',
+  'brand/apexvoid-mark-simple.svg',
+  'brand/apexvoid-logo-horizontal-dark.svg',
+  'brand/apexvoid-logo-horizontal-light.svg',
+  'brand/apexvoid-logo-stacked.svg',
+  'brand/apexvoid-mark-monochrome.svg',
+  'brand/og-image.png',
+  'brand/brand-presentation.png',
+  'fonts/space-grotesk-latin-wght-normal.woff2',
+  'fonts/space-grotesk-vietnamese-wght-normal.woff2',
+  'fonts/be-vietnam-pro-latin-400-normal.woff2',
+  'fonts/be-vietnam-pro-vietnamese-400-normal.woff2',
+  'fonts/jetbrains-mono-latin-wght-normal.woff2',
+  'fonts/jetbrains-mono-vietnamese-wght-normal.woff2',
+  'fonts/OFL-Space-Grotesk.txt',
+  'fonts/OFL-Be-Vietnam-Pro.txt',
+  'fonts/OFL-JetBrains-Mono.txt',
+]) {
+  if (!existsSync(`dist/${asset}`))
+    throw new Error(`Missing brand asset: ${asset}`);
+}
+if (
+  !text('index.html').includes(`${origin}/brand/og-image.png`) ||
+  !text('index.html').includes("const key = 'apexvoid-theme'") ||
+  !text('index.html').includes('localStorage.getItem(key)') ||
+  text('products/photobooth/index.html').includes('photobooth-frames.webp')
+)
+  throw new Error('Branded theme or social metadata is missing or stale');
 if (sitemap.includes('/404') || sitemap.includes('/updates/'))
   throw new Error('Unexpected unpublished route in sitemap');
 function scan(dir) {

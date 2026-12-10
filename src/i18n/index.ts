@@ -32,6 +32,7 @@ interface Dictionary {
     explore: string;
     connect: string;
   };
+  theme: { label: string; light: string; dark: string; system: string };
   metadata: Record<Page, { title: string; description: string }>;
   hero: {
     kicker: string;
@@ -135,6 +136,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       homeLabel: 'ApexVoid home',
       explore: 'Explore',
       connect: 'Connect',
+    },
+    theme: {
+      label: 'Color theme',
+      light: 'Cosmic Dawn, light theme',
+      dark: 'Cosmic Void, dark theme',
+      system: 'Follow system theme',
     },
     metadata: {
       home: {
@@ -316,6 +323,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       homeLabel: 'Trang chủ ApexVoid',
       explore: 'Khám phá',
       connect: 'Kết nối',
+    },
+    theme: {
+      label: 'Giao diện màu',
+      light: 'Cosmic Dawn, giao diện sáng',
+      dark: 'Cosmic Void, giao diện tối',
+      system: 'Theo giao diện thiết bị',
     },
     metadata: {
       home: {

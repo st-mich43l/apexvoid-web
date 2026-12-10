@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1080" fill="none">
+  <rect width="1440" height="1080" fill="#08080D"/>
+  <text x="88" y="86" fill="#A29DAF" font-family="monospace" font-size="12" letter-spacing="3">APEXVOID / IDENTITY STUDY / 01.2026</text>
+  <text x="88" y="152" fill="#F4F3FA" font-family="Arial,sans-serif" font-size="48" font-weight="600" letter-spacing="-2">The Singularity</text>
+  <text x="88" y="190" fill="#A29DAF" font-family="Arial,sans-serif" font-size="16">Proposed signature mark · geometric apex / event horizon / negative-space core</text>
+  <rect x="88" y="234" width="1264" height="365" rx="4" fill="#101018" stroke="#2B2937"/>
+  <g transform="translate(200 324) scale(1.45)">
+    <path d="M20 91 53.3 29.5c3.1-5.7 10.3-5.7 13.4 0L100 91" stroke="#A78BFA" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M37 66h46" stroke="#A78BFA" stroke-width="5" stroke-linecap="round"/>
+    <path d="M12 70.5C31.8 47.3 84 42.8 108 62.6c-16.8 20.3-66.9 28.6-96 7.9Z" stroke="#67E8F9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="60" cy="65" r="13.5" fill="#08080D" stroke="#F4F3FA" stroke-width="2"/>
+  </g>
+  <g transform="translate(196 510) scale(.38)">
+    <path d="M20 91 53.3 29.5c3.1-5.7 10.3-5.7 13.4 0L100 91" stroke="#A78BFA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 66h44" stroke="#A78BFA" stroke-width="6" stroke-linecap="round"/>
+    <path d="M12 70.5C31.8 47.3 84 42.8 108 62.6c-16.8 20.3-66.9 28.6-96 7.9Z" stroke="#67E8F9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="60" cy="65" r="12" fill="#08080D"/>
+  </g>
+  <text x="180" y="580" fill="#A29DAF" font-family="monospace" font-size="11" letter-spacing="2">SIMPLIFIED APP MARK / 24px+</text>
+  <text x="438" y="395" fill="#F4F3FA" font-family="Arial,sans-serif" font-size="43" font-weight="700" letter-spacing="4">APEXVOID</text>
+  <text x="438" y="441" fill="#A29DAF" font-family="monospace" font-size="12" letter-spacing="2">HORIZONTAL / DARK</text>
+  <rect x="930" y="234" width="422" height="365" rx="4" fill="#FAFAFC"/>
+  <g transform="translate(1000 282) scale(.9)">
+    <path d="M20 91 53.3 29.5c3.1-5.7 10.3-5.7 13.4 0L100 91" stroke="#6D28D9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M37 66h46" stroke="#6D28D9" stroke-width="5" stroke-linecap="round"/>
+    <path d="M12 70.5C31.8 47.3 84 42.8 108 62.6c-16.8 20.3-66.9 28.6-96 7.9Z" stroke="#0E7490" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="60" cy="65" r="13.5" fill="#FAFAFC" stroke="#171522" stroke-width="2"/>
+  </g>
+  <text x="1040" y="425" fill="#625E70" font-family="Arial,sans-serif" font-size="13" letter-spacing="1">MARK / LIGHT APPLICATION</text>
+  <text x="88" y="665" fill="#F4F3FA" font-family="Arial,sans-serif" font-size="22" font-weight="600">Color system</text>
+  <g font-family="monospace" font-size="12">
+    <rect x="88" y="696" width="185" height="100" rx="3" fill="#08080D" stroke="#464251"/><text x="103" y="772" fill="#F4F3FA">#08080D / VOID</text>
+    <rect x="289" y="696" width="185" height="100" rx="3" fill="#101018" stroke="#464251"/><text x="304" y="772" fill="#F4F3FA">#101018 / SURFACE</text>
+    <rect x="490" y="696" width="185" height="100" rx="3" fill="#A78BFA"/><text x="505" y="772" fill="#171522">#A78BFA / ACCENT</text>
+    <rect x="691" y="696" width="185" height="100" rx="3" fill="#67E8F9"/><text x="706" y="772" fill="#171522">#67E8F9 / ORBIT</text>
+    <rect x="892" y="696" width="185" height="100" rx="3" fill="#FAFAFC"/><text x="907" y="772" fill="#171522">#FAFAFC / DAWN</text>
+    <rect x="1093" y="696" width="185" height="100" rx="3" fill="#6D28D9"/><text x="1108" y="772" fill="#fff">#6D28D9 / DAWN ACCENT</text>
+  </g>
+  <text x="88" y="865" fill="#F4F3FA" font-family="Arial,sans-serif" font-size="22" font-weight="600">Type direction</text>
+  <text x="88" y="915" fill="#F4F3FA" font-family="Arial,sans-serif" font-size="32" font-weight="600" letter-spacing="-1">Space Grotesk / Be Vietnam Pro</text>
+  <text x="88" y="947" fill="#A29DAF" font-family="Arial,sans-serif" font-size="15">Display / body · local variable and language subsets · SIL Open Font License.</text>
+  <text x="88" y="1007" fill="#A78BFA" font-family="monospace" font-size="11" letter-spacing="1.3">JETBRAINS MONO / TECHNICAL LABELS · LOCAL WOFF2 / VIETNAMESE GLYPHS</text>
+  <text x="1352" y="1040" text-anchor="end" fill="#777383" font-family="monospace" font-size="10" letter-spacing="1">PROPOSED IDENTITY / OWNER APPROVAL REQUIRED / TRADEMARK CLEARANCE NOT PERFORMED</text>
+</svg>
