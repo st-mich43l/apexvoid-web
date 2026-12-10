@@ -31,6 +31,8 @@ interface Dictionary {
     homeLabel: string;
     explore: string;
     connect: string;
+    allProducts: string;
+    productsMenu: string;
   };
   theme: { label: string; light: string; dark: string; system: string };
   metadata: Record<Page, { title: string; description: string }>;
@@ -51,8 +53,6 @@ interface Dictionary {
     line2: string;
     description: string;
     all: string;
-    ourProducts: string;
-    explore: string;
   };
   approach: {
     eyebrow: string;
@@ -107,19 +107,19 @@ interface Dictionary {
   footer: { description: string; tagline: string; note: string };
   product: {
     details: string;
-    website: string;
     features: string;
+    facts: string;
+    access: string;
     platform: string;
-    official: string;
+    languages: string;
+    liveAs: string;
     back: string;
     documentation: string;
     download: string;
     repository: string;
     screenshots: string;
-    status: Record<
-      'Development' | 'Preview' | 'Available' | 'Archived',
-      string
-    >;
+    related: string;
+    jump: string;
   };
 }
 export const dictionaries: Record<Locale, Dictionary> = {
@@ -136,6 +136,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       homeLabel: 'ApexVoid home',
       explore: 'Explore',
       connect: 'Connect',
+      allProducts: 'Explore all products',
+      productsMenu: 'Show products',
     },
     theme: {
       label: 'Color theme',
@@ -152,7 +154,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       products: {
         title: 'Products',
         description:
-          'Discover ApexVoid Photobooth and the ApexVoid product ecosystem.',
+          'ApexVoid products for cultural knowledge, trading education, personal finance and photography.',
       },
       about: {
         title: 'About',
@@ -183,13 +185,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
     },
     ecosystem: {
       eyebrow: 'The ecosystem',
-      line1: 'Ideas with',
-      line2: 'room to grow.',
+      line1: 'Different worlds.',
+      line2: 'One vision.',
       description:
-        'Different disciplines. One shared ambition: make technology more purposeful, useful, and human.',
+        'Four distinct experiences, connected by independent thinking and purposeful engineering.',
       all: 'All products',
-      ourProducts: 'Our products',
-      explore: 'EXPLORE THE ECOSYSTEM ↓',
     },
     approach: {
       eyebrow: 'Our approach',
@@ -265,10 +265,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     productsPage: {
-      first: 'Ideas made',
-      second: 'useful.',
+      first: 'Technology',
+      second: 'with purpose.',
       intro:
-        'A collection of independent products, connected by a belief that technology should have a clear purpose.',
+        'Each ApexVoid product has its own subject, audience and way of working. Here is what each one does, who can use it and where it runs.',
     },
     contact: {
       eyebrow: 'Contact',
@@ -292,22 +292,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
       note: 'Ideas move further when purpose leads.',
     },
     product: {
-      details: 'Discover product',
-      website: 'Official website',
+      details: 'Product details',
       features: 'What it does',
+      facts: 'At a glance',
+      access: 'Access',
       platform: 'Platform',
-      official: 'Visit the official website',
+      languages: 'Language',
+      liveAs: 'Live under the name',
       back: 'All products',
       documentation: 'Documentation',
-      download: 'Download',
+      download: 'Download for Windows',
       repository: 'Source code',
       screenshots: 'Screenshots',
-      status: {
-        Development: 'In development',
-        Preview: 'Preview',
-        Available: 'Available',
-        Archived: 'Archived',
-      },
+      related: 'More from ApexVoid',
+      jump: 'Jump to a product',
     },
   },
   vi: {
@@ -323,6 +321,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       homeLabel: 'Trang chủ ApexVoid',
       explore: 'Khám phá',
       connect: 'Kết nối',
+      allProducts: 'Xem tất cả sản phẩm',
+      productsMenu: 'Hiện danh sách sản phẩm',
     },
     theme: {
       label: 'Giao diện màu',
@@ -339,7 +339,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       products: {
         title: 'Sản phẩm',
         description:
-          'Khám phá ApexVoid Photobooth và hệ sinh thái sản phẩm ApexVoid.',
+          'Sản phẩm ApexVoid về tri thức văn hóa, kiến thức giao dịch, tài chính cá nhân và nhiếp ảnh.',
       },
       about: {
         title: 'Giới thiệu',
@@ -359,7 +359,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
     hero: {
       kicker: 'Công nghệ độc lập',
       headline: 'Vượt khỏi điều đã biết.',
-      second: 'Chạm tới điều phi thường.',
+      // The non-breaking space keeps the compound word together.
+      second: 'Chạm tới điều phi\u00a0thường.',
       description:
         'Phần mềm có mục đích, tạo ra cho đời sống thực. Tư duy độc lập cho những điều sắp tới.',
       primary: 'Khám phá hệ sinh thái',
@@ -370,13 +371,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
     },
     ecosystem: {
       eyebrow: 'Hệ sinh thái',
-      line1: 'Ý tưởng luôn',
-      line2: 'có chỗ để phát triển.',
+      line1: 'Những thế giới riêng.',
+      line2: 'Chung một tầm nhìn.',
       description:
-        'Nhiều lĩnh vực, chung một mục tiêu: tạo ra công nghệ hữu ích, có mục đích và gần gũi hơn.',
+        'Bốn trải nghiệm riêng biệt, gắn kết bởi tư duy độc lập và kỹ thuật có chủ đích.',
       all: 'Tất cả sản phẩm',
-      ourProducts: 'Sản phẩm',
-      explore: 'KHÁM PHÁ HỆ SINH THÁI ↓',
     },
     approach: {
       eyebrow: 'Cách tiếp cận',
@@ -452,10 +451,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     productsPage: {
-      first: 'Biến ý tưởng',
-      second: 'thành giá trị.',
+      first: 'Công nghệ',
+      second: 'có mục đích.',
       intro:
-        'Các sản phẩm độc lập được kết nối bởi niềm tin rằng công nghệ cần có mục đích rõ ràng.',
+        'Mỗi sản phẩm ApexVoid có lĩnh vực, người dùng và cách làm riêng. Dưới đây là việc từng sản phẩm làm được, ai dùng được và chạy ở đâu.',
     },
     contact: {
       eyebrow: 'Liên hệ',
@@ -479,22 +478,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
       note: 'Ý tưởng tiến xa hơn khi có mục đích dẫn đường.',
     },
     product: {
-      details: 'Khám phá sản phẩm',
-      website: 'Trang web chính thức',
+      details: 'Chi tiết sản phẩm',
       features: 'Tính năng',
+      facts: 'Thông tin chính',
+      access: 'Truy cập',
       platform: 'Nền tảng',
-      official: 'Truy cập trang web chính thức',
+      languages: 'Ngôn ngữ',
+      liveAs: 'Hoạt động với tên',
       back: 'Tất cả sản phẩm',
       documentation: 'Tài liệu',
-      download: 'Tải xuống',
+      download: 'Tải bản Windows',
       repository: 'Mã nguồn',
       screenshots: 'Ảnh chụp màn hình',
-      status: {
-        Development: 'Đang phát triển',
-        Preview: 'Dùng thử',
-        Available: 'Đã phát hành',
-        Archived: 'Đã lưu trữ',
-      },
+      related: 'Sản phẩm khác của ApexVoid',
+      jump: 'Đến một sản phẩm',
     },
   },
 };

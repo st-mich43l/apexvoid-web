@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0
+
+- List all four products: ApexVoid Fate, Trading, Ledger and Photobooth, each with localized homepage, Products page and detail presentations from one typed registry.
+- Replace the single product row with a two-column showcase (stacked on phones). Fate, Trading and Ledger get original SVG artwork; Photobooth shows simulated-camera screenshots, including frame selection.
+- Rebuild the Products page as an ecosystem overview with access, platform and language facts, and rebuild the detail pages with related products.
+- Add a Products menu to the header, list the four products in the mobile menu, and list them in the footer.
+- Give each product page its own title, description and structured data (software or website, plus breadcrumbs).
+- Fix screen-reader-only text that was visible, including a duplicated heading on the About page, and a Vietnamese headline that split a compound word.
+- Check the new routes and the Fate site in the release smoke test.
+
 ## 1.5.2
 
 - Keep the background still under the mouse: remove the depth shift of the stars and black hole and the pull toward the cursor. The cursor now only draws links to nearby stars.

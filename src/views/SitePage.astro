@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProductList from '../components/ProductList.astro';
+import ProductShowcase from '../components/products/ProductShowcase.astro';
+import ProductFeatures from '../components/products/ProductFeatures.astro';
 import CTA from '../components/CTA.astro';
 import Singularity from '../components/visuals/Singularity.astro';
 import { site, publicContactUrl } from '../config/site';
@@ -52,14 +53,14 @@ const contacts = site.contacts.filter((contact) =>
           />
         </div>
       </section>
-      <section class="section ecosystem">
+      <section class="section ecosystem" aria-labelledby="ecosystem-title">
         <div class="shell">
           <div class="section-head">
             <div>
               <span class="eyebrow">
                 <span class="dot"></span> {t.ecosystem.eyebrow}
               </span>
-              <h2>
+              <h2 id="ecosystem-title">
                 {t.ecosystem.line1}
                 <br />
                 <em>{t.ecosystem.line2}</em>
@@ -72,7 +73,7 @@ const contacts = site.contacts.filter((contact) =>
               </a>
             </div>
           </div>
-          <ProductList locale={locale} featured />
+          <ProductShowcase locale={locale} />
         </div>
       </section>
       <section class="section philosophy">
@@ -133,17 +134,7 @@ const contacts = site.contacts.filter((contact) =>
         </h1>
         <p>{t.productsPage.intro}</p>
       </section>
-      <section class="section page-products">
-        <div class="shell">
-          <h2 class="sr-only">{t.ecosystem.ourProducts}</h2>
-          <div class="mini-heading">
-            <span>{t.ecosystem.ourProducts}</span>
-            <span>{t.ecosystem.explore}</span>
-          </div>
-          <ProductList locale={locale} />
-        </div>
-      </section>
-      <CTA locale={locale} />
+      <ProductFeatures locale={locale} />
     </>
   )}
   {page === 'about' && (

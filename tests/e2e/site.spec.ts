@@ -1,22 +1,11 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { contentRoutes as routes } from './helpers';
 
-const routes = [
-  '/',
-  '/products/',
-  '/products/photobooth/',
-  '/about/',
-  '/contact/',
-  '/vi/',
-  '/vi/products/',
-  '/vi/products/photobooth/',
-  '/vi/about/',
-  '/vi/contact/',
-];
 test('all public routes load and render images in both themes', async ({
   browser,
 }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000);
   const errors: string[] = [];
   const themes = ['dark', 'light'] as const;
   for (const theme of themes) {
@@ -53,25 +42,28 @@ test('all public routes load and render images in both themes', async ({
 test('representative pages pass axe in both themes and languages', async ({
   page,
 }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000);
   await page.goto('/');
   const checks = [
-    ['dark', '/', 'dark'],
-    ['dark', '/products/photobooth/', 'dark'],
-    ['dark', '/vi/about/', 'dark'],
-    ['dark', '/404.html', 'dark'],
-    ['light', '/', 'light'],
-    ['light', '/products/photobooth/', 'light'],
-    ['light', '/vi/about/', 'light'],
-    ['light', '/404.html', 'light'],
-  ] as const;
-  for (const [theme, path, preference] of checks) {
+    '/',
+    '/products/',
+    '/products/fate/',
+    '/products/trading/',
+    '/products/ledger/',
+    '/products/photobooth/',
+    '/vi/',
+    '/vi/products/',
+    '/vi/about/',
+    '/404.html',
+  ].flatMap((path) => (['dark', 'light'] as const).map((t) => [t, path]));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [theme, path] of checks) {
     await page.evaluate(
       (value) => localStorage.setItem('apexvoid-theme', value),
-      preference,
+      theme!,
     );
-    await page.goto(path);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await page.goto(path!);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme!);
     expect(
       (await new AxeBuilder({ page }).analyze()).violations,
       `${theme} ${path}`,
@@ -150,10 +142,11 @@ test('language switching preserves path, query and fragment', async ({
     .click();
   await expect(page).toHaveURL(/\/products\/photobooth\/\?ref=menu#main$/);
   await expect(
-    page.getByRole('link', { name: /official website/i }),
+    page.getByRole('link', { name: /explore photobooth/i }),
   ).toHaveAttribute('href', 'https://photobooth.apexvoid.net/');
 });
 test('responsive layouts and mobile keyboard navigation', async ({ page }) => {
+  test.setTimeout(180000);
   await page.goto('/');
   for (const theme of ['dark', 'light']) {
     await page.evaluate(

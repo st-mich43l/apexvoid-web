@@ -46,7 +46,7 @@ jobs:
       - name: Verify existing public services before release
         run: |
           set -eu
-          for host in photobooth.apexvoid.net trading.apexvoid.net ledger.apexvoid.net; do
+          for host in fate.apexvoid.net trading.apexvoid.net ledger.apexvoid.net photobooth.apexvoid.net; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$host/")
             echo "$host: $code" >> "$GITHUB_STEP_SUMMARY"
             test "$code" = 200
@@ -78,7 +78,7 @@ jobs:
       - name: Verify website and existing public services
         run: |
           set -eu
-          for path in / /vi/ /products/ /vi/products/ /products/photobooth/ /vi/products/photobooth/ /about/ /vi/about/ /contact/ /vi/contact/ /robots.txt /sitemap-index.xml; do
+          for path in / /vi/ /products/ /vi/products/ /products/fate/ /vi/products/fate/ /products/trading/ /vi/products/trading/ /products/ledger/ /vi/products/ledger/ /products/photobooth/ /vi/products/photobooth/ /about/ /vi/about/ /contact/ /vi/contact/ /robots.txt /sitemap-index.xml; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://apexvoid.net$path")
             test "$code" = 200 || { echo "$path returned $code"; exit 1; }
           done
@@ -86,7 +86,7 @@ jobs:
           test "$code" = 404
           location=$(curl -sSI --max-time 20 http://apexvoid.net/ | tr -d '\r' | grep -i '^location:')
           case "$location" in *https://apexvoid.net/*) ;; *) echo "Unexpected redirect: $location"; exit 1;; esac
-          for host in photobooth.apexvoid.net trading.apexvoid.net ledger.apexvoid.net; do
+          for host in fate.apexvoid.net trading.apexvoid.net ledger.apexvoid.net photobooth.apexvoid.net; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$host/")
             test "$code" = 200 || { echo "$host returned $code"; exit 1; }
           done

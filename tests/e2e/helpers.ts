@@ -1,25 +1,28 @@
 import { expect, type Page } from '@playwright/test';
+import { products, visibleProducts } from '../../src/data/products';
 import type { RendererStats } from '../../src/lib/graphics/singularity/types';
 
-export const publicRoutes = [
+export const slugs = visibleProducts(products).map((product) => product.slug);
+
+const englishRoutes = [
   '/',
   '/products/',
-  '/products/photobooth/',
+  ...slugs.map((slug) => `/products/${slug}/`),
   '/about/',
   '/contact/',
-  '/404.html',
-  '/vi/',
-  '/vi/products/',
-  '/vi/products/photobooth/',
-  '/vi/about/',
-  '/vi/contact/',
-  '/vi/404/',
 ];
+
+export const contentRoutes = [
+  ...englishRoutes,
+  ...englishRoutes.map((route) => `/vi${route}`),
+];
+
+export const publicRoutes = [...contentRoutes, '/404.html', '/vi/404/'];
 
 export const themes = ['dark', 'light'] as const;
 
 export const widths = [
-  320, 360, 375, 390, 430, 761, 768, 1024, 1280, 1440, 1920,
+  320, 360, 375, 390, 430, 761, 768, 1024, 1280, 1440, 1920, 2560,
 ] as const;
 
 export const useTheme = (page: Page, theme: string) =>

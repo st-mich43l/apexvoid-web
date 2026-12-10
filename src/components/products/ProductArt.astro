@@ -1,0 +1,68 @@
+---
+import type { Product } from '../../data/products';
+import type { Locale } from '../../i18n';
+import CelestialArt from './art/CelestialArt.astro';
+import LedgerArt from './art/LedgerArt.astro';
+import MarketArt from './art/MarketArt.astro';
+interface Props {
+  product: Product;
+  locale: Locale;
+  /** Above the fold: load the image at once. */
+  eager?: boolean;
+}
+const { product, locale, eager = false } = Astro.props;
+const cover = product.cover;
+---
+
+<figure class="art" data-art={product.art} data-reveal>
+  <div class="art-stage">
+    {product.art === 'celestial' && <CelestialArt />}
+    {product.art === 'market' && <MarketArt />}
+    {product.art === 'ledger' && <LedgerArt />}
+    {product.art === 'booth' && cover && (
+      <div class="viewfinder">
+        <picture>
+          {cover.avif && <source srcset={cover.avif} type="image/avif" />}
+          <img
+            src={cover.src}
+            alt={cover.alt[locale]}
+            width={cover.width}
+            height={cover.height}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </picture>
+        <i aria-hidden="true" />
+        <i aria-hidden="true" />
+        <i aria-hidden="true" />
+        <i aria-hidden="true" />
+      </div>
+    )}
+  </div>
+  <figcaption>{product.content[locale].artCaption}</figcaption>
+</figure>
+
+<script>
+  /*
+   * Artwork below the fold assembles once as it arrives. Nothing loops, and
+   * without script or with reduced motion it is simply there.
+   */
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.replace('wait', 'play');
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.3 },
+    );
+    for (const art of document.querySelectorAll('[data-reveal]')) {
+      if (art.getBoundingClientRect().top < innerHeight) continue;
+      art.classList.add('wait');
+      observer.observe(art);
+    }
+  }
+</script>

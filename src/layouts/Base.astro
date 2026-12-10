@@ -5,13 +5,21 @@ import { products, visibleProducts } from '../data/products';
 import { updates, publicUpdates } from '../data/updates';
 import BrandLockup from '../components/BrandLockup.astro';
 import '../styles/global.css';
+import '../styles/products.css';
 interface Props {
   locale: Locale;
   title: string;
   description: string;
   noAlternate?: boolean;
+  structuredData?: object[];
 }
-const { locale, title, description, noAlternate = false } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  noAlternate = false,
+  structuredData = [],
+} = Astro.props;
 const t = dictionaries[locale];
 const production =
   import.meta.env.SITE_ENV === 'production' && !!import.meta.env.SITE;
@@ -25,6 +33,16 @@ const navigation = site.navigation.flatMap((item) => [
   { label: t.nav[item.key], href: item.href },
 ]);
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const list = visibleProducts(products);
+const normalized = (href: string) =>
+  localePath(locale, href).replace(/\/$/, '') || '/';
+/** "page" for the open route, "true" for the section that contains it. */
+const active = (href: string) =>
+  current === normalized(href)
+    ? 'page'
+    : href === '/products/' && current.startsWith(`${normalized(href)}/`)
+      ? 'true'
+      : undefined;
 const contacts = site.contacts.filter((contact) =>
   publicContactUrl(contact.href),
 );
@@ -147,17 +165,22 @@ const socialImage = production
       type="font/woff2"
       crossorigin
     />
-    {production && (
-      <script
-        type="application/ld+json"
-        set:html={JSON.stringify({
+    {production &&
+      [
+        {
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: site.name,
           url: import.meta.env.SITE,
-        }).replace(/</g, '\\u003c')}
-      />
-    )}
+        },
+        ...structuredData,
+      ].map((data) => (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(data).replace(/</g, '\\u003c')}
+        />
+      ))}
   </head>
   <body>
     <a class="skip" href="#main">
@@ -185,21 +208,67 @@ const socialImage = production
           aria-label={locale === 'vi' ? 'Điều hướng chính' : 'Main navigation'}
         >
           <ul>
-            {navigation.map((item) => (
-              <li>
-                <a
-                  href={localePath(locale, item.href)}
-                  aria-current={
-                    current ===
-                    (localePath(locale, item.href).replace(/\/$/, '') || '/')
-                      ? 'page'
-                      : undefined
-                  }
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+            {navigation.map((item) =>
+              item.href === '/products/' && list.length > 0 ? (
+                <li class="has-menu">
+                  <a
+                    href={localePath(locale, item.href)}
+                    aria-current={active(item.href)}
+                  >
+                    {item.label}
+                  </a>
+                  <button
+                    type="button"
+                    class="submenu-toggle"
+                    aria-expanded="false"
+                    aria-controls="products-menu"
+                    aria-label={t.nav.productsMenu}
+                  >
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path
+                        d="m2.5 4.5 3.5 3.5 3.5-3.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <ul class="submenu" id="products-menu">
+                    {list.map((product) => (
+                      <li data-accent={product.theme}>
+                        <a
+                          href={localePath(
+                            locale,
+                            `/products/${product.slug}/`,
+                          )}
+                          aria-current={active(`/products/${product.slug}/`)}
+                        >
+                          <span class="swatch" aria-hidden="true" />
+                          <span class="submenu-name">{product.name}</span>
+                          <small>{product.content[locale].category}</small>
+                        </a>
+                      </li>
+                    ))}
+                    <li class="submenu-all">
+                      <a href={localePath(locale, item.href)}>
+                        {t.nav.allProducts}
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+              ) : (
+                <li>
+                  <a
+                    href={localePath(locale, item.href)}
+                    aria-current={active(item.href)}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ),
+            )}
             {github && (
               <li>
                 <a href={github.href}>GitHub ↗</a>
@@ -325,7 +394,7 @@ const socialImage = production
         <div>
           <span class="eyebrow">{t.nav.products}</span>
           <ul>
-            {visibleProducts(products).map((product) => (
+            {list.map((product) => (
               <li>
                 <a href={localePath(locale, `/products/${product.slug}/`)}>
                   {product.name}
@@ -348,25 +417,44 @@ const socialImage = production
     <script>
       const button = document.querySelector<HTMLButtonElement>('.menu-toggle');
       const nav = document.querySelector<HTMLElement>('#navigation');
+      const group = document.querySelector<HTMLElement>('.has-menu');
+      const toggle = group?.querySelector<HTMLButtonElement>('.submenu-toggle');
+      const showProducts = (open: boolean) => {
+        toggle?.setAttribute('aria-expanded', String(open));
+        group?.classList.toggle('open', open);
+      };
+      const showMenu = (open: boolean) => {
+        button?.setAttribute('aria-expanded', String(open));
+        nav?.classList.toggle('open', open);
+        if (!open) showProducts(false);
+      };
       button?.addEventListener('click', () => {
         const open = button.getAttribute('aria-expanded') !== 'true';
-        button.setAttribute('aria-expanded', String(open));
-        nav?.classList.toggle('open', open);
+        showMenu(open);
         if (open) nav?.querySelector<HTMLAnchorElement>('a')?.focus();
       });
+      toggle?.addEventListener('click', () => {
+        showProducts(toggle.getAttribute('aria-expanded') !== 'true');
+      });
+      group?.addEventListener('focusout', (event) => {
+        // A null target is a click on nothing focusable; the handler below
+        // decides that one by where the pointer landed.
+        const next = event.relatedTarget as Node | null;
+        if (next && !group.contains(next)) showProducts(false);
+      });
+      document.addEventListener('pointerdown', (event) => {
+        if (!group?.contains(event.target as Node)) showProducts(false);
+      });
       nav?.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          button?.setAttribute('aria-expanded', 'false');
-          nav?.classList.remove('open');
-        });
+        link.addEventListener('click', () => showMenu(false));
       });
       document.addEventListener('keydown', (event) => {
-        if (
-          event.key === 'Escape' &&
-          button?.getAttribute('aria-expanded') === 'true'
-        ) {
-          button.setAttribute('aria-expanded', 'false');
-          nav?.classList.remove('open');
+        if (event.key !== 'Escape') return;
+        if (toggle?.getAttribute('aria-expanded') === 'true') {
+          showProducts(false);
+          toggle.focus();
+        } else if (button?.getAttribute('aria-expanded') === 'true') {
+          showMenu(false);
           button.focus();
         }
       });
@@ -381,10 +469,9 @@ const socialImage = production
             { once: true },
           );
         });
-      window.matchMedia('(min-width: 821px)').addEventListener('change', () => {
-        button?.setAttribute('aria-expanded', 'false');
-        nav?.classList.remove('open');
-      });
+      window
+        .matchMedia('(min-width: 761px)')
+        .addEventListener('change', () => showMenu(false));
     </script>
   </body>
 </html>

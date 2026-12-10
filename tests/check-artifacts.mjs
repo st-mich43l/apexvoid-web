@@ -1,7 +1,14 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 const origin = 'https://apexvoid.net';
-const routes = ['', 'products/', 'products/photobooth/', 'about/', 'contact/'];
+const slugs = ['fate', 'trading', 'ledger', 'photobooth'];
+const routes = [
+  '',
+  'products/',
+  ...slugs.map((slug) => `products/${slug}/`),
+  'about/',
+  'contact/',
+];
 const text = (file) => readFileSync(join('dist', file), 'utf8');
 const sitemap = text('sitemap-0.xml');
 for (const route of routes) {
@@ -42,6 +49,7 @@ for (const asset of [
   'images/products/photobooth/studio-dashboard.avif',
   'images/products/photobooth/studio-camera.avif',
   'images/products/photobooth/booth-welcome.avif',
+  'images/products/photobooth/booth-frames.avif',
   'fonts/geist-latin-wght-normal.woff2',
   'fonts/geist-vietnamese-wght-normal.woff2',
   'fonts/geist-mono-latin-wght-normal.woff2',
@@ -72,6 +80,31 @@ if (
   text('index.html').includes('singularity-hero')
 )
   throw new Error('Static hero artwork must not be shipped');
+const titles = new Set();
+const descriptions = new Set();
+for (const prefix of ['', 'vi/']) {
+  for (const slug of slugs) {
+    const html = text(`${prefix}products/${slug}/index.html`);
+    titles.add(html.match(/<title>([^<]+)</)?.[1]);
+    descriptions.add(html.match(/name="description" content="([^"]+)"/)?.[1]);
+    if (
+      !html.includes('"@type":"BreadcrumbList"') ||
+      /"@type":"(AggregateRating|Review|Offer)"/.test(html)
+    )
+      throw new Error(`Invalid structured data for ${prefix}${slug}`);
+  }
+  const home = text(`${prefix}index.html`);
+  const footer = home.slice(home.indexOf('<footer'));
+  for (const slug of slugs) {
+    if (
+      !home.includes(`href="https://${slug}.apexvoid.net/"`) ||
+      !footer.includes(`href="/${prefix}products/${slug}/"`)
+    )
+      throw new Error(`${prefix || 'en'} homepage is missing ${slug}`);
+  }
+}
+if (titles.size !== slugs.length * 2 || descriptions.size !== slugs.length * 2)
+  throw new Error('Product titles and descriptions must be unique');
 function scan(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const file = join(dir, entry.name);

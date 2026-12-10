@@ -66,7 +66,6 @@
   --type-hero: clamp(4.5rem, 6vw, 6rem);
   --type-page: clamp(3.25rem, 4.5vw, 4rem);
   --type-section: clamp(2.25rem, 3.5vw, 3rem);
-  --type-product: clamp(1.75rem, 2.5vw, 2.25rem);
 }
 html[data-theme='light'] {
   color-scheme: light;
@@ -129,6 +128,14 @@ button {
 .shell {
   width: min(var(--shell), calc(100% - var(--page-pad) * 2));
   margin-inline: auto;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .skip {
   position: fixed;
@@ -363,12 +370,6 @@ h2 em {
   max-width: 920px;
   justify-self: center;
 }
-.product-visual picture,
-.product-gallery picture {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 .section {
   padding-block: var(--space-section);
 }
@@ -408,110 +409,6 @@ h2 em {
   color: var(--accent-strong);
   font-size: 15px;
   font-weight: 650;
-}
-.product-list {
-  display: grid;
-  gap: 22px;
-}
-.product-row {
-  min-height: 360px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-}
-.product-visual {
-  min-width: 0;
-  min-height: 360px;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  overflow: hidden;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    color-mix(in srgb, var(--accent) 14%, var(--surface)),
-    var(--surface) 70%
-  );
-}
-.product-visual img {
-  width: 100%;
-  height: 100%;
-  max-height: 480px;
-  object-fit: cover;
-}
-.product-detail-visual figcaption,
-.product-gallery figcaption {
-  padding: 13px 18px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-}
-.product-gallery {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-.product-gallery figure {
-  overflow: hidden;
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-}
-.product-gallery img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.product-main {
-  align-self: center;
-  padding: clamp(30px, 5vw, 68px);
-}
-.product-number {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 450;
-  color: var(--muted);
-}
-.product-number span {
-  opacity: 1;
-}
-.product-category {
-  margin-top: 22px;
-  color: var(--accent-strong);
-  font-size: 13px;
-  font-weight: 500;
-}
-.product-main h3 {
-  margin: 9px 0 12px;
-  font-size: var(--type-product);
-  line-height: 1.16;
-  font-weight: 560;
-  letter-spacing: -0.035em;
-  font-weight: 560;
-}
-.product-main p {
-  max-width: 520px;
-  color: var(--muted);
-}
-.product-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  margin-top: 26px;
-}
-.product-links a {
-  color: var(--accent-strong);
-  font-size: 14px;
-  font-weight: 500;
-}
-.product-logo {
-  width: 144px;
-  height: 44px;
-  object-fit: contain;
-  object-position: left;
 }
 .philosophy {
   background: var(--raised);
@@ -608,41 +505,11 @@ h2 em {
 .page-hero > p {
   max-width: 720px;
 }
-.page-products {
-  padding-top: 20px;
-}
-.mini-heading {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 28px;
-  color: var(--muted);
-  font-size: 13px;
-}
 .contact-links {
   display: flex;
   align-items: center;
   gap: 24px;
   margin-top: 30px;
-}
-.product-detail-visual {
-  margin-top: 56px;
-  min-height: 0;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-}
-.product-detail-visual img {
-  max-height: none;
-}
-.product-screenshot {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-top: 34px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
 }
 .error-page {
   min-height: 65vh;
@@ -707,12 +574,6 @@ footer {
   }
   .hero {
     gap: 28px;
-  }
-  .product-row {
-    grid-template-columns: 1fr 1fr;
-  }
-  .product-gallery {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 900px) {
@@ -814,17 +675,6 @@ footer {
     max-width: 520px;
     margin-top: 24px;
   }
-  .product-row {
-    display: flex;
-    flex-direction: column;
-  }
-  .product-visual {
-    min-height: 0;
-    aspect-ratio: 1.4;
-  }
-  .product-main {
-    padding: 28px;
-  }
   .philosophy-grid {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -844,7 +694,7 @@ footer {
     flex-direction: column;
   }
   .footer-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
     gap: 24px 18px;
     padding-bottom: 24px;
   }
