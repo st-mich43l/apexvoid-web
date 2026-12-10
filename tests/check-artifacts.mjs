@@ -23,14 +23,12 @@ for (const route of routes) {
 }
 if (!text('robots.txt').includes(`Sitemap: ${origin}/sitemap-index.xml`))
   throw new Error('Production robots.txt is invalid');
-if (
-  existsSync('dist/favicon.svg') ||
-  existsSync('dist/favicon.ico') ||
-  existsSync('dist/apple-touch-icon.png')
-)
-  throw new Error('Retired logo is still published as a browser icon');
+if (!existsSync('dist/favicon.svg'))
+  throw new Error('Missing ApexVoid favicon');
 for (const asset of [
   'brand/apexvoid-mark.svg',
+  'brand/apexvoid-mark-light.svg',
+  'brand/apexvoid-mark-dark.svg',
   'brand/apexvoid-mark-simple.svg',
   'brand/apexvoid-logo-horizontal-dark.svg',
   'brand/apexvoid-logo-horizontal-light.svg',
@@ -57,7 +55,7 @@ for (const asset of [
 }
 if (
   !text('index.html').includes(`${origin}/brand/og-image.png`) ||
-  /rel="(?:icon|apple-touch-icon)"/.test(text('index.html')) ||
+  !text('index.html').includes('href="/favicon.svg"') ||
   !text('index.html').includes('Beyond the known.') ||
   !text('products/photobooth/index.html').includes(
     'Demo mode, simulated camera',

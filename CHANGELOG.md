@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+- Restore the owner-supplied black hole silhouette, traced from the reference, with theme-specific purple gradients in the header and footer.
+- Restore the browser favicon and test visible brand marks across public routes and themes.
+
 ## 1.3.0
 
 - Refine typography weights and scale, neutral theme surfaces, spacing, buttons, manifesto and closing call to action.

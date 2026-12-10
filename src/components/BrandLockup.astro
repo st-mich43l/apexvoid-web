@@ -1,8 +1,24 @@
 ---
 ---
 
-<span class="brand-lockup" aria-label="ApexVoid">
-  ApexVoid
+<span class="brand-lockup">
+  <span class="brand-symbol" aria-hidden="true">
+    <img
+      class="mark-dark"
+      src="/brand/apexvoid-mark-dark.svg"
+      width="48"
+      height="28"
+      alt=""
+    />
+    <img
+      class="mark-light"
+      src="/brand/apexvoid-mark-light.svg"
+      width="48"
+      height="28"
+      alt=""
+    />
+  </span>
+  <span>ApexVoid</span>
 </span>
 
 <style>
@@ -10,6 +26,7 @@
     display: inline-flex;
     min-height: 36px;
     align-items: center;
+    gap: 10px;
     color: var(--text);
     font-family: 'Geist Sans', Arial, sans-serif;
     font-size: 23px;
@@ -17,5 +34,26 @@
     letter-spacing: -0.045em;
     line-height: 1;
     white-space: nowrap;
+  }
+  .brand-symbol {
+    display: inline-flex;
+    flex: 0 0 48px;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-symbol img {
+    display: block;
+    width: 48px;
+    height: 28px;
+    object-fit: contain;
+  }
+  .brand-symbol .mark-light {
+    display: none;
+  }
+  :global(html[data-theme='light']) .mark-dark {
+    display: none;
+  }
+  :global(html[data-theme='light']) .mark-light {
+    display: block;
   }
 </style>

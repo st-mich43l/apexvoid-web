@@ -40,6 +40,14 @@ test('all public routes load and render images in both themes', async ({
       expect(response?.status(), `${theme} ${path}`).toBe(200);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(page.locator('h1')).toBeVisible();
+      for (const area of ['header', 'footer']) {
+        const mark = page.locator(`${area} .brand-lockup .mark-${theme}`);
+        await expect(mark).toBeVisible();
+        await expect(mark).toHaveAttribute(
+          'src',
+          `/brand/apexvoid-mark-${theme}.svg`,
+        );
+      }
       for (const image of await page.locator('img').all()) {
         await image.evaluate((img: HTMLImageElement) => {
           img.loading = 'eager';
