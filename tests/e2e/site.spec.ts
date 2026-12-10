@@ -222,6 +222,44 @@ test('responsive layouts and mobile keyboard navigation', async ({ page }) => {
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(menu).toBeFocused();
 });
+test('hero copy and artwork never overlap or exceed the viewport', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  for (const theme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: theme as 'light' | 'dark' });
+    for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ['/', '/vi/']) {
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        const bounds = await page.evaluate(() => {
+          const copy = document.querySelector('.hero-copy')!;
+          const art = document.querySelector('.hero-art')!;
+          const headline = copy.querySelector('h1')!;
+          const c = copy.getBoundingClientRect();
+          const a = art.getBoundingClientRect();
+          return {
+            copy: c.toJSON(),
+            art: a.toJSON(),
+            headlineFits: headline.scrollWidth <= headline.clientWidth + 1,
+            separated: c.right <= a.left + 1 || c.bottom <= a.top + 1,
+            inViewport:
+              c.left >= -1 &&
+              a.left >= -1 &&
+              c.right <= innerWidth + 1 &&
+              a.right <= innerWidth + 1,
+          };
+        });
+        const label = `${theme} ${width} ${path}: ${JSON.stringify(bounds)}`;
+        expect(bounds.separated, label).toBe(true);
+        expect(bounds.inViewport, label).toBe(true);
+        expect(bounds.headlineFits, label).toBe(true);
+      }
+    }
+  }
+});
+
 test('unknown pages return 404 and the error page links home', async ({
   page,
 }) => {

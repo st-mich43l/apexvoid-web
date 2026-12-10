@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+
+- Replace the overlapping, absolutely positioned homepage hero with a responsive two-column layout and stacked mobile composition.
+- Remove rectangular gradient overlays and feather artwork edges with a mask; eliminate decorative scroll labels and fixed hero heights.
+- Add geometry regression tests for text and artwork separation across both languages, themes and viewport sizes.
+
 ## 1.3.1
 
 - Restore the owner-supplied black hole silhouette, traced from the reference, with theme-specific purple gradients in the header and footer.
