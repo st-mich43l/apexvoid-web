@@ -3,7 +3,7 @@ import { test } from '@playwright/test';
 import { mkdirSync, rmSync } from 'node:fs';
 import { ready, seek, themes, useTheme } from './helpers';
 
-const output = 'docs/visual-qa/after/1.4.0';
+const output = 'docs/visual-qa/after/1.5.0';
 const screens = [
   {
     name: 'desktop',
@@ -76,7 +76,7 @@ for (const theme of themes) {
 }
 
 test('record the motion preview', async ({ browser }) => {
-  const size = { width: 640, height: 480 };
+  const size = { width: 1280, height: 800 };
   const context = await browser.newContext({
     viewport: size,
     colorScheme: 'dark',
@@ -85,12 +85,18 @@ test('record the motion preview', async ({ browser }) => {
   const page = await context.newPage();
   await page.goto('/');
   await ready(page);
-  // Isolate the visualization so the clip shows motion at full size.
-  await page.addStyleTag({
-    content:
-      '.header,.skip,.hero-copy,footer,.section,.statement,.cta-section{display:none}.hero{display:block;padding:0}.hero-art{max-width:640px}',
-  });
-  await page.waitForTimeout(7000);
+  await page.waitForTimeout(1500);
+  // Sweep the cursor through the stars and around the black hole, then leave.
+  for (const [x, y] of [
+    [180, 160],
+    [620, 640],
+    [1120, 600],
+    [1100, 200],
+    [700, 140],
+  ])
+    await page.mouse.move(x, y, { steps: 45 });
+  await page.mouse.move(640, 20, { steps: 10 });
+  await page.waitForTimeout(1200);
   const video = page.video()!;
   await context.close();
   await video.saveAs(`${output}/galaxy-motion.webm`);

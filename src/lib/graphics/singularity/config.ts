@@ -11,7 +11,7 @@ export const PROFILES: Record<QualityTier, QualityProfile> = {
   high: {
     tier: 'high',
     particles: 2600,
-    stars: 90,
+    stars: 130,
     glowRings: 34,
     dprCap: 1.5,
     // The fastest material moves about 24 px/s, so 30 fps is already smooth.
@@ -19,16 +19,16 @@ export const PROFILES: Record<QualityTier, QualityProfile> = {
   },
   balanced: {
     tier: 'balanced',
-    particles: 1100,
-    stars: 50,
+    particles: 850,
+    stars: 90,
     glowRings: 26,
-    dprCap: 1.25,
+    dprCap: 1.15,
     fps: 30,
   },
   low: {
     tier: 'low',
     particles: 600,
-    stars: 24,
+    stars: 45,
     glowRings: 18,
     dprCap: 1,
     fps: 24,

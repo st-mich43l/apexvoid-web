@@ -26,7 +26,7 @@ const pixels = (page: Page) =>
           edge = Math.max(edge, alpha);
       }
     // A point above the near side of the disk, inside the event horizon.
-    const unit = Math.min(width / 9, height / 5.6);
+    const unit = Math.min(width / 8.6, height / 5.6);
     const x = Math.round(width / 2);
     const y = Math.round(height / 2 + unit * 0.15 - unit * 0.45);
     const index = (y * width + x) * 4;
@@ -56,7 +56,7 @@ test('only the home pages run one procedural galaxy', async ({ page }) => {
     await expect(page.locator('apex-singularity')).toHaveCount(home ? 1 : 0);
     if (!home) continue;
     await ready(page);
-    await expect(page.locator('.hero canvas')).toHaveCount(1);
+    await expect(page.locator('.hero canvas')).toHaveCount(2);
     await expect(page.locator('.hero :is(img, picture, video)')).toHaveCount(0);
     const backgrounds = await page
       .locator('.hero, .hero *')
@@ -88,7 +88,9 @@ for (const theme of themes) {
       await seek(page, 12);
       const boxes = await page.evaluate(() => ({
         art: document.querySelector('.hero-art')!.getBoundingClientRect(),
-        canvas: document.querySelector('canvas')!.getBoundingClientRect(),
+        canvas: document
+          .querySelector('apex-singularity canvas')!
+          .getBoundingClientRect(),
         viewport: document.documentElement.clientWidth,
       }));
       expect(boxes.canvas.width).toBeGreaterThan(200);
@@ -113,7 +115,7 @@ test('a seeked frame is reproducible and time changes it', async ({ page }) => {
     await page.goto('/');
     await seek(page, time);
     return page
-      .locator('canvas')
+      .locator('apex-singularity canvas')
       .evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
   };
   const first = await frame(12);
@@ -127,10 +129,10 @@ test('theme switching repaints with the other palette', async ({ page }) => {
   await seek(page, 12);
   const read = () =>
     page
-      .locator('canvas')
+      .locator('apex-singularity canvas')
       .evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
   const dark = await read();
-  const canvas = await page.locator('canvas').elementHandle();
+  const canvas = await page.locator('apex-singularity canvas').elementHandle();
   await page.locator('[data-theme-choice="light"]').click();
   await expect(page.locator('apex-singularity')).toHaveAttribute(
     'data-palette',
@@ -235,7 +237,7 @@ test('resizing keeps the backing store matched to the container', async ({
     await page.setViewportSize({ width, height });
     await expect
       .poll(() =>
-        page.locator('canvas').evaluate((element) => {
+        page.locator('apex-singularity canvas').evaluate((element) => {
           const canvas = element as HTMLCanvasElement;
           const ratio = canvas.width / canvas.clientWidth;
           return (
@@ -249,7 +251,7 @@ test('resizing keeps the backing store matched to the container', async ({
     await expect
       .poll(async () => {
         const client = await page
-          .locator('canvas')
+          .locator('apex-singularity canvas')
           .evaluate((canvas) => canvas.clientWidth);
         return Math.abs((await stats(page)).width - client);
       })
@@ -295,3 +297,58 @@ for (const width of [390, 1440]) {
     await context.close();
   });
 }
+
+test('the star field fills the hero behind the content', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await seek(page, 12);
+  const result = await page.evaluate(() => {
+    const hero = document.querySelector('.hero')!.getBoundingClientRect();
+    const sky = document.querySelector<HTMLCanvasElement>('canvas[data-sky]')!;
+    const box = sky.getBoundingClientRect();
+    const data = sky
+      .getContext('2d')!
+      .getImageData(0, 0, sky.width, sky.height).data;
+    let lit = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 20) lit++;
+    const heading = document.querySelector('h1')!.getBoundingClientRect();
+    return {
+      covers:
+        Math.abs(box.width - hero.width) < 1 &&
+        Math.abs(box.height - hero.height) < 1,
+      lit,
+      onTop: document.elementFromPoint(heading.left + 5, heading.top + 20)!
+        .tagName,
+    };
+  });
+  expect(result.covers).toBe(true);
+  expect(result.lit).toBeGreaterThan(500);
+  expect(result.onTop).toBe('H1');
+  expect((await stats(page)).stars).toBeGreaterThan(60);
+});
+
+test('stars and black hole follow the mouse, then settle', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await ready(page);
+  const stage = page.locator('apex-singularity .stage');
+  await page.mouse.move(1300, 200);
+  await page.mouse.move(1320, 220);
+  await expect
+    .poll(async () => (await stats(page)).pointer)
+    .toBeGreaterThan(0.9);
+  expect(await stage.evaluate((node) => node.style.translate)).not.toBe('');
+  // Leaving the hero releases the effect.
+  await page.mouse.move(700, 20);
+  await expect.poll(async () => (await stats(page)).pointer).toBeLessThan(0.1);
+});
+
+test('the mouse moves nothing under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await ready(page);
+  await page.mouse.move(900, 300);
+  await page.mouse.move(920, 320);
+  expect(await frameCountAfter(page, 400)).toBe(0);
+  expect((await stats(page)).pointer).toBe(0);
+});

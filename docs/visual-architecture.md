@@ -8,7 +8,8 @@ The homepage black hole is drawn at runtime with native Canvas 2D. It is an arti
 | ------------------------------------------ | --------------------------------------------------------- |
 | `src/components/visuals/Singularity.astro` | Markup, CSS fallback, pause button                        |
 | `src/lib/graphics/singularity/geometry.ts` | Disk projection, lensing, orbital speed, viewport fit     |
-| `.../particles.ts`                         | Seeded particles and stars in typed arrays                |
+| `.../particles.ts`                         | Seeded particles in typed arrays                          |
+| `.../starfield.ts`                         | Hero-wide linked stars, lensing and cursor response       |
 | `.../palette.ts`                           | Color tokens and the dark and light palettes              |
 | `.../config.ts`                            | Quality tiers and limits                                  |
 | `.../renderer.ts`                          | Cached layers and per-frame drawing                       |
@@ -20,19 +21,28 @@ All lengths are multiples of the event horizon radius. The disk spans radii 1.5 
 
 - The near half of the disk is a flat ellipse that crosses in front of the horizon.
 - The far half bends up into an arc above it, and a faint secondary image wraps below. The halves meet at the sides with no kink.
-- Stars are displaced and stretched with the point-mass lens equation.
+- Stars are displaced with the point-mass lens equation.
 - Orbital speed falls off as r^-1.5, with a slow spiral density wave on top.
 
-Draw order is the depth sort: atmosphere and far-side glow, stars, far-side particles, horizon and photon ring, near-side glow, near-side particles. The atmosphere, glow and horizon are cached in offscreen canvases and redrawn only on resize, theme or tier change.
+Draw order is the depth sort: atmosphere and far-side glow, far-side particles, horizon and photon ring, near-side glow, near-side particles. The atmosphere, glow and horizon are cached in offscreen canvases and redrawn only on resize, theme or tier change.
 
 Dark mode screens light (`screen` keeps dense violet from clipping to pink); light mode paints normally. Geometry is identical in both.
+
+## Star field
+
+A second canvas covers the whole hero behind the content (`data-sky-scene`, `data-sky`). It shares the element's animation frame, observers and pause control, redrawing every other frame unless the cursor is active.
+
+- Stars within about 135px link into constellations. Smaller distant dust never links.
+- Stars are dimmed over the text column (`data-sky-quiet`) to protect contrast, and fade at the borders.
+- A mouse or pen pulls nearby stars and draws links to them, with a small parallax shift of the stars and black hole. Touch is ignored so scrolling stays natural.
+- Linked stars scale with area from 130 (high), 90 (balanced) or 45 (low) at 1440 x 800.
 
 ## Quality tiers
 
 | Tier     | Chosen when                                              | Particles | Backing ratio cap | Frame rate |
 | -------- | -------------------------------------------------------- | --------- | ----------------- | ---------- |
 | high     | otherwise                                                | 2600      | 1.5               | 30         |
-| balanced | window under 520px, coarse pointer or up to 4 CPU cores  | 1100      | 1.25              | 30         |
+| balanced | window under 520px, coarse pointer or up to 4 CPU cores  | 850       | 1.15              | 30         |
 | low      | data saver, up to 2 cores or up to 2 GB of device memory | 600       | 1                 | 24         |
 
 The backing store is also capped at 1.6 megapixels. A tier steps down, never back up, when 90 frames average more than 1.35 times the frame budget. Streaks use solid tone steps instead of a gradient stroke because per-pixel gradient shading and stroke width dominated frame cost.
@@ -45,4 +55,4 @@ The backing store is also capped at 1.6 megapixels. A tier steps down, never bac
 
 ## Testing hook
 
-Dispatch `singularity:seek` with `{ time, tier }` on the element to freeze a reproducible frame. `element.stats()` reports state, frame count, tier, particle count and size. Particles are seeded, so a frame depends only on time, tier, theme and canvas size. Pixel baselines are not committed because rasterization differs between machines.
+Dispatch `singularity:seek` with `{ time, tier }` on the element to freeze a reproducible frame with the cursor effect at rest. `element.stats()` reports state, frame count, tier, particle count and size. Particles are seeded, so a frame depends only on time, tier, theme and canvas size. Pixel baselines are not committed because rasterization differs between machines.
