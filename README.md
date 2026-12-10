@@ -52,7 +52,6 @@ SITE_ENV=production SITE_URL=https://apexvoid.net pnpm build
 pnpm test:artifacts
 pnpm exec playwright install chromium
 pnpm test:e2e
-pnpm test:visual # optional: refresh review screenshots
 ```
 
 Playwright serves the built files locally; it does not build them. Container checks require Docker:
