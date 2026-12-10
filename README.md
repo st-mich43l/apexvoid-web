@@ -1,6 +1,38 @@
 # ApexVoid Web
 
+<p align="left">
+  <a href="https://github.com/st-mich43l/apexvoid-web/actions/workflows/ci.yml"><img src="https://github.com/st-mich43l/apexvoid-web/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white" alt="Astro 7">
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="Strict TypeScript">
+  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/English-English%20%2B%20Vietnamese-176B87" alt="English and Vietnamese">
+  <a href="https://apexvoid.net"><img src="https://img.shields.io/badge/Website-apexvoid.net-7C5CFC?logo=googlechrome&logoColor=white" alt="ApexVoid website"></a>
+</p>
+
 The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and Tailwind generate HTML without a client framework; Nginx serves the output as a non-root container. The application version is defined in `package.json`.
+
+**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.2.0
+
+## What this project includes
+
+- Static, localized routes for the homepage, products, product details, about, contact and not-found pages.
+- Responsive light, dark and system themes, with the saved preference applied before first paint.
+- Local Geist Sans and Geist Mono fonts with Vietnamese glyph coverage; optimized AVIF/WebP imagery and accessible SVG branding.
+- Search metadata, canonical URLs, reciprocal language links, social cards, `robots.txt` and an XML sitemap in production builds.
+- Privacy-conscious defaults: no analytics, tracking, cookies, backend or form submission.
+- Non-root production container served by Nginx on port 8080, designed for the existing `routing` network and deployment workflow.
+
+## Routes
+
+| English                 | Tiếng Việt                 |
+| ----------------------- | -------------------------- |
+| `/`                     | `/vi/`                     |
+| `/products/`            | `/vi/products/`            |
+| `/products/photobooth/` | `/vi/products/photobooth/` |
+| `/about/`               | `/vi/about/`               |
+| `/contact/`             | `/vi/contact/`             |
+
+Updates are intentionally unpublished until verified content exists. Product visibility is controlled in the typed registry; it is not a security boundary.
 
 ## Development and checks
 
