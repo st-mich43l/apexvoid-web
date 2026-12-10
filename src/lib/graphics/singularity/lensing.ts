@@ -6,7 +6,7 @@
 
 /** Light aimed closer than this is captured; it is the edge of the shadow. */
 export const CRITICAL_B = 3 * Math.sqrt(3);
-export const MAX_B = 24;
+export const MAX_B = 28;
 /** Far enough to reach the third crossing of the disk plane. */
 export const MAX_PHI = 3 * Math.PI;
 /** 1 / r at the event horizon. */

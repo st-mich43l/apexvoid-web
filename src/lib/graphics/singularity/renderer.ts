@@ -18,6 +18,7 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 }
 
 const UNIFORMS = [
+  'uSize',
   'uCenter',
   'uScale',
   'uTime',
@@ -100,6 +101,7 @@ export class SingularityRenderer {
     const { width, height } = this.canvas;
 
     gl.viewport(0, 0, width, height);
+    gl.uniform2f(uniforms.uSize, width, height);
     gl.uniform2f(uniforms.uCenter, view.cx * ratio, height - view.cy * ratio);
     gl.uniform1f(uniforms.uScale, view.unit * ratio);
     gl.uniform1f(uniforms.uTime, time);

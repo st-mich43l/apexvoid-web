@@ -19,12 +19,14 @@ The homepage black hole is drawn at runtime by a WebGL 2 fragment shader. The li
 
 ## Composition
 
-Screen lengths are multiples of the shadow radius. Disk radii are in gravitational masses and span 6 (the innermost stable orbit) to 21, seen 79° from the disk's axis and rolled 14° to echo the brand mark.
+Screen lengths are multiples of the shadow radius. Disk radii are in gravitational masses and span 6 (the innermost stable orbit) to 21, seen 80° from the disk's axis and rolled 14° to echo the brand mark.
 
 - Each light path is the same curve for a given impact parameter, so `lensing.ts` integrates it once into a 512 × 384 table. The shader only looks it up.
-- A pixel's path can cross the disk plane three times: the direct image (with the far side arched over the top), the lensed image underneath and a faint third at the photon ring.
+- The direct image gives the near band, the tails and the arch of the far side. The arch is cut off at radius 17 so it stays rounded while the tails reach further.
+- A slimmer, fainter copy of the arch is mirrored under the hole. This is artistic: the true lower image is much thinner.
+- A dust layer around the disk plane adds the bright band, a split strand and loose motes.
 - Gas is two cross-faded layers of seeded noise in orbit, so differential rotation never winds it into fine rings. Orbital speed falls off as r^-1.5.
-- The side turning toward the viewer is brighter.
+- The side turning toward the viewer is slightly brighter. Highlights are tinted lavender so they do not turn plain white.
 - The visible canvas is 2D: atmosphere, then the shader's off-screen result, then (dark theme only) a bloom made by scaling the frame down and back up.
 
 Light mode paints violet ink with the same geometry. Background stars bulge smoothly outward around the hole; a true point-lens made central stars whip around the ring.
