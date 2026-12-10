@@ -17,7 +17,6 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:visual": "CAPTURE_VISUALS=1 playwright test tests/e2e/visual.spec.ts",
     "test:privacy": "node tests/check-hidden-products.mjs",
     "test:artifacts": "node tests/check-artifacts.mjs"
   },
