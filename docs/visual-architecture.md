@@ -1,32 +1,33 @@
 # Visual architecture: the procedural singularity
 
-The homepage black hole is drawn at runtime with native Canvas 2D. It is an artistic approximation, not a relativistic simulation.
+The homepage black hole is drawn at runtime by a WebGL 2 fragment shader. The light bending follows a non-rotating (Schwarzschild) black hole; the gas, colors and brightness are artistic.
 
 ## Files
 
-| File                                       | Responsibility                                            |
-| ------------------------------------------ | --------------------------------------------------------- |
-| `src/components/visuals/Singularity.astro` | Markup, CSS fallback, pause button                        |
-| `src/lib/graphics/singularity/geometry.ts` | Disk projection, lensing, orbital speed, viewport fit     |
-| `.../particles.ts`                         | Seeded particles in typed arrays                          |
-| `.../starfield.ts`                         | Hero-wide linked stars, lensing and cursor response       |
-| `.../palette.ts`                           | Color tokens and the dark and light palettes              |
-| `.../config.ts`                            | Quality tiers and limits                                  |
-| `.../renderer.ts`                          | Cached layers and per-frame drawing                       |
-| `.../lifecycle.ts`                         | `<apex-singularity>`: observers, animation frame, cleanup |
+| File                                       | Responsibility                                      |
+| ------------------------------------------ | --------------------------------------------------- |
+| `src/components/visuals/Singularity.astro` | Markup, CSS fallback, pause button                  |
+| `src/lib/graphics/singularity/lensing.ts`  | Light paths, traced once into a lookup table        |
+| `.../shader.ts`                            | Disk, shadow and photon ring, per pixel             |
+| `.../noise.ts`                             | Seeded, tileable texture for the gas filaments      |
+| `.../renderer.ts`                          | WebGL setup, atmosphere, bloom and compositing      |
+| `.../geometry.ts`                          | Disk dimensions, tilt, viewport fit, star bulge     |
+| `.../starfield.ts`                         | Hero-wide linked stars, lensing and cursor response |
+| `.../palette.ts`                           | Color tokens and the dark and light palettes        |
+| `.../config.ts`                            | Quality tiers and limits                            |
+| `.../lifecycle.ts`                         | `<apex-singularity>`: observers, animation, cleanup |
 
 ## Composition
 
-All lengths are multiples of the event horizon radius. The disk spans radii 1.5 to 3.9, inclined and rolled 14° to echo the brand mark.
+Screen lengths are multiples of the shadow radius. Disk radii are in gravitational masses and span 6 (the innermost stable orbit) to 21, seen 79° from the disk's axis and rolled 14° to echo the brand mark.
 
-- The near half of the disk is a flat ellipse that crosses in front of the horizon.
-- The far half bends up into an arc above it, and a faint secondary image wraps below. The halves meet at the sides with no kink.
-- Background stars bulge smoothly outward around the hole. A true point-lens made central stars whip around the ring.
-- Orbital speed falls off as r^-1.5, with a slow spiral density wave on top.
+- Each light path is the same curve for a given impact parameter, so `lensing.ts` integrates it once into a 512 × 384 table. The shader only looks it up.
+- A pixel's path can cross the disk plane three times: the direct image (with the far side arched over the top), the lensed image underneath and a faint third at the photon ring.
+- Gas is two cross-faded layers of seeded noise in orbit, so differential rotation never winds it into fine rings. Orbital speed falls off as r^-1.5.
+- The side turning toward the viewer is brighter.
+- The visible canvas is 2D: atmosphere, then the shader's off-screen result, then (dark theme only) a bloom made by scaling the frame down and back up.
 
-Draw order is the depth sort: atmosphere and far-side glow, far-side particles, horizon and photon ring, near-side glow, near-side particles. The atmosphere, glow and horizon are cached in offscreen canvases and redrawn only on resize, theme or tier change.
-
-Dark mode screens light (`screen` keeps dense violet from clipping to pink); light mode paints normally. Geometry is identical in both.
+Light mode paints violet ink with the same geometry. Background stars bulge smoothly outward around the hole; a true point-lens made central stars whip around the ring.
 
 ## Star field
 
@@ -39,20 +40,20 @@ A second canvas covers the whole hero behind the content (`data-sky-scene`, `dat
 
 ## Quality tiers
 
-| Tier     | Chosen when                                              | Particles | Backing ratio cap | Frame rate |
-| -------- | -------------------------------------------------------- | --------- | ----------------- | ---------- |
-| high     | otherwise                                                | 2600      | 1.5               | 60         |
-| balanced | window under 520px, coarse pointer or up to 4 CPU cores  | 850       | 1.15              | 30         |
-| low      | data saver, up to 2 cores or up to 2 GB of device memory | 600       | 1                 | 30         |
+| Tier     | Chosen when                                              | Backing ratio cap | Frame rate |
+| -------- | -------------------------------------------------------- | ----------------- | ---------- |
+| high     | otherwise                                                | 2                 | 60         |
+| balanced | window under 520px, coarse pointer or up to 4 CPU cores  | 1.5               | 30         |
+| low      | data saver, up to 2 cores or up to 2 GB of device memory | 1                 | 30         |
 
-The backing store is also capped at 1.6 megapixels. When 90 frames average more than 1.15 times the frame budget, the rate drops (60, then 30, then 20) and stays there. Particles and stars never change while visible. Streaks use solid tone steps instead of a gradient stroke because per-pixel gradient shading and stroke width dominated frame cost.
+The backing store is also capped at 2.6 megapixels. When 90 frames average more than 1.15 times the frame budget, the rate drops (60, then 30, then 20) and stays there. Stars never change while visible.
 
 ## Lifecycle and accessibility
 
 - `data-state` is `running`, `paused` (offscreen or hidden tab; resumes by itself) or `static` (reduced motion or the pause button). Only `running` requests animation frames.
 - The canvas is `aria-hidden`, takes no pointer events and never holds focus. The pause button is outside the hidden subtree, and its choice is stored in `apexvoid-motion`.
-- Without JavaScript or a 2D context, the CSS composition stays in place.
+- Without JavaScript, a 2D context or WebGL 2, the CSS composition stays in place (and the star field is not drawn).
 
 ## Testing hook
 
-Dispatch `singularity:seek` with `{ time, tier }` on the element to freeze a reproducible frame with the cursor effect at rest. `element.stats()` reports state, frame count, tier, particle count and size. Particles are seeded, so a frame depends only on time, tier, theme and canvas size. Pixel baselines are not committed because rasterization differs between machines.
+Dispatch `singularity:seek` with `{ time, tier }` on the element to freeze a reproducible frame with the cursor effect at rest. `element.stats()` reports state, frame count, tier, star count and size. Noise and stars are seeded, so on one machine a frame depends only on time, tier, theme and canvas size. Pixel baselines are not committed because rasterization differs between machines.

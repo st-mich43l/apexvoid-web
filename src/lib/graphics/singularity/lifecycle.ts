@@ -99,7 +99,7 @@ export function defineSingularity() {
       });
       this.fps = PROFILES[this.tier].fps;
       try {
-        this.renderer = new SingularityRenderer(canvas, PROFILES[this.tier]);
+        this.renderer = new SingularityRenderer(canvas);
         this.renderer.setTheme(currentTheme());
       } catch {
         // The CSS fallback stays in place.
@@ -200,7 +200,6 @@ export function defineSingularity() {
         tier: this.tier,
         fps: this.fps,
         theme: currentTheme(),
-        particles: this.renderer.particles,
         stars: this.sky?.stars ?? 0,
         pointer: this.pointer.strength,
         dpr: this.renderer.pixelRatio,
@@ -306,7 +305,6 @@ export function defineSingularity() {
       this.tier = tier;
       this.fps = PROFILES[tier].fps;
       this.dataset.quality = tier;
-      this.renderer.setProfile(PROFILES[tier]);
       this.measure(canvas);
     }
 
