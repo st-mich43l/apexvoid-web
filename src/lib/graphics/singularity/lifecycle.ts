@@ -5,9 +5,12 @@ import {
   MOTION_STORAGE_KEY,
   pixelRatio,
   PROFILES,
+  SEED,
   STILL_TIME,
 } from './config';
+import { layoutViewport } from './geometry';
 import { SingularityRenderer } from './renderer';
+import { StarfieldRenderer, type Pointer } from './starfield';
 import type {
   MotionState,
   QualityTier,
@@ -41,12 +44,27 @@ function storedPause(): boolean {
   }
 }
 
-/** Defines `<apex-singularity>`, which owns every observer and animation frame. */
+const restingPointer = (): Pointer => ({
+  x: -1e4,
+  y: -1e4,
+  nx: 0,
+  ny: 0,
+  strength: 0,
+});
+
+/**
+ * Defines `<apex-singularity>`, which owns every observer and animation frame,
+ * including those of the star field in the surrounding `[data-sky-scene]`.
+ */
 export function defineSingularity() {
   if (customElements.get('apex-singularity')) return;
 
   class ApexSingularity extends HTMLElement {
     private renderer?: SingularityRenderer;
+    private sky?: StarfieldRenderer;
+    private scene: HTMLElement = this;
+    private pointer = restingPointer();
+    private cursor: { x: number; y: number } | null = null;
     private abort = new AbortController();
     private observers: { disconnect(): void }[] = [];
     private reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -85,6 +103,14 @@ export function defineSingularity() {
         return;
       }
 
+      this.scene = this.closest<HTMLElement>('[data-sky-scene]') ?? this;
+      const stars =
+        this.scene.querySelector<HTMLCanvasElement>('canvas[data-sky]');
+      if (stars) {
+        this.sky = new StarfieldRenderer(stars, SEED + 1);
+        this.sky.setTheme(currentTheme());
+      }
+
       this.abort = new AbortController();
       const { signal } = this.abort;
       this.time = STILL_TIME;
@@ -92,13 +118,16 @@ export function defineSingularity() {
 
       const resize = new ResizeObserver(() => this.measure(canvas));
       resize.observe(canvas);
+      resize.observe(this.scene);
       const intersection = new IntersectionObserver((entries) => {
         this.onScreen = entries[entries.length - 1].isIntersecting;
         this.update();
       });
-      intersection.observe(this);
+      // The sky spans the whole scene, so it decides what is on screen.
+      intersection.observe(this.scene);
       const theme = new MutationObserver(() => {
         this.renderer?.setTheme(currentTheme());
+        this.sky?.setTheme(currentTheme());
         this.render();
       });
       theme.observe(document.documentElement, {
@@ -110,6 +139,20 @@ export function defineSingularity() {
         signal,
       });
       this.reduced.addEventListener('change', () => this.update(), { signal });
+      // Listening on the window never intercepts clicks or scrolling.
+      window.addEventListener(
+        'pointermove',
+        (event) => {
+          if (event.pointerType !== 'touch')
+            this.cursor = { x: event.clientX, y: event.clientY };
+        },
+        { signal, passive: true },
+      );
+      document.documentElement.addEventListener(
+        'pointerleave',
+        () => (this.cursor = null),
+        { signal },
+      );
       this.querySelector('button')?.addEventListener(
         'click',
         () => this.toggle(),
@@ -124,6 +167,7 @@ export function defineSingularity() {
           ).detail;
           this.frozen = true;
           this.time = time;
+          this.rest();
           if (tier) this.applyTier(tier);
           this.update();
           this.render();
@@ -139,6 +183,7 @@ export function defineSingularity() {
       this.observers.forEach((observer) => observer.disconnect());
       this.observers = [];
       this.renderer = undefined;
+      this.sky = undefined;
       this.sized = false;
       delete this.dataset.ready;
     }
@@ -152,6 +197,8 @@ export function defineSingularity() {
         tier: this.tier,
         theme: currentTheme(),
         particles: this.renderer.particles,
+        stars: this.sky?.stars ?? 0,
+        pointer: this.pointer.strength,
         dpr: this.renderer.pixelRatio,
         ...this.renderer.size,
       };
@@ -172,12 +219,95 @@ export function defineSingularity() {
         ),
       );
       this.sized = true;
+      this.measureSky(width, height);
       this.render();
     }
 
-    private render() {
+    private measureSky(canvasWidth: number, canvasHeight: number) {
+      if (!this.sky) return;
+      const width = this.scene.clientWidth;
+      const height = this.scene.clientHeight;
+      if (!width || !height) return;
+      const profile = PROFILES[this.tier];
+      this.sky.resize(
+        width,
+        height,
+        // Dots and hairlines need less resolution than the black hole.
+        pixelRatio(
+          window.devicePixelRatio,
+          profile.tier === 'high' ? 1.25 : 1,
+          width,
+          height,
+        ),
+        profile.stars,
+      );
+      const origin = this.scene.getBoundingClientRect();
+      const art = this.getBoundingClientRect();
+      const view = layoutViewport(canvasWidth, canvasHeight);
+      const text = this.scene
+        .querySelector('[data-sky-quiet]')
+        ?.getBoundingClientRect();
+      this.sky.setScene({
+        hole: {
+          x: art.left - origin.left + view.cx,
+          y: art.top - origin.top + view.cy,
+          unit: view.unit,
+        },
+        quiet: text
+          ? {
+              left: text.left - origin.left,
+              top: text.top - origin.top,
+              right: text.right - origin.left,
+              bottom: text.bottom - origin.top,
+            }
+          : null,
+      });
+    }
+
+    /** Eases toward the cursor, and back to rest once it leaves the scene. */
+    private follow(seconds: number) {
+      const box = this.scene.getBoundingClientRect();
+      const { cursor, pointer } = this;
+      const inside =
+        !!cursor &&
+        cursor.x >= box.left &&
+        cursor.x <= box.right &&
+        cursor.y >= box.top &&
+        cursor.y <= box.bottom;
+      const ease = 1 - Math.exp(-seconds * 7);
+      if (inside && box.width && box.height) {
+        const x = cursor.x - box.left;
+        const y = cursor.y - box.top;
+        // A cursor that just arrived starts in place rather than sweeping in.
+        if (pointer.strength < 0.01) Object.assign(pointer, { x, y });
+        pointer.x += (x - pointer.x) * ease;
+        pointer.y += (y - pointer.y) * ease;
+        pointer.nx += ((x / box.width) * 2 - 1 - pointer.nx) * ease;
+        pointer.ny += ((y / box.height) * 2 - 1 - pointer.ny) * ease;
+      }
+      pointer.strength += ((inside ? 1 : 0) - pointer.strength) * ease;
+      this.tilt();
+    }
+
+    private rest() {
+      this.pointer = restingPointer();
+      this.tilt();
+    }
+
+    /** Slight depth shift of the black hole, handled by the compositor. */
+    private tilt() {
+      const stage = this.querySelector<HTMLElement>('.stage');
+      if (!stage) return;
+      const { nx, ny, strength } = this.pointer;
+      stage.style.translate = strength
+        ? `${(-nx * 14 * strength).toFixed(2)}px ${(-ny * 10 * strength).toFixed(2)}px`
+        : '';
+    }
+
+    private render(withSky = true) {
       if (!this.renderer || !this.sized) return;
       this.renderer.draw(this.time);
+      if (withSky) this.sky?.draw(this.time, this.pointer);
       this.frames += 1;
       this.dataset.ready = '';
       this.dataset.palette = currentTheme();
@@ -216,6 +346,10 @@ export function defineSingularity() {
             userPaused: this.userPaused,
           });
       this.dataset.state = this.state;
+      if (this.reduced.matches) {
+        this.rest();
+        this.render();
+      }
       this.dataset.quality = this.tier;
 
       const button = this.querySelector('button');
@@ -254,8 +388,11 @@ export function defineSingularity() {
       // Two milliseconds of slack keeps 60 fps on a 60 Hz display.
       if (elapsed < 1000 / fps - 2) return;
       this.last = now;
-      this.time += Math.min(elapsed, 100) / 1000;
-      this.render();
+      const seconds = Math.min(elapsed, 100) / 1000;
+      this.time += seconds;
+      this.follow(seconds);
+      // Stars drift a few pixels a second: half rate unless the cursor is live.
+      this.render(this.pointer.strength > 0.01 || this.frames % 2 === 0);
 
       this.sampled += 1;
       this.sampledMs += Math.min(elapsed, 250);

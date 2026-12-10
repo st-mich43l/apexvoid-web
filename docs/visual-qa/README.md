@@ -1,11 +1,11 @@
 # Visual QA
 
-`after/1.4.0/` holds captures from a local production build, refreshed with `pnpm test:visual`:
+`after/1.5.0/` holds captures from a local production build, refreshed with `pnpm test:visual`:
 
 - `home-*` and `home-vi-*`: desktop (1440 × 900) and mobile (390 × 844) in both themes.
 - `header-*` and `footer-*`: brand lockups and mobile composition.
 - `galaxy-<theme>-t<seconds>.png`: the same seeded scene at 0, 12 and 40 seconds.
-- `galaxy-motion.webm`: a short recording of the animation.
+- `galaxy-motion.webm`: a recording of the animation with the cursor moving through the scene.
 - `performance.json`: frame cost, frame rate and main-thread load.
 
 ## Performance record

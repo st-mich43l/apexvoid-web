@@ -69,8 +69,8 @@ for (const theme of themes) {
             issues.push('hero copy and visualization overlap');
           if (innerWidth > 900 && copy.right > art.left + 1)
             issues.push('desktop hero is not two columns');
-          if (art.left < 18 || art.right > viewport - 18)
-            issues.push('visualization leaves the page padding');
+          if (art.left < 0 || art.right > viewport)
+            issues.push('visualization leaves the viewport');
           contained(shown('.hero h1, .hero-copy p, .hero-actions .button'));
           disjoint(shown('.hero-actions .button'));
 

@@ -22,6 +22,10 @@ import {
   BATCHES,
   createParticles,
 } from '../../src/lib/graphics/singularity/particles';
+import {
+  createSky,
+  nodeCount,
+} from '../../src/lib/graphics/singularity/starfield';
 
 const project = (radius: number, angle: number) =>
   projectDisk(radius, Math.cos(angle), Math.sin(angle), { x: 0, y: 0 });
@@ -132,5 +136,21 @@ describe('singularity quality and motion', () => {
     expect(resolveMotion({ ...visible, pageVisible: false })).toBe('paused');
     expect(resolveMotion({ ...visible, reducedMotion: true })).toBe('static');
     expect(resolveMotion({ ...visible, userPaused: true })).toBe('static');
+  });
+});
+
+describe('star field', () => {
+  it('is reproducible, with distant stars slower than near ones', () => {
+    const sky = createSky(3, 40);
+    expect(sky).toEqual(createSky(3, 40));
+    expect(sky.nodes).toHaveLength(40);
+    expect(sky.dust).toHaveLength(120);
+    const nearest = Math.min(...sky.nodes.map((star) => star.depth));
+    for (const star of sky.dust) expect(star.depth).toBeLessThan(nearest);
+  });
+  it('scales star count with the sky area, within limits', () => {
+    expect(nodeCount(130, 1440, 800)).toBe(130);
+    expect(nodeCount(90, 390, 1100)).toBe(41);
+    expect(nodeCount(130, 3000, 2000)).toBe(195);
   });
 });

@@ -24,8 +24,9 @@ const contacts = site.contacts.filter((contact) =>
 >
   {page === 'home' && (
     <>
-      <section class="hero">
-        <div class="hero-copy">
+      <section class="hero" data-sky-scene>
+        <canvas class="hero-sky" data-sky aria-hidden="true"></canvas>
+        <div class="hero-copy" data-sky-quiet>
           <div class="eyebrow hero-kicker">
             <span class="dot"></span> {t.hero.kicker}
           </div>

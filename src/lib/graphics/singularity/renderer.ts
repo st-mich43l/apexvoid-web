@@ -2,7 +2,6 @@ import { SEED } from './config';
 import {
   DISK,
   layoutViewport,
-  lensedDistance,
   projectDisk,
   projectUnder,
   SHADOW_RADIUS,
@@ -13,16 +12,13 @@ import {
   BATCHES,
   createParticles,
   createRandom,
-  createStars,
   type ParticleField,
-  type Star,
 } from './particles';
 import type { Point, QualityProfile, ThemeName, Viewport } from './types';
 
 type Layer = 'back' | 'under' | 'front';
 
 const TAU = Math.PI * 2;
-const EINSTEIN_RADIUS = 1.25;
 const BATCH_ALPHA = [0.45, 0.65, 0.82, 1];
 /** Steps from the approaching (bright) side to the receding side. */
 const TONES = 5;
@@ -39,7 +35,7 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 
 /**
  * Draws the singularity back to front: cached atmosphere and far-side glow,
- * stars, far-side particles, event horizon and photon ring, then near-side
+ * far-side particles, event horizon and photon ring, then near-side
  * glow and particles. The layer order is the depth sort.
  */
 export class SingularityRenderer {
@@ -52,7 +48,6 @@ export class SingularityRenderer {
   private theme: ThemeName = 'dark';
   private profile: QualityProfile;
   private field!: ParticleField;
-  private stars: Star[] = [];
   private theta = new Float32Array(0);
   private sine = new Float32Array(0);
   private tone = new Uint8Array(0);
@@ -124,7 +119,6 @@ export class SingularityRenderer {
     context.drawImage(this.back, 0, 0);
 
     context.globalCompositeOperation = palette.blend;
-    this.drawStars(time);
     this.drawStreaks('back', time);
     this.drawStreaks('under', time);
 
@@ -143,7 +137,6 @@ export class SingularityRenderer {
 
   private populate() {
     this.field = createParticles(SEED, this.profile.particles);
-    this.stars = createStars(SEED + 1, this.profile.stars);
     this.theta = new Float32Array(this.field.count);
     this.sine = new Float32Array(this.field.count);
     this.tone = new Uint8Array(this.field.count);
@@ -352,43 +345,6 @@ export class SingularityRenderer {
       context.globalAlpha = 0.16 + 0.04 * Math.sin(time * 0.7 + i);
       context.beginPath();
       context.arc(0, 0, unit * 1.035, angle - reach, angle + reach);
-      context.stroke();
-    }
-    context.globalAlpha = 1;
-  }
-
-  /** Background stars, displaced and stretched by the point-lens equation. */
-  private drawStars(time: number) {
-    const { context, view } = this;
-    const [color, alpha] = PALETTES[this.theme].star;
-    const reachX = view.width * 0.46;
-    const reachY = view.height * 0.44;
-    context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
-    context.translate(view.cx, view.cy);
-    context.strokeStyle = color;
-    context.lineCap = 'round';
-    for (const star of this.stars) {
-      const angle = star.angle + time * 0.006;
-      const x = (Math.cos(angle) * star.distance * reachX) / view.unit;
-      const y = (Math.sin(angle) * star.distance * reachY) / view.unit;
-      const distance = Math.max(0.2, Math.hypot(x, y));
-      const apparent = lensedDistance(distance, EINSTEIN_RADIUS);
-      const radius = apparent * view.unit;
-      const direction = Math.atan2(y, x);
-      // Fade out well inside the canvas edge so no star marks a boundary.
-      const edge = Math.max(
-        Math.abs(Math.cos(direction) * radius) / reachX,
-        Math.abs(Math.sin(direction) * radius) / reachY,
-      );
-      if (edge >= 1) continue;
-      const stretch = Math.min(0.3, 0.2 / (distance * distance));
-      context.globalAlpha =
-        alpha *
-        (1 - edge * edge) *
-        (0.85 + 0.15 * Math.sin(time * 0.6 + star.phase));
-      context.lineWidth = star.size;
-      context.beginPath();
-      context.arc(0, 0, radius, direction, direction + stretch / apparent);
       context.stroke();
     }
     context.globalAlpha = 1;

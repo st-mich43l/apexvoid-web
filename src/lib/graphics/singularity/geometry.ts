@@ -73,6 +73,6 @@ export const lensedDistance = (distance: number, einstein: number) =>
   (distance + Math.sqrt(distance * distance + 4 * einstein * einstein)) / 2;
 
 export function layoutViewport(width: number, height: number): Viewport {
-  const unit = Math.min(width / 9, height / 5.6);
+  const unit = Math.min(width / 8.6, height / 5.6);
   return { width, height, unit, cx: width / 2, cy: height / 2 + unit * 0.15 };
 }

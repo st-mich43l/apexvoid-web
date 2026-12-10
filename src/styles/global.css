@@ -241,12 +241,24 @@ nav a[aria-current='page'] {
 }
 .hero {
   position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   align-items: center;
-  gap: clamp(28px, 4vw, 64px);
-  padding: clamp(72px, 8vw, 120px)
-    max(var(--page-pad), calc((100% - var(--shell)) / 2));
+  gap: clamp(8px, 2vw, 32px);
+  padding-block: clamp(40px, 5vw, 72px);
+  /* The artwork also uses most of the right gutter. */
+  padding-left: max(var(--page-pad), calc((100% - var(--shell)) / 2));
+  padding-right: max(16px, calc((100% - 1600px) / 2));
+}
+.hero-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .hero-copy {
   min-width: 0;
@@ -279,7 +291,8 @@ nav a[aria-current='page'] {
   text-wrap: balance;
 }
 .hero h1 {
-  font-size: clamp(3rem, 4.6vw, 4.75rem);
+  /* Sized so the English headline holds two lines beside the artwork. */
+  font-size: clamp(2.5rem, 4.05vw, 4rem);
   line-height: 1.08;
   text-wrap: pretty;
   overflow-wrap: break-word;
@@ -347,7 +360,7 @@ h2 em {
 .hero-art {
   min-width: 0;
   width: 100%;
-  max-width: 680px;
+  max-width: 920px;
   justify-self: center;
 }
 .product-visual picture,
@@ -706,11 +719,17 @@ footer {
   .hero {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 30px;
-    padding-block: 56px 40px;
+    gap: 18px;
+    padding: 56px 0 28px;
+  }
+  .hero-copy {
+    padding-inline: var(--page-pad);
+  }
+  .hero h1 {
+    font-size: 3rem;
   }
   .hero-art {
-    max-width: 560px;
+    max-width: 680px;
   }
 }
 @media (max-width: 760px) {

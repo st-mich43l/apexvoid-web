@@ -16,14 +16,6 @@ export interface ParticleField {
   buckets: Uint32Array;
 }
 
-export interface Star {
-  angle: number;
-  /** 0 at the center, 1 at the edge of the star field. */
-  distance: number;
-  size: number;
-  phase: number;
-}
-
 /** Mulberry32: small, fast and reproducible. */
 export function createRandom(seed: number): () => number {
   let state = seed >>> 0;
@@ -91,14 +83,4 @@ export function createParticles(seed: number, count: number): ParticleField {
   for (let i = 1; i < field.buckets.length; i++)
     field.buckets[i] += field.buckets[i - 1];
   return field;
-}
-
-export function createStars(seed: number, count: number): Star[] {
-  const random = createRandom(seed);
-  return Array.from({ length: count }, () => ({
-    angle: random() * Math.PI * 2,
-    distance: 0.18 + 0.82 * Math.sqrt(random()),
-    size: 0.5 + random() * random() * 1.3,
-    phase: random() * Math.PI * 2,
-  }));
 }

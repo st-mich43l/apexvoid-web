@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Enlarge the black hole: the desktop artwork column now reaches into the right gutter and runs edge to edge on phones. The desktop headline is slightly smaller so it keeps two lines.
+- Add a hero-wide star field with linked constellations, distant dust and lensing around the black hole.
+- Stars link to and drift toward the mouse cursor, and both layers shift slightly for depth. Touch input, the pause button and reduced motion leave the scene still.
+
 ## 1.4.0
 
 - Replace the static black hole artwork with a procedural Canvas 2D singularity: lensed accretion disk, event horizon, photon ring and lensed background stars, with separate dark and light palettes.
