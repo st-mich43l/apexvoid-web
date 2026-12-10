@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#08090f"/><text x="32" y="43" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="700" fill="#f1f5f9">A<tspan fill="#a78bfa">.</tspan></text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <title>ApexVoid Singularity</title>
+  <path d="M20 91 53.3 29.5c3.1-5.7 10.3-5.7 13.4 0L100 91" stroke="#A78BFA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 66h46" stroke="#A78BFA" stroke-width="6" stroke-linecap="round"/>
+  <path d="M12 70.5C31.8 47.3 84 42.8 108 62.6c-16.8 20.3-66.9 28.6-96 7.9Z" stroke="#67E8F9" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="60" cy="65" r="13.5" fill="#08080D" stroke="#F4F3FA" stroke-width="2.5"/>
+</svg>

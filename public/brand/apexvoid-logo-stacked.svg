@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <title>ApexVoid stacked logo</title>
+  <path d="M70 126 112.2 48c3.6-6.7 12-6.7 15.6 0L170 126" stroke="#A78BFA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M92 94h68" stroke="#A78BFA" stroke-width="6" stroke-linecap="round"/>
+  <path d="M55 100c24.5-28.8 89-34.2 119-9.7-20.8 25.2-82.8 35.5-118.8 9.8Z" stroke="#67E8F9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="115" cy="93" r="16.7" fill="#08080D" stroke="#F4F3FA" stroke-width="2.2"/>
+  <text x="120" y="188" text-anchor="middle" fill="#F4F3FA" font-family="Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="2">APEXVOID</text>
+</svg>

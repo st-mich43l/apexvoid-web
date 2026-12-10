@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1200" y1="0" y2="630" gradientUnits="userSpaceOnUse"><stop stop-color="#08080D"/><stop offset="1" stop-color="#15121F"/></linearGradient>
+    <linearGradient id="ring" x1="684" x2="1134" y1="468" y2="235" gradientUnits="userSpaceOnUse"><stop stop-color="#67E8F9"/><stop offset=".53" stop-color="#A78BFA"/><stop offset="1" stop-color="#E5D8FF"/></linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 300 -300 0 930 310)" gradientUnits="userSpaceOnUse"><stop stop-color="#A78BFA" stop-opacity=".14"/><stop offset="1" stop-color="#08080D" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="930" cy="310" r="300" fill="url(#glow)"/>
+  <g transform="translate(67 42) scale(.66)">
+    <path d="M20 91 53.3 29.5c3.1-5.7 10.3-5.7 13.4 0L100 91" stroke="#A78BFA" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M37 66h46" stroke="#A78BFA" stroke-width="5" stroke-linecap="round"/>
+    <path d="M12 70.5C31.8 47.3 84 42.8 108 62.6c-16.8 20.3-66.9 28.6-96 7.9Z" stroke="#67E8F9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="60" cy="65" r="13.5" fill="#08080D" stroke="#F4F3FA" stroke-width="2"/>
+  </g>
+  <text x="145" y="100" fill="#F4F3FA" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="3">APEXVOID</text>
+  <path d="M741 390c91-88 258-103 354-16-89 83-258 99-354 16Z" stroke="url(#ring)" stroke-width="4"/>
+  <path d="m833 484 77-242c4-10 18-10 22 0l76 242" stroke="#D7C7FF" stroke-opacity=".8" stroke-width="2"/>
+  <ellipse cx="920" cy="390" rx="34" ry="15" fill="#030306" stroke="#F4F3FA" stroke-opacity=".7" stroke-width="2"/>
+  <text x="72" y="306" fill="#F4F3FA" font-family="Arial,sans-serif" font-size="64" font-weight="600" letter-spacing="-3">Beyond Boundaries.</text>
+  <text x="72" y="388" fill="#B39AF8" font-family="Arial,sans-serif" font-size="64" font-weight="600" letter-spacing="-3">Into the Void.</text>
+  <text x="76" y="446" fill="#A29DAF" font-family="Arial,sans-serif" font-size="20">Purposeful software. Independent by design.</text>
+  <path d="M72 546h1056" stroke="#393442"/>
+  <text x="72" y="584" fill="#8D8798" font-family="monospace" font-size="12" letter-spacing="2">APEXVOID.NET</text>
+  <text x="1128" y="584" text-anchor="end" fill="#8D8798" font-family="monospace" font-size="12" letter-spacing="2">BEYOND THE EVENT HORIZON</text>
+</svg>

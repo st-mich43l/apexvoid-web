@@ -24,14 +24,7 @@ const contacts = site.contacts.filter((contact) =>
   {page === 'home' && (
     <>
       <section class="hero">
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit orbit-one"></div>
-          <div class="orbit orbit-two"></div>
-          <div class="planet"></div>
-          <div class="cross cross-one">+</div>
-          <div class="cross cross-two">+</div>
-        </div>
-        <div class="shell hero-content">
+        <div class="hero-copy">
           <div class="eyebrow hero-kicker">
             <span class="dot"></span> {t.hero.kicker}
             <span class="kicker-line"></span>
@@ -51,6 +44,15 @@ const contacts = site.contacts.filter((contact) =>
               {t.hero.secondary} <span>→</span>
             </a>
           </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <img
+            src="/brand/singularity-hero.svg"
+            alt=""
+            width="820"
+            height="780"
+            fetchpriority="high"
+          />
         </div>
         <div class="shell hero-bottom">
           <span>01 / APEXVOID</span>

@@ -67,15 +67,6 @@ export const products: Product[] = [
         ],
       },
     },
-    cover: {
-      src: '/images/photobooth-frames.webp',
-      alt: {
-        en: 'Simulated Photobooth frame selection screen',
-        vi: 'Màn hình chọn khung ảnh Photobooth với dữ liệu mô phỏng',
-      },
-      width: 1200,
-      height: 675,
-    },
     website: 'https://photobooth.apexvoid.net',
     platforms: ['Windows 10/11 x64'],
   },
