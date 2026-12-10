@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0
+
+- Rebuild the black hole after a reference render: a thick ring around a round shadow, a thin photon ring in the dim gap, and a dark, nearly edge-on band of gas crossing in front.
+- Replace the flat disk crossings with a march through a disk volume, so the band's darkness comes from absorption. The march is cached; each frame only shades the moving gas.
+- Use the reference's cream, peach and slate colors by default, with the brand violet one switch away. The light theme draws the same shapes in violet ink.
+- Browsers without `EXT_color_buffer_float` now show the CSS composition instead of a reduced render.
+
 ## 1.9.0
 
 - Render the black hole in high dynamic range: a floating-point scene, a wide soft bloom from a proper blur chain, film-style tone mapping and dithering, so the glow is smooth and the dark gradients no longer band.

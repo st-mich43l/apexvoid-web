@@ -9,6 +9,12 @@ export interface QualityProfile {
   /** Upper bound for the backing-store pixel ratio. */
   dprCap: number;
   fps: number;
+  /** Most steps marched through each pass of a light path across the disk. */
+  march: number;
+  /** Subsamples per pixel of the geometry pass: 1, 2 or 4. */
+  samples: 1 | 2 | 4;
+  /** Size of the geometry buffer relative to the canvas. */
+  volumeScale: number;
 }
 
 export interface DeviceHints {

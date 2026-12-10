@@ -8,9 +8,17 @@ import {
   slowerRate,
 } from '../../src/lib/graphics/singularity/config';
 import {
+  buildChroma,
+  buildProfile,
+  observedTemperature,
+  PROFILE_RADIUS,
+  PROFILE_SIZE,
+} from '../../src/lib/graphics/singularity/disk';
+import {
   DISK,
   layoutViewport,
   lensedDistance,
+  TAIL,
 } from '../../src/lib/graphics/singularity/geometry';
 import {
   CRITICAL_B,
@@ -23,6 +31,7 @@ import {
 } from '../../src/lib/graphics/singularity/lensing';
 import { createNoise } from '../../src/lib/graphics/singularity/noise';
 import { resolveMotion } from '../../src/lib/graphics/singularity/lifecycle';
+import { palette } from '../../src/lib/graphics/singularity/palette';
 import {
   createSky,
   nodeCount,
@@ -50,6 +59,13 @@ describe('light around the black hole', () => {
     const expected = Math.PI + 4 / b + (15 * Math.PI) / 4 / b ** 2;
     expect(Math.abs(out * step - expected)).toBeLessThan(2 * step);
   });
+  it('bends the far side into a ring just outside the shadow', () => {
+    // Straight above the hole, the disk's inner edge shows at 1.17 shadow
+    // radii: light from there has swept just under half a turn.
+    const swept = Math.PI / 2 + DISK.inclination;
+    const path = tracePath(1.17 * CRITICAL_B, samples);
+    expect(1 / path[Math.round(swept / step)]).toBeCloseTo(DISK.edge, 0);
+  });
   it('maps table rows to impact parameters and back', () => {
     let previous = -1;
     for (let i = 0; i <= 100; i++) {
@@ -74,25 +90,52 @@ describe('singularity layout', () => {
       previous = next;
     }
   });
-  it('fits the disk inside the viewport at any aspect ratio', () => {
+  it('fits the ring and the fading tails at any aspect ratio', () => {
     for (const [width, height] of [
       [280, 210],
       [616, 462],
       [900, 300],
     ]) {
       const view = layoutViewport(width, height);
-      // The disk lies on a diagonal, so both extents count.
-      const reach = (DISK.outer / CRITICAL_B) * view.unit;
-      expect(reach * Math.cos(DISK.roll)).toBeLessThan(width / 2);
-      expect(reach * Math.abs(Math.sin(DISK.roll))).toBeLessThan(
+      // The band lies on a diagonal, and the ring reaches 1.9 shadow radii.
+      const tail = TAIL.to * view.unit;
+      expect(tail * Math.cos(DISK.roll)).toBeLessThan(width / 2);
+      expect(tail * Math.abs(Math.sin(DISK.roll))).toBeLessThan(
         height - view.cy,
       );
+      expect(1.9 * view.unit).toBeLessThan(Math.min(view.cy, height - view.cy));
       expect(view.unit * 5.6).toBeLessThanOrEqual(height + 1e-9);
     }
   });
 });
 
 describe('disk gas', () => {
+  it('fills only the disk, from its inner edge to its rim', () => {
+    const profile = buildProfile();
+    const extinction = (r: number) =>
+      profile[Math.floor((r / PROFILE_RADIUS) * PROFILE_SIZE) * 2];
+    expect(extinction(3)).toBe(0);
+    expect(extinction(DISK.edge + 0.5)).toBeGreaterThan(extinction(17));
+    expect(extinction(17)).toBeGreaterThan(0);
+    expect(extinction(DISK.outer + 0.5)).toBe(0);
+    expect(profile.every((v) => Number.isFinite(v) && v >= 0)).toBe(true);
+  });
+  it('cools outwards from the inner edge', () => {
+    expect(observedTemperature(DISK.edge)).toBe(1);
+    expect(observedTemperature(10)).toBeLessThan(1);
+    expect(observedTemperature(20)).toBeLessThan(observedTemperature(10));
+  });
+  it('takes only hue from either palette, never brightness', () => {
+    const luminance = (c: ArrayLike<number>) =>
+      0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    for (const colors of Object.values(palette)) {
+      const lut = buildChroma(colors.gas);
+      for (let i = 0; i < lut.length; i += 4)
+        expect(luminance(lut.subarray(i, i + 3))).toBeCloseTo(1, 4);
+      for (const tint of [colors.warm, colors.slate, colors.dusk])
+        expect(luminance(tint)).toBeCloseTo(1, 1);
+    }
+  });
   it('is reproducible for a given seed', () => {
     expect(createNoise(7, 64)).toEqual(createNoise(7, 64));
     expect(createNoise(7, 64)).not.toEqual(createNoise(8, 64));
