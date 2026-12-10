@@ -35,17 +35,28 @@ const content = product.content[locale];
     </div>
     {product.slug === 'photobooth' && (
       <figure class="product-visual product-detail-visual">
-        <img
-          src="/brand/photobooth-editorial.svg"
-          alt={
-            locale === 'vi'
-              ? 'Minh họa biên tập về những bản in ảnh photobooth'
-              : 'Editorial illustration of finished photobooth prints'
-          }
-          width="720"
-          height="510"
-          fetchpriority="high"
-        />
+        <picture>
+          <source
+            srcset="/images/products/photobooth/studio-dashboard.avif"
+            type="image/avif"
+          />
+          <img
+            src="/images/products/photobooth/studio-dashboard.webp"
+            alt={
+              locale === 'vi'
+                ? 'Ảnh chụp giao diện bảng điều khiển ApexVoid Photobooth ở chế độ demo với camera mô phỏng'
+                : 'ApexVoid Photobooth operator dashboard screenshot in demo mode with a simulated camera'
+            }
+            width="1440"
+            height="900"
+            fetchpriority="high"
+          />
+        </picture>
+        <figcaption>
+          {locale === 'vi'
+            ? 'Bảng điều khiển studio · Chế độ demo, camera mô phỏng'
+            : 'Studio dashboard · Demo mode, simulated camera'}
+        </figcaption>
       </figure>
     )}
   </section>
@@ -106,6 +117,82 @@ const content = product.content[locale];
             decoding="async"
           />
         ))}
+      </div>
+    </section>
+  )}
+  {product.slug === 'photobooth' && (
+    <section class="section product-story">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">
+              <span class="dot"></span>
+              {locale === 'vi' ? 'Trải nghiệm sản phẩm' : 'Product experience'}
+            </span>
+            <h2>
+              {locale === 'vi'
+                ? 'Từ thiết lập đến bản in.'
+                : 'From setup to print.'}
+            </h2>
+          </div>
+          <p>
+            {locale === 'vi'
+              ? 'Các ảnh chụp giao diện này thể hiện chế độ demo với camera và nội dung mô phỏng.'
+              : 'These interface captures show demo mode with a simulated camera and sample content.'}
+          </p>
+        </div>
+        <div class="product-gallery">
+          <figure>
+            <picture>
+              <source
+                srcset="/images/products/photobooth/studio-camera.avif"
+                type="image/avif"
+              />
+              <img
+                src="/images/products/photobooth/studio-camera.webp"
+                alt={
+                  locale === 'vi'
+                    ? 'Giao diện cài đặt camera trong chế độ demo mô phỏng'
+                    : 'Camera setup interface in simulated demo mode'
+                }
+                width="1440"
+                height="900"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption>
+              {locale === 'vi'
+                ? 'Cài đặt studio · Camera mô phỏng'
+                : 'Studio setup · Simulated camera'}
+            </figcaption>
+          </figure>
+          <figure>
+            <picture>
+              <source
+                srcset="/images/products/photobooth/booth-welcome.avif"
+                type="image/avif"
+              />
+              <img
+                src="/images/products/photobooth/booth-welcome.webp"
+                alt={
+                  locale === 'vi'
+                    ? 'Màn hình chào mừng khách trong chế độ demo với nội dung mẫu'
+                    : 'Guest welcome screen in demo mode with sample content'
+                }
+                width="1920"
+                height="1080"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption>
+              {locale === 'vi'
+                ? 'Màn hình khách · Nội dung mẫu'
+                : 'Guest welcome screen · Sample content'}
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   )}

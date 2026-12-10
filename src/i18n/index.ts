@@ -36,7 +36,6 @@ interface Dictionary {
   metadata: Record<Page, { title: string; description: string }>;
   hero: {
     kicker: string;
-    label: string;
     headline: string;
     second: string;
     description: string;
@@ -170,15 +169,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       },
     },
     hero: {
-      kicker: 'Independent by design',
-      label: 'BUILT FOR WHAT’S NEXT',
-      headline: 'Beyond Boundaries.',
-      second: 'Into the Void.',
+      kicker: 'Independent technology',
+      headline: 'Beyond the known.',
+      second: 'Into the extraordinary.',
       description:
-        'Independent technology, engineered with purpose. Building software, creative applications, and automation that turn ideas into meaningful experiences.',
-      primary: 'Explore products',
+        'Purposeful software, made for real life. Independent thinking for what comes next.',
+      primary: 'Explore our ecosystem',
       secondary: 'Discover ApexVoid',
-      scroll: 'SCROLL TO EXPLORE ↓',
+      scroll: 'Scroll to explore',
     },
     ecosystem: {
       eyebrow: 'The ecosystem',
@@ -357,15 +355,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       },
     },
     hero: {
-      kicker: 'Độc lập trong tư duy',
-      label: 'HƯỚNG ĐẾN TƯƠNG LAI',
-      headline: 'Vượt mọi giới hạn.',
-      second: 'Bước vào khoảng không.',
+      kicker: 'Công nghệ độc lập',
+      headline: 'Vượt khỏi điều đã biết.',
+      second: 'Chạm tới điều phi thường.',
       description:
-        'Công nghệ độc lập, được xây dựng có mục đích. Chúng tôi phát triển phần mềm, ứng dụng sáng tạo và hệ thống tự động hóa để biến ý tưởng thành trải nghiệm ý nghĩa.',
-      primary: 'Khám phá sản phẩm',
+        'Phần mềm có mục đích, tạo ra cho đời sống thực. Tư duy độc lập cho những điều sắp tới.',
+      primary: 'Khám phá hệ sinh thái',
       secondary: 'Tìm hiểu ApexVoid',
-      scroll: 'CUỘN ĐỂ KHÁM PHÁ ↓',
+      scroll: 'Cuộn để khám phá',
     },
     ecosystem: {
       eyebrow: 'Hệ sinh thái',

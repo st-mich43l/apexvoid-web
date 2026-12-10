@@ -27,8 +27,6 @@ const contacts = site.contacts.filter((contact) =>
         <div class="hero-copy">
           <div class="eyebrow hero-kicker">
             <span class="dot"></span> {t.hero.kicker}
-            <span class="kicker-line"></span>
-            {t.hero.label}
           </div>
           <h1>
             {t.hero.headline}
@@ -46,16 +44,19 @@ const contacts = site.contacts.filter((contact) =>
           </div>
         </div>
         <div class="hero-art" aria-hidden="true">
-          <img
-            src="/brand/singularity-hero.svg"
-            alt=""
-            width="820"
-            height="780"
-            fetchpriority="high"
-          />
+          <picture>
+            <source srcset="/brand/singularity-hero.avif" type="image/avif" />
+            <img
+              src="/brand/singularity-hero.webp"
+              alt=""
+              width="1672"
+              height="941"
+              fetchpriority="high"
+            />
+          </picture>
         </div>
         <div class="shell hero-bottom">
-          <span>01 / APEXVOID</span>
+          <span>APEXVOID · 01</span>
           <span>{t.hero.scroll}</span>
         </div>
       </section>

@@ -1,5 +1,14 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+declare global {
+  interface Window {
+    __apexvoidLcp: number[];
+  }
+}
+
 const routes = [
   '/',
   '/products/',
@@ -82,9 +91,12 @@ test('local type families and Vietnamese subsets load', async ({ page }) => {
   await page.goto('/vi/');
   const available = await page.evaluate(async () => {
     await Promise.all([
-      document.fonts.load('500 60px "Space Grotesk"', 'Đường chân trời'),
-      document.fonts.load('400 16px "Be Vietnam Pro"', 'Công nghệ Việt Nam'),
-      document.fonts.load('400 12px "JetBrains Mono"', 'SẢN PHẨM'),
+      document.fonts.load('700 60px "Geist Sans"', 'Đường chân trời'),
+      document.fonts.load(
+        '400 16px "Geist Sans"',
+        'Công nghệ độc lập. Kiến tạo những điều khác biệt. Vượt qua mọi giới hạn. Đổi mới bằng tư duy và kỹ thuật.',
+      ),
+      document.fonts.load('400 12px "Geist Mono"', '1.2.0 · PHIÊN BẢN'),
     ]);
     return {
       families: Array.from(
@@ -94,11 +106,10 @@ test('local type families and Vietnamese subsets load', async ({ page }) => {
       body: getComputedStyle(document.body).fontFamily,
     };
   });
-  expect(available.families).toContain('Space Grotesk');
-  expect(available.families).toContain('Be Vietnam Pro');
-  expect(available.families).toContain('JetBrains Mono');
-  expect(available.heading).toContain('Space Grotesk');
-  expect(available.body).toContain('Be Vietnam Pro');
+  expect(available.families).toContain('Geist Sans');
+  expect(available.families).toContain('Geist Mono');
+  expect(available.heading).toContain('Geist Sans');
+  expect(available.body).toContain('Geist Sans');
 });
 
 test('theme preference persists and follows system changes', async ({
@@ -161,11 +172,35 @@ test('responsive layouts and mobile keyboard navigation', async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       for (const path of routes) {
         await page.goto(path);
+        const overflow = await page.evaluate(() => ({
+          width: document.documentElement.scrollWidth,
+          shell: document
+            .querySelector('.nav-wrap')
+            ?.getBoundingClientRect()
+            .toJSON(),
+          identity: document
+            .querySelector('.identity')
+            ?.getBoundingClientRect()
+            .toJSON(),
+          menu: document
+            .querySelector('.menu-toggle')
+            ?.getBoundingClientRect()
+            .toJSON(),
+          elements: Array.from(document.querySelectorAll<HTMLElement>('*'))
+            .filter(
+              (element) =>
+                element.getBoundingClientRect().right > innerWidth + 1,
+            )
+            .slice(0, 5)
+            .map((element) => ({
+              tag: element.tagName,
+              className: element.className,
+              right: Math.round(element.getBoundingClientRect().right),
+            })),
+        }));
         expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
-          `${theme} ${width} ${path}`,
+          overflow.width <= width,
+          `${theme} ${width} ${path}: ${JSON.stringify(overflow)}`,
         ).toBe(true);
       }
     }
@@ -204,4 +239,125 @@ test('published internal links resolve', async ({ page }) => {
   }
   for (const path of paths)
     expect((await page.request.get(path)).status(), path).toBe(200);
+});
+
+test('capture hero at required visual review sizes and themes', async ({
+  page,
+  browser,
+}) => {
+  mkdirSync('docs/visual-qa/after/1.2.0', { recursive: true });
+  const sizes = [
+    [1920, 1080],
+    [1440, 900],
+    [1280, 800],
+    [768, 1024],
+    [390, 844],
+  ] as const;
+  for (const theme of ['dark', 'light'] as const) {
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await page.evaluate(
+        (value) => localStorage.setItem('apexvoid-theme', value),
+        theme,
+      );
+      await page.reload();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: `docs/visual-qa/after/1.2.0/home-${width}-${theme}.png`,
+      });
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/vi/');
+    await page.evaluate(
+      (value) => localStorage.setItem('apexvoid-theme', value),
+      theme,
+    );
+    await page.reload();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: `docs/visual-qa/after/1.2.0/home-vi-390-${theme}.png`,
+    });
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(
+    pathToFileURL(`${process.cwd()}/docs/visual-qa/hero-directions.html`).href,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: 'docs/visual-qa/after/1.2.0/hero-directions.png',
+    fullPage: true,
+  });
+  await page.goto(
+    pathToFileURL(`${process.cwd()}/docs/visual-qa/typography-specimen.html`)
+      .href,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: 'docs/visual-qa/after/1.2.0/typography-desktop-dark.png',
+    fullPage: true,
+  });
+  await page.locator('.switch').click();
+  await page.screenshot({
+    path: 'docs/visual-qa/after/1.2.0/typography-desktop-light.png',
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    pathToFileURL(`${process.cwd()}/docs/visual-qa/typography-specimen.html`)
+      .href,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: 'docs/visual-qa/after/1.2.0/typography-mobile.png',
+    fullPage: true,
+  });
+  const metricContext = await browser.newContext();
+  const metricPage = await metricContext.newPage();
+  await metricPage.addInitScript(() => {
+    window.__apexvoidLcp = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries())
+        window.__apexvoidLcp.push(entry.startTime);
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  });
+  await metricPage.setViewportSize({ width: 1440, height: 900 });
+  await metricPage.goto('http://127.0.0.1:4321/');
+  await metricPage.evaluate(() => document.fonts.ready);
+  await metricPage.waitForTimeout(300);
+  const browserMetrics = await metricPage.evaluate(() => {
+    const navigation = performance.getEntriesByType(
+      'navigation',
+    )[0] as PerformanceNavigationTiming;
+    const resources = performance.getEntriesByType(
+      'resource',
+    ) as PerformanceResourceTiming[];
+    const current = resources.filter(
+      (entry) => new URL(entry.name).origin === location.origin,
+    );
+    return {
+      method:
+        'Local Playwright Chromium against static production build; no TLS, compression, CDN, Lighthouse or field data',
+      viewport: '1440x900',
+      domContentLoadedMs: Math.round(navigation.domContentLoadedEventEnd),
+      loadEventMs: Math.round(navigation.loadEventEnd),
+      largestContentfulPaintMs: Math.round(
+        Math.max(...window.__apexvoidLcp, 0),
+      ),
+      sameOriginResourceCount: current.length,
+      sameOriginTransferredBytes: current.reduce(
+        (sum, entry) => sum + entry.transferSize,
+        0,
+      ),
+      sameOriginDecodedBytes: current.reduce(
+        (sum, entry) => sum + entry.decodedBodySize,
+        0,
+      ),
+    };
+  });
+  writeFileSync(
+    'docs/visual-qa/after/1.2.0/browser-metrics.json',
+    `${JSON.stringify(browserMetrics, null, 2)}\n`,
+  );
+  await metricContext.close();
 });

@@ -1,43 +1,46 @@
 # ApexVoid visual identity
 
-**Status:** Proposed identity for owner review. Trademark clearance has not been performed.
+**Status:** Singularity is the provisional website identity for owner review. Eclipse and Apex Horizon remain available as alternatives. Trademark clearance has not been performed.
 
-## The Singularity
+## Logo concepts
 
-The mark combines an open geometric apex, its crossbar, and a swept event-horizon ring. The ring passes across a centered negative-space core. The apex reads as an A and a point of direction; the dark core is the void. The geometry uses a 120 × 120 viewBox so that all variants align to the same proportions.
+The three marks use a black hole as the primary image while exploring distinct silhouettes:
 
-Use `apexvoid-mark.svg` for presentation contexts and `apexvoid-mark-simple.svg` for navigation, favicon and other small interface contexts. The full horizontal and stacked lockups are available in dark/light variants. `apexvoid-mark-monochrome.svg` is designed for a parent document that supplies `currentColor` and `--void`.
+- **Singularity (A):** solid event horizon against an asymmetric, swept accretion field. This is the current provisional website mark.
+- **Eclipse (B):** an offset aperture revealed by a solid crescent shadow.
+- **Apex Horizon (C):** an apex-shaped light break crossing a gravitational field.
 
-## Clear space and scale
+`brand-presentation.svg` and its PNG export show dark, light, monochrome, horizontal lockup, app-icon and favicon-scale examples. Standalone marks are `concept-singularity.svg`, `concept-eclipse.svg` and `concept-apex-horizon.svg`. The website lockup is a custom vector drawing, not text rendered in the interface typeface. Use the mark without glow; the core must remain a visible cutout.
 
-- Keep at least 12 viewBox units (10% of the mark width) clear on every side.
-- Use the detailed mark at 24 CSS pixels or larger; use the simplified mark below 24px.
-- The SVGs have been authored on a 120-unit grid. Inspect the 16, 24, 32, 48, 64, 128 and 512px rasterized sizes before exporting additional platform assets.
-- Do not skew, rotate, outline, add glow, or separate the ring from the apex. Keep the center readable as negative space.
+## Artwork and product imagery
+
+The hero is original transparent raster artwork, delivered as AVIF and WebP in `public/brand/`. It is separate from the compact logo and is composited into both theme backgrounds. Social artwork is maintained in `og-image.svg` and `og-image.png`.
+
+Photobooth product imagery consists of real application screenshots from the product repository. The screenshots show demo mode, a simulated camera and sample content; captions and alt text retain that context. These images do not claim to show a live physical camera or real event photos.
 
 ## Color
 
 | Role           | Cosmic Void | Cosmic Dawn |
 | -------------- | ----------- | ----------- |
-| Page           | `#08080D`   | `#FAFAFC`   |
-| Surface        | `#101018`   | `#FFFFFF`   |
-| Raised surface | `#1A1826`   | `#F0EDF8`   |
-| Text           | `#F4F3FA`   | `#171522`   |
-| Muted text     | `#A29DAF`   | `#625E70`   |
-| Primary accent | `#A78BFA`   | `#6D28D9`   |
-| Orbit accent   | `#67E8F9`   | `#0E7490`   |
+| Page           | `#07070B`   | `#F8F8FC`   |
+| Surface        | `#101019`   | `#FFFFFF`   |
+| Raised surface | `#181725`   | `#F0EDF8`   |
+| Text           | `#F5F5F7`   | `#15131D`   |
+| Muted text     | `#A6A4B5`   | `#666277`   |
+| Accent         | `#A58AFF`   | `#6D28D9`   |
 
-Use the dark artwork on dark fields and the light artwork on light fields. Keep monochrome work to one color and preserve the center cutout. The site theme colors are semantic custom properties in `src/styles/global.css`.
+Theme tokens live in `src/styles/global.css`. The light and dark themes are art-directed separately while sharing the same type system and identity geometry.
 
 ## Typography
 
-The display/body pairing is Space Grotesk and Be Vietnam Pro; JetBrains Mono is reserved for technical labels. Variable WOFF2 subsets for Space Grotesk and JetBrains Mono and regular/semibold Be Vietnam Pro WOFF2 subsets are hosted locally in `public/fonts/`. The font families and Vietnamese glyphs were verified from the subsets’ `unicode.json` data. The source packages are Fontsource 5.3.1; each family’s SIL Open Font License notice is included alongside the files. The CSS uses Latin and Vietnamese subsets and `font-display: swap`, preloads only the primary Latin faces, and keeps Noto Sans/system fallbacks. Be Vietnam Pro is published as static weights in the verified package, so only its regular and semibold weights are shipped.
+The interface uses Geist Sans variable WOFF2 files from Fontsource 5.3.1, with Latin and Vietnamese subsets. Geist Mono is reserved for genuine technical metadata such as the release version. Both type families are OFL licensed; their notices are kept in `public/fonts/`. Satoshi was evaluated from Fontshare, but its distribution terms do not permit including its files in this public source repository, so the brief's OFL fallback is used.
 
-## Applications and files
+The CSS defines local subset faces with `font-display: swap` and preloads the critical Latin Geist Sans face. Use the type tokens in `src/styles/global.css`; do not add one-off sizes or decorative mono labels. Vietnamese headlines use language-specific tracking to preserve diacritics and comfortable line breaks.
 
-- `apexvoid-mark.svg`, `apexvoid-mark-dark.svg`, `apexvoid-mark-light.svg`, `apexvoid-mark-simple.svg`, `apexvoid-mark-monochrome.svg`
-- `apexvoid-logo-horizontal-dark.svg`, `apexvoid-logo-horizontal-light.svg`, `apexvoid-logo-stacked.svg`, `apexvoid-wordmark.svg`
-- `favicon.svg`, `apple-touch-icon.png`, and `og-image.png`
-- `brand-presentation.svg` is the vector presentation sheet; `brand-presentation.png` is its review export.
+## Files
 
-The social artwork and the editorial Photobooth illustration are purpose-drawn SVGs. The latter represents printed photographs and is not a product screenshot. No trademark search or legal review is represented by these assets.
+- Marks and lockups: `public/brand/apexvoid-mark*.svg`, `apexvoid-logo-*.svg`, `apexvoid-wordmark.svg`
+- Concept review: `public/brand/concept-*.svg`, `brand-presentation.svg`, `brand-presentation.png`
+- Hero and social: `singularity-hero.avif`, `singularity-hero.webp`, `og-image.svg`, `og-image.png`
+- Browser icons: `public/favicon.svg`, `public/apple-touch-icon.png`
+- Local fonts and notices: `public/fonts/`

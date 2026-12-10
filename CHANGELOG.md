@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Rebuild the website around a cinematic Singularity direction with original transparent black-hole artwork.
+- Replace the thin-line logo with a bold provisional mark and retain three distinct concepts for owner review.
+- Reconstruct responsive typography with locally hosted OFL Geist Sans and technical-only Geist Mono.
+- Replace Photobooth illustration with verified application screenshots and explicit demo-mode captions.
+- Redesign responsive hero composition, navigation, buttons and theme surfaces; expand brand and visual review documentation.
+
 ## 1.1.0
 
 - Introduce the proposed Singularity vector identity and documented brand system.

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ApexVoid type specimen · review only</title>
+    <style>
+      @font-face {
+        font-family: Geist;
+        src: url('../../public/fonts/geist-latin-wght-normal.woff2');
+      }
+      @font-face {
+        font-family: Geist;
+        src: url('../../public/fonts/geist-vietnamese-wght-normal.woff2');
+        unicode-range:
+          U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
+          U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
+          U+1EA0-1EF9, U+20AB;
+      }
+      @font-face {
+        font-family: GeistMono;
+        src: url('../../public/fonts/geist-mono-latin-wght-normal.woff2');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --bg: #07070b;
+        --panel: #101019;
+        --ink: #f5f5f7;
+        --muted: #a6a4b5;
+        --accent: #a58aff;
+        margin: 0;
+        padding: 40px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.65 Geist,
+          Arial,
+          sans-serif;
+      }
+      .light {
+        --bg: #f8f8fc;
+        --panel: #fff;
+        --ink: #15131d;
+        --muted: #666277;
+        --accent: #6d28d9;
+      }
+      .wrap {
+        max-width: 1440px;
+        margin: auto;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 70px;
+      }
+      .top img {
+        width: 232px;
+      }
+      .switch {
+        padding: 10px 14px;
+        border: 1px solid #777;
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      h1 {
+        max-width: 1100px;
+        margin: 30px 0;
+        font-size: clamp(56px, 8vw, 112px);
+        font-weight: 720;
+        line-height: 1.02;
+        letter-spacing: -0.048em;
+      }
+      h2 {
+        font-size: clamp(34px, 5vw, 64px);
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+      h3 {
+        font-size: clamp(24px, 3vw, 40px);
+        line-height: 1.15;
+      }
+      p {
+        max-width: 740px;
+        color: var(--muted);
+        font-size: 18px;
+      }
+      .lead {
+        font-size: 22px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin: 36px 0;
+      }
+      .sample {
+        padding: 28px;
+        border: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+        border-radius: 16px;
+        background: var(--panel);
+      }
+      .sample h2:first-child {
+        margin-top: 0;
+      }
+      .eyebrow {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .nav {
+        display: flex;
+        gap: 28px;
+        font-size: 16px;
+        font-weight: 550;
+      }
+      .button {
+        display: inline-flex;
+        margin: 10px 12px 0 0;
+        padding: 14px 20px;
+        border-radius: 10px;
+        background: #6e43c3;
+        color: #fff;
+        font-weight: 650;
+      }
+      .button.alt {
+        border: 1px solid #777;
+        background: transparent;
+        color: var(--ink);
+      }
+      .mono {
+        font:
+          400 13px GeistMono,
+          monospace;
+        color: var(--muted);
+      }
+      .product {
+        font-size: 36px;
+        font-weight: 650;
+      }
+      .brand {
+        width: 320px;
+        margin-top: 18px;
+      }
+      .vi {
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 700px) {
+        body {
+          padding: 22px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .nav {
+          gap: 16px;
+        }
+        h1 {
+          font-size: 52px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="top">
+        <img
+          src="../../public/brand/apexvoid-logo-horizontal-dark.svg"
+          alt="ApexVoid"
+        />
+        <button
+          class="switch"
+          onclick="document.body.classList.toggle('light')"
+        >
+          Switch theme
+        </button>
+      </div>
+      <p class="eyebrow">Typography · 1.2.0 · Review specimen only</p>
+      <h1>
+        Beyond the known.<br /><span style="color: var(--accent)"
+          >Into the extraordinary.</span
+        >
+      </h1>
+      <p class="lead">
+        Purposeful software, made for real life. Independent thinking for what
+        comes next.
+      </p>
+      <div class="row">
+        <a class="button" href="#">Explore our ecosystem ↗</a
+        ><a class="button alt" href="#">Discover ApexVoid →</a>
+      </div>
+      <div class="grid">
+        <section class="sample">
+          <h2>Section heading</h2>
+          <h3>Product heading</h3>
+          <p>
+            Body copy uses comfortable line length, clear contrast and an
+            unhurried rhythm. Typography carries the hierarchy without needing
+            gradients or decorative labels.
+          </p>
+          <p class="mono">1.2.0 · BUILD 2026.12</p>
+        </section>
+        <section class="sample">
+          <div class="nav">
+            <span>Home</span><span>Products</span><span>About</span
+            ><span>Contact</span>
+          </div>
+          <h3 class="product">ApexVoid Photobooth</h3>
+          <p>
+            Navigation and buttons are medium to semibold, comfortably sized,
+            and share the same local interface family.
+          </p>
+          <img
+            class="brand"
+            src="../../public/brand/apexvoid-logo-horizontal-dark.svg"
+            alt="ApexVoid geometric lockup"
+          />
+        </section>
+        <section class="sample" lang="vi">
+          <p class="eyebrow">Công nghệ độc lập</p>
+          <h2 class="vi">
+            Vượt khỏi điều đã biết.<br />Chạm tới điều phi thường.
+          </h2>
+          <p class="vi">
+            Công nghệ độc lập. Kiến tạo những điều khác biệt. Vượt qua mọi giới
+            hạn. Đổi mới bằng tư duy và kỹ thuật.
+          </p>
+        </section>
+        <section class="sample">
+          <h2>Scale and rhythm</h2>
+          <p>
+            Display 88–112 · page 64–80 · section 44–56 · product 32–40 · lead
+            20–22 · body 16–18 · navigation 15–16 · metadata 12–13
+          </p>
+          <p>
+            The same hierarchy adapts to the mobile viewport while Vietnamese
+            headings receive independent tracking.
+          </p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
