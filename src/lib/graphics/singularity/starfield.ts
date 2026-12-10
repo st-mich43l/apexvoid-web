@@ -1,6 +1,6 @@
 /**
- * The universe behind the hero: linked stars and distant dust that drift,
- * bend around the black hole and react to the cursor.
+ * The universe behind the hero: linked stars and distant dust that drift and
+ * bend around the black hole. The cursor only draws links; it moves nothing.
  */
 import { lensedDistance } from './geometry';
 import { COLORS, rgba } from './palette';
@@ -14,7 +14,7 @@ export interface SkyStar {
   /** Fractions of the sky per second, so resizing never relocates a star. */
   vx: number;
   vy: number;
-  /** 0 is far away, 1 is near; scales parallax. */
+  /** 0 is far away, 1 is near; scales drift speed and brightness. */
   depth: number;
   size: number;
   phase: number;
@@ -31,9 +31,6 @@ export interface Pointer {
   /** Cursor position in sky pixels. */
   x: number;
   y: number;
-  /** Offset from the sky center, -1 to 1. */
-  nx: number;
-  ny: number;
   strength: number;
 }
 
@@ -186,14 +183,14 @@ export class StarfieldRenderer {
 
     context.fillStyle = palette.dust;
     for (const star of this.sky.dust) {
-      const [x, y, light] = this.place(star, time, pointer);
+      const [x, y, light] = this.place(star, time);
       if (light <= 0) continue;
       context.globalAlpha = light * palette.dustAlpha;
       context.fillRect(x, y, star.size, star.size);
     }
 
     this.sky.nodes.forEach((star, i) => {
-      const [x, y, light] = this.place(star, time, pointer);
+      const [x, y, light] = this.place(star, time);
       this.x[i] = x;
       this.y[i] = y;
       this.light[i] = light;
@@ -225,7 +222,7 @@ export class StarfieldRenderer {
   }
 
   /** Screen position and brightness of one star. */
-  private place(star: SkyStar, time: number, pointer: Pointer) {
+  private place(star: SkyStar, time: number) {
     const { width, height } = this;
     const { hole, quiet } = this.scene;
     let x = fraction(star.x + star.vx * time) * width;
@@ -233,23 +230,12 @@ export class StarfieldRenderer {
     // Fade at the borders hides wrapping and leaves no box edge.
     let light = clamp(Math.min(x, width - x, y, height - y) / 56);
 
-    x -= pointer.nx * star.depth * 26 * pointer.strength;
-    y -= pointer.ny * star.depth * 18 * pointer.strength;
-
     const dx = x - hole.x;
     const dy = y - hole.y;
     const distance = Math.max(1, Math.hypot(dx, dy));
     const apparent = lensedDistance(distance / hole.unit) * hole.unit;
     x = hole.x + (dx / distance) * apparent;
     y = hole.y + (dy / distance) * apparent;
-
-    const toCursor = Math.hypot(pointer.x - x, pointer.y - y);
-    if (toCursor < CURSOR_REACH) {
-      const pull =
-        (1 - toCursor / CURSOR_REACH) * 0.22 * star.depth * pointer.strength;
-      x += (pointer.x - x) * pull;
-      y += (pointer.y - y) * pull;
-    }
 
     if (quiet) {
       const outside = Math.max(

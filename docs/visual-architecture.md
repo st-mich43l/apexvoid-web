@@ -34,7 +34,7 @@ A second canvas covers the whole hero behind the content (`data-sky-scene`, `dat
 
 - Stars within about 112px link into constellations. Smaller distant dust never links.
 - Stars are dimmed over the text column (`data-sky-quiet`) to protect contrast, and fade at the borders.
-- A mouse or pen pulls nearby stars and draws links to them, with a small parallax shift of the stars and black hole. Touch is ignored so scrolling stays natural.
+- A mouse or pen draws links to nearby stars. The cursor never moves the stars or the black hole; the owner rejected parallax. Touch is ignored.
 - Linked stars scale with area from 260 (high), 170 (balanced) or 80 (low) at 1440 x 800, with five distant stars each. Positions and speeds are fractions of the sky, so resizing never relocates them.
 
 ## Quality tiers
