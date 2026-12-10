@@ -352,3 +352,44 @@ test('the mouse moves nothing under reduced motion', async ({ page }) => {
   expect(await frameCountAfter(page, 400)).toBe(0);
   expect((await stats(page)).pointer).toBe(0);
 });
+
+test('resizing the window does not scatter the stars', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await seek(page, 200);
+  const read = () =>
+    page.locator('apex-singularity').evaluate((element) => {
+      const { sky } = element as unknown as {
+        sky: { x: Float32Array; y: Float32Array };
+      };
+      return Array.from(sky.x, (x, i) => [x, sky.y[i]]);
+    });
+  const before = await read();
+  await page.setViewportSize({ width: 1420, height: 900 });
+  await expect.poll(async () => (await stats(page)).width).toBeLessThan(750);
+  const after = await read();
+  const moved = before
+    .slice(0, after.length)
+    .map(([x, y], i) => Math.hypot(after[i][0] - x, after[i][1] - y));
+  // The sky shrank by 20px, so no star needs to move further than that.
+  expect(Math.max(...moved)).toBeLessThan(40);
+});
+
+for (const width of [390, 1440, 1920]) {
+  test(`the pause button sits at the right edge: ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await ready(page);
+    const gap = await page
+      .locator('apex-singularity button')
+      .evaluate(
+        (button) =>
+          document.documentElement.clientWidth -
+          button.getBoundingClientRect().right,
+      );
+    expect(gap).toBeGreaterThanOrEqual(12);
+    expect(gap).toBeLessThanOrEqual(20);
+  });
+}

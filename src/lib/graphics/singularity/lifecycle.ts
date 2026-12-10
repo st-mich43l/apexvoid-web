@@ -1,11 +1,11 @@
 import {
   chooseTier,
-  lowerTier,
   missesBudget,
   MOTION_STORAGE_KEY,
   pixelRatio,
   PROFILES,
   SEED,
+  slowerRate,
   STILL_TIME,
 } from './config';
 import { layoutViewport } from './geometry';
@@ -32,6 +32,8 @@ export function resolveMotion(inputs: MotionInputs): MotionState {
 }
 
 const SAMPLE_FRAMES = 90;
+/** Start-up frames that say nothing about the device. */
+const WARMUP_FRAMES = 30;
 
 const currentTheme = (): ThemeName =>
   document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
@@ -69,12 +71,14 @@ export function defineSingularity() {
     private observers: { disconnect(): void }[] = [];
     private reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     private tier: QualityTier = 'high';
+    private fps = PROFILES.high.fps;
     private state: MotionState = 'paused';
     private request = 0;
     private last = 0;
     private time = 0;
     private frames = 0;
     private sampled = 0;
+    private warmup = 0;
     private sampledMs = 0;
     private onScreen = false;
     private userPaused = false;
@@ -95,6 +99,7 @@ export function defineSingularity() {
         coarsePointer: window.matchMedia('(pointer: coarse)').matches,
         saveData: !!nav.connection?.saveData,
       });
+      this.fps = PROFILES[this.tier].fps;
       try {
         this.renderer = new SingularityRenderer(canvas, PROFILES[this.tier]);
         this.renderer.setTheme(currentTheme());
@@ -195,6 +200,7 @@ export function defineSingularity() {
         frames: this.frames,
         time: this.time,
         tier: this.tier,
+        fps: this.fps,
         theme: currentTheme(),
         particles: this.renderer.particles,
         stars: this.sky?.stars ?? 0,
@@ -304,10 +310,10 @@ export function defineSingularity() {
         : '';
     }
 
-    private render(withSky = true) {
+    private render() {
       if (!this.renderer || !this.sized) return;
       this.renderer.draw(this.time);
-      if (withSky) this.sky?.draw(this.time, this.pointer);
+      this.sky?.draw(this.time, this.pointer);
       this.frames += 1;
       this.dataset.ready = '';
       this.dataset.palette = currentTheme();
@@ -317,6 +323,7 @@ export function defineSingularity() {
       const canvas = this.querySelector('canvas');
       if (!this.renderer || !canvas) return;
       this.tier = tier;
+      this.fps = PROFILES[tier].fps;
       this.dataset.quality = tier;
       this.renderer.setProfile(PROFILES[tier]);
       this.measure(canvas);
@@ -368,6 +375,7 @@ export function defineSingularity() {
         this.last = 0;
         this.sampled = 0;
         this.sampledMs = 0;
+        this.warmup = WARMUP_FRAMES;
         this.request = requestAnimationFrame(this.tick);
       }
     }
@@ -379,29 +387,32 @@ export function defineSingularity() {
 
     private tick = (now: number) => {
       this.request = requestAnimationFrame(this.tick);
-      const { fps } = PROFILES[this.tier];
       if (!this.last) {
         this.last = now;
         return;
       }
       const elapsed = now - this.last;
-      // Two milliseconds of slack keeps 60 fps on a 60 Hz display.
-      if (elapsed < 1000 / fps - 2) return;
+      // The slack keeps an even cadence on 60, 75, 120 and 144 Hz displays.
+      if (elapsed < 1000 / this.fps - 4) return;
       this.last = now;
       const seconds = Math.min(elapsed, 100) / 1000;
       this.time += seconds;
       this.follow(seconds);
-      // Stars drift a few pixels a second: half rate unless the cursor is live.
-      this.render(this.pointer.strength > 0.01 || this.frames % 2 === 0);
+      this.render();
 
+      if (this.warmup > 0) {
+        this.warmup -= 1;
+        return;
+      }
       this.sampled += 1;
       this.sampledMs += Math.min(elapsed, 250);
       if (this.sampled < SAMPLE_FRAMES) return;
       const average = this.sampledMs / this.sampled;
       this.sampled = 0;
       this.sampledMs = 0;
-      if (this.tier !== 'low' && missesBudget(average, fps))
-        this.applyTier(lowerTier(this.tier));
+      // Only the rate adapts: swapping the scene mid-view would make it jump.
+      if (this.fps > 20 && missesBudget(average, this.fps))
+        this.fps = slowerRate(this.fps);
     };
   }
 

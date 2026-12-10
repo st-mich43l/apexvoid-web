@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   chooseTier,
-  lowerTier,
   MAX_PIXELS,
   missesBudget,
   pixelRatio,
   PROFILES,
+  slowerRate,
 } from '../../src/lib/graphics/singularity/config';
 import {
   DISK,
@@ -61,10 +61,15 @@ describe('singularity geometry', () => {
   it('orbits faster near the horizon', () => {
     expect(orbitalSpeed(DISK.inner)).toBeGreaterThan(orbitalSpeed(DISK.outer));
   });
-  it('pushes lensed stars outward, never inside the Einstein radius', () => {
-    for (const distance of [0.1, 1, 3]) {
-      const apparent = lensedDistance(distance, 1.25);
-      expect(apparent).toBeGreaterThan(Math.max(distance, 1.25));
+  it('bends the background smoothly, without flinging central stars', () => {
+    expect(lensedDistance(0)).toBe(0);
+    let previous = 0;
+    for (let step = 1; step <= 600; step++) {
+      const next = lensedDistance(step / 100);
+      // Always outward, and never more than 1.5 times the star's own speed.
+      expect(next).toBeGreaterThan(previous);
+      expect(next - previous).toBeLessThan(0.015);
+      previous = next;
     }
   });
   it('fits the disk inside the viewport at any aspect ratio', () => {
@@ -113,11 +118,11 @@ describe('singularity quality and motion', () => {
     expect(chooseTier({ ...desktop, memory: 2 })).toBe('low');
     expect(chooseTier({ ...desktop, saveData: true })).toBe('low');
   });
-  it('steps down only when the frame budget is clearly missed', () => {
-    expect(missesBudget(34, PROFILES.high.fps)).toBe(false);
-    expect(missesBudget(60, PROFILES.high.fps)).toBe(true);
-    expect(lowerTier('high')).toBe('balanced');
-    expect(lowerTier('low')).toBe('low');
+  it('lowers the rate only when frames are being dropped', () => {
+    expect(missesBudget(17, PROFILES.high.fps)).toBe(false);
+    expect(missesBudget(21, PROFILES.high.fps)).toBe(true);
+    expect(slowerRate(60)).toBe(30);
+    expect(slowerRate(30)).toBe(20);
   });
   it('caps the backing store', () => {
     expect(pixelRatio(3, PROFILES.high.dprCap, 600, 450)).toBe(1.5);
@@ -144,13 +149,19 @@ describe('star field', () => {
     const sky = createSky(3, 40);
     expect(sky).toEqual(createSky(3, 40));
     expect(sky.nodes).toHaveLength(40);
-    expect(sky.dust).toHaveLength(120);
+    expect(sky.dust).toHaveLength(200);
     const nearest = Math.min(...sky.nodes.map((star) => star.depth));
     for (const star of sky.dust) expect(star.depth).toBeLessThan(nearest);
   });
   it('scales star count with the sky area, within limits', () => {
-    expect(nodeCount(130, 1440, 800)).toBe(130);
-    expect(nodeCount(90, 390, 1100)).toBe(41);
-    expect(nodeCount(130, 3000, 2000)).toBe(195);
+    expect(nodeCount(260, 1440, 800)).toBe(260);
+    expect(nodeCount(170, 390, 790)).toBe(102);
+    expect(nodeCount(260, 3000, 2000)).toBe(390);
+  });
+  it('keeps existing stars when the count changes', () => {
+    const small = createSky(3, 40);
+    const large = createSky(3, 60);
+    expect(large.nodes.slice(0, 40)).toEqual(small.nodes);
+    expect(large.dust.slice(0, 200)).toEqual(small.dust);
   });
 });

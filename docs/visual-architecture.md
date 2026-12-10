@@ -21,7 +21,7 @@ All lengths are multiples of the event horizon radius. The disk spans radii 1.5 
 
 - The near half of the disk is a flat ellipse that crosses in front of the horizon.
 - The far half bends up into an arc above it, and a faint secondary image wraps below. The halves meet at the sides with no kink.
-- Stars are displaced with the point-mass lens equation.
+- Background stars bulge smoothly outward around the hole. A true point-lens made central stars whip around the ring.
 - Orbital speed falls off as r^-1.5, with a slow spiral density wave on top.
 
 Draw order is the depth sort: atmosphere and far-side glow, far-side particles, horizon and photon ring, near-side glow, near-side particles. The atmosphere, glow and horizon are cached in offscreen canvases and redrawn only on resize, theme or tier change.
@@ -30,22 +30,22 @@ Dark mode screens light (`screen` keeps dense violet from clipping to pink); lig
 
 ## Star field
 
-A second canvas covers the whole hero behind the content (`data-sky-scene`, `data-sky`). It shares the element's animation frame, observers and pause control, redrawing every other frame unless the cursor is active.
+A second canvas covers the whole hero behind the content (`data-sky-scene`, `data-sky`). It shares the element's animation frame, observers and pause control.
 
-- Stars within about 135px link into constellations. Smaller distant dust never links.
+- Stars within about 112px link into constellations. Smaller distant dust never links.
 - Stars are dimmed over the text column (`data-sky-quiet`) to protect contrast, and fade at the borders.
 - A mouse or pen pulls nearby stars and draws links to them, with a small parallax shift of the stars and black hole. Touch is ignored so scrolling stays natural.
-- Linked stars scale with area from 130 (high), 90 (balanced) or 45 (low) at 1440 x 800.
+- Linked stars scale with area from 260 (high), 170 (balanced) or 80 (low) at 1440 x 800, with five distant stars each. Positions and speeds are fractions of the sky, so resizing never relocates them.
 
 ## Quality tiers
 
 | Tier     | Chosen when                                              | Particles | Backing ratio cap | Frame rate |
 | -------- | -------------------------------------------------------- | --------- | ----------------- | ---------- |
-| high     | otherwise                                                | 2600      | 1.5               | 30         |
+| high     | otherwise                                                | 2600      | 1.5               | 60         |
 | balanced | window under 520px, coarse pointer or up to 4 CPU cores  | 850       | 1.15              | 30         |
-| low      | data saver, up to 2 cores or up to 2 GB of device memory | 600       | 1                 | 24         |
+| low      | data saver, up to 2 cores or up to 2 GB of device memory | 600       | 1                 | 30         |
 
-The backing store is also capped at 1.6 megapixels. A tier steps down, never back up, when 90 frames average more than 1.35 times the frame budget. Streaks use solid tone steps instead of a gradient stroke because per-pixel gradient shading and stroke width dominated frame cost.
+The backing store is also capped at 1.6 megapixels. When 90 frames average more than 1.15 times the frame budget, the rate drops (60, then 30, then 20) and stays there. Particles and stars never change while visible. Streaks use solid tone steps instead of a gradient stroke because per-pixel gradient shading and stroke width dominated frame cost.
 
 ## Lifecycle and accessibility
 

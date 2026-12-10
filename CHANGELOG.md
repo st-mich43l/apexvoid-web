@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1
+
+- Steady the motion: draw stars and black hole together at up to 60fps, stop stars jumping when the window resizes, fade links smoothly and limit how fast stars move near the black hole.
+- A slow device now only lowers its frame rate; the scene is no longer rebuilt while visible.
+- Roughly double the linked stars and add many more distant ones.
+- Move the pause button to the right edge of the hero.
+
 ## 1.5.0
 
 - Enlarge the black hole: the desktop artwork column now reaches into the right gutter and runs edge to edge on phones. The desktop headline is slightly smaller so it keeps two lines.

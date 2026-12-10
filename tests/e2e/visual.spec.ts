@@ -3,7 +3,7 @@ import { test } from '@playwright/test';
 import { mkdirSync, rmSync } from 'node:fs';
 import { ready, seek, themes, useTheme } from './helpers';
 
-const output = 'docs/visual-qa/after/1.5.0';
+const output = 'docs/visual-qa/after/1.5.1';
 const screens = [
   {
     name: 'desktop',

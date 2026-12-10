@@ -68,9 +68,13 @@ export function projectUnder(
   return out;
 }
 
-/** Point-mass lens equation: where a background star appears to be. */
-export const lensedDistance = (distance: number, einstein: number) =>
-  (distance + Math.sqrt(distance * distance + 4 * einstein * einstein)) / 2;
+/**
+ * Lensing of the background around the black hole: a smooth outward bulge.
+ * A true point-lens flings a star around the ring as it passes the center,
+ * which reads as erratic motion.
+ */
+export const lensedDistance = (distance: number) =>
+  distance * (1 + 0.45 * Math.exp(-((distance / 2.2) ** 2)));
 
 export function layoutViewport(width: number, height: number): Viewport {
   const unit = Math.min(width / 8.6, height / 5.6);

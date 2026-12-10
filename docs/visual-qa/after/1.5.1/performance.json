@@ -2,8 +2,8 @@
   "method": "Local Playwright headless Chromium against the production build on WSL2. Software rasterisation, no real GPU or phone. drawMs forces a synchronous flush per frame, so it is a pessimistic upper bound.",
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
   "engineScript": {
-    "bytes": 19217,
-    "gzipBytes": 7177
+    "bytes": 19295,
+    "gzipBytes": 7213
   },
   "results": [
     {
@@ -13,8 +13,8 @@
       "canvasCss": "755x566",
       "backingRatio": 1,
       "running": {
-        "fps": 30,
-        "mainThreadBusyPercent": 44.9
+        "fps": 60.2,
+        "mainThreadBusyPercent": 91.8
       },
       "offscreen": {
         "fps": 0,
@@ -22,16 +22,16 @@
       },
       "drawMs": {
         "high": {
-          "median": 10.9,
-          "p95": 13.4
+          "median": 11.4,
+          "p95": 13.5
         },
         "balanced": {
-          "median": 4.1,
-          "p95": 5
+          "median": 4.3,
+          "p95": 4.9
         },
         "low": {
           "median": 3.3,
-          "p95": 4.2
+          "p95": 4.9
         }
       }
     },
@@ -42,8 +42,8 @@
       "canvasCss": "755x566",
       "backingRatio": 1.5,
       "running": {
-        "fps": 30.2,
-        "mainThreadBusyPercent": 61.7
+        "fps": 37,
+        "mainThreadBusyPercent": 80
       },
       "offscreen": {
         "fps": 0,
@@ -51,12 +51,12 @@
       },
       "drawMs": {
         "high": {
-          "median": 14.8,
-          "p95": 17.1
+          "median": 14.4,
+          "p95": 16.9
         },
         "balanced": {
-          "median": 4.7,
-          "p95": 5.2
+          "median": 5,
+          "p95": 6.7
         },
         "low": {
           "median": 3.1,
@@ -72,24 +72,24 @@
       "backingRatio": 1.15,
       "running": {
         "fps": 30.2,
-        "mainThreadBusyPercent": 54.7
+        "mainThreadBusyPercent": 63.5
       },
       "offscreen": {
         "fps": 0,
-        "mainThreadBusyPercent": 0.2
+        "mainThreadBusyPercent": 0.1
       },
       "drawMs": {
         "high": {
-          "median": 43,
-          "p95": 62.6
+          "median": 42.4,
+          "p95": 52.8
         },
         "balanced": {
-          "median": 9,
-          "p95": 11.3
+          "median": 9.6,
+          "p95": 11.5
         },
         "low": {
-          "median": 5.6,
-          "p95": 7.9
+          "median": 5.8,
+          "p95": 7.3
         }
       }
     }

@@ -11,7 +11,7 @@ export interface SkyStar {
   /** Position as a fraction of the sky. */
   x: number;
   y: number;
-  /** Pixels per second. */
+  /** Fractions of the sky per second, so resizing never relocates a star. */
   vx: number;
   vy: number;
   /** 0 is far away, 1 is near; scales parallax. */
@@ -51,10 +51,13 @@ export interface SkyScene {
 }
 
 const TAU = Math.PI * 2;
-const REFERENCE_AREA = 1440 * 800;
-const EINSTEIN_RADIUS = 1.15;
+const REFERENCE_WIDTH = 1440;
+const REFERENCE_HEIGHT = 800;
+/** Distant stars per linked star. */
+const DUST_RATIO = 5;
 export const CURSOR_REACH = 190;
-const LEVELS = 3;
+/** Enough brightness steps that a fading link never visibly jumps. */
+const LEVELS = 16;
 
 const palettes = {
   dark: {
@@ -62,7 +65,7 @@ const palettes = {
     dust: COLORS.starlightLavender,
     link: rgba(COLORS.nebulaPurple, 1),
     cursor: COLORS.starlightLavender,
-    linkAlpha: 0.34,
+    linkAlpha: 0.3,
     dustAlpha: 0.5,
   },
   light: {
@@ -70,39 +73,41 @@ const palettes = {
     dust: COLORS.signatureViolet,
     link: rgba(COLORS.signatureViolet, 1),
     cursor: COLORS.galacticPurple,
-    linkAlpha: 0.26,
+    linkAlpha: 0.23,
     dustAlpha: 0.34,
   },
 } as const;
 
 export function nodeCount(base: number, width: number, height: number) {
-  const scale = (width * height) / REFERENCE_AREA;
-  return Math.round(base * Math.min(1.5, Math.max(0.45, scale)));
+  const scale = (width * height) / (REFERENCE_WIDTH * REFERENCE_HEIGHT);
+  return Math.round(base * Math.min(1.5, Math.max(0.6, scale)));
 }
 
 export function createSky(seed: number, count: number): Sky {
-  const random = createRandom(seed);
-  const star = (small: boolean): SkyStar => {
+  const make = (random: () => number, small: boolean): SkyStar => {
     const depth = small ? 0.1 + random() * 0.25 : 0.4 + random() * 0.6;
     const heading = random() * TAU;
     const speed = (small ? 1.5 : 7) * depth;
     return {
       x: random(),
       y: random(),
-      vx: Math.cos(heading) * speed,
-      vy: Math.sin(heading) * speed,
+      vx: (Math.cos(heading) * speed) / REFERENCE_WIDTH,
+      vy: (Math.sin(heading) * speed) / REFERENCE_HEIGHT,
       depth,
-      size: small ? 0.5 + random() * 0.7 : 0.9 + random() * random() * 1.8,
+      size: small ? 0.5 + random() * 0.7 : 0.8 + random() * random() * 1.8,
       phase: random() * TAU,
     };
   };
+  // Separate streams: changing the count keeps the existing stars in place.
+  const near = createRandom(seed);
+  const far = createRandom(seed + 101);
   return {
-    nodes: Array.from({ length: count }, () => star(false)),
-    dust: Array.from({ length: count * 3 }, () => star(true)),
+    nodes: Array.from({ length: count }, () => make(near, false)),
+    dust: Array.from({ length: count * DUST_RATIO }, () => make(far, true)),
   };
 }
 
-const wrap = (value: number, size: number) => ((value % size) + size) % size;
+const fraction = (value: number) => value - Math.floor(value);
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 export class StarfieldRenderer {
@@ -223,8 +228,8 @@ export class StarfieldRenderer {
   private place(star: SkyStar, time: number, pointer: Pointer) {
     const { width, height } = this;
     const { hole, quiet } = this.scene;
-    let x = wrap(star.x * width + star.vx * time, width);
-    let y = wrap(star.y * height + star.vy * time, height);
+    let x = fraction(star.x + star.vx * time) * width;
+    let y = fraction(star.y + star.vy * time) * height;
     // Fade at the borders hides wrapping and leaves no box edge.
     let light = clamp(Math.min(x, width - x, y, height - y) / 56);
 
@@ -234,8 +239,7 @@ export class StarfieldRenderer {
     const dx = x - hole.x;
     const dy = y - hole.y;
     const distance = Math.max(1, Math.hypot(dx, dy));
-    const apparent =
-      lensedDistance(distance / hole.unit, EINSTEIN_RADIUS) * hole.unit;
+    const apparent = lensedDistance(distance / hole.unit) * hole.unit;
     x = hole.x + (dx / distance) * apparent;
     y = hole.y + (dy / distance) * apparent;
 
@@ -261,7 +265,7 @@ export class StarfieldRenderer {
 
   private drawLinks(palette: (typeof palettes)[ThemeName]) {
     const { context, x, y, light } = this;
-    const reach = Math.min(135, Math.max(80, this.width * 0.095));
+    const reach = Math.min(112, Math.max(62, this.width * 0.075));
     const paths = Array.from({ length: LEVELS }, () => new Path2D());
     for (let i = 0; i < x.length; i++)
       for (let j = i + 1; j < x.length; j++) {
@@ -271,7 +275,7 @@ export class StarfieldRenderer {
         if (squared >= reach * reach) continue;
         const strength =
           (1 - Math.sqrt(squared) / reach) * Math.min(light[i], light[j]);
-        if (strength < 0.05) continue;
+        if (strength < 0.01) continue;
         const path = paths[Math.min(LEVELS - 1, Math.floor(strength * LEVELS))];
         path.moveTo(x[i], y[i]);
         path.lineTo(x[j], y[j]);

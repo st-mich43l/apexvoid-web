@@ -11,27 +11,27 @@ export const PROFILES: Record<QualityTier, QualityProfile> = {
   high: {
     tier: 'high',
     particles: 2600,
-    stars: 130,
+    stars: 260,
     glowRings: 34,
     dprCap: 1.5,
-    // The fastest material moves about 24 px/s, so 30 fps is already smooth.
-    fps: 30,
+    fps: 60,
   },
   balanced: {
     tier: 'balanced',
     particles: 850,
-    stars: 90,
+    stars: 170,
     glowRings: 26,
     dprCap: 1.15,
+    // A rate phones can hold beats one they keep missing.
     fps: 30,
   },
   low: {
     tier: 'low',
     particles: 600,
-    stars: 45,
+    stars: 80,
     glowRings: 18,
     dprCap: 1,
-    fps: 24,
+    fps: 30,
   },
 };
 
@@ -43,12 +43,15 @@ export function chooseTier(hints: DeviceHints): QualityTier {
   return 'high';
 }
 
-export const lowerTier = (tier: QualityTier): QualityTier =>
-  tier === 'high' ? 'balanced' : 'low';
+/** The next steadier rate for a device that cannot keep up. */
+export const slowerRate = (fps: number) => (fps > 30 ? 30 : 20);
 
-/** True when the measured frame interval misses the tier's budget badly. */
+/**
+ * True when enough frames are being dropped to look uneven. A lower rate held
+ * steadily reads better than a higher one that stutters.
+ */
 export const missesBudget = (averageMs: number, fps: number) =>
-  averageMs > (1000 / fps) * 1.35;
+  averageMs > (1000 / fps) * 1.15;
 
 export const pixelRatio = (
   device: number,
