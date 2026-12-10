@@ -8,8 +8,10 @@ export const DISK = {
   /** Innermost stable orbit of a non-rotating black hole. */
   inner: 6,
   outer: 21,
+  /** Reach of the lensed far side, which forms the halo around the shadow. */
+  halo: 17,
   /** Angle between the disk's axis and the line of sight. */
-  inclination: (79 * Math.PI) / 180,
+  inclination: (80 * Math.PI) / 180,
   /** Screen roll, matching the diagonal disk of the brand mark. */
   roll: (-14 * Math.PI) / 180,
   /** Radians per second at the inner edge. */

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1
+
+- Restyle the black hole after the owner's reference, in the brand's lavender and violet and on the original tilt: dusty glittering tails, a halo of fine rings above and below a thin photon ring, and a bright band crossing the shadow.
+- Replace the warped, uneven look of 1.8.0 with calm concentric gas.
+
 ## 1.8.0
 
 - Redraw the homepage black hole with a WebGL 2 shader: physically traced light bending, turbulent orbiting gas, a sharp photon ring and a soft glow, at up to twice the pixel density.

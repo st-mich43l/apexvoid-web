@@ -81,7 +81,12 @@ describe('singularity layout', () => {
       [900, 300],
     ]) {
       const view = layoutViewport(width, height);
-      expect((DISK.outer / CRITICAL_B) * view.unit).toBeLessThan(width / 2);
+      // The disk lies on a diagonal, so both extents count.
+      const reach = (DISK.outer / CRITICAL_B) * view.unit;
+      expect(reach * Math.cos(DISK.roll)).toBeLessThan(width / 2);
+      expect(reach * Math.abs(Math.sin(DISK.roll))).toBeLessThan(
+        height - view.cy,
+      );
       expect(view.unit * 5.6).toBeLessThanOrEqual(height + 1e-9);
     }
   });

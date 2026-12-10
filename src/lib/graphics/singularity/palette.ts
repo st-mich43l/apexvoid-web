@@ -32,11 +32,11 @@ const {
 
 export const PALETTES: Record<ThemeName, Palette> = {
   dark: {
-    disk: [photon, lavender, nebula, deep],
+    disk: [photon, lavender, violet, deep],
     atmosphere: [galactic, 0.2],
     core: '#020104',
     halo: [violet, 0.22],
-    bloom: 0.17,
+    bloom: 0.24,
   },
   light: {
     disk: [nebula, violet, galactic, deep],
