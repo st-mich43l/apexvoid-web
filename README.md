@@ -94,7 +94,7 @@ For rollback, before deployment record the current `apexvoid-web` image tag and 
 
 Routing handles TLS and HTTP-to-HTTPS redirects. Verify DNS, certificate coverage and renewal and the existing product services before and after release. If the apex returns 502, check that the website container is healthy on the shared network under the expected alias. Do not change email or DNS records as part of the website deployment.
 
-No tracking, analytics, form submission, cookies or backend are introduced by this site. No public contact channel or legal text has been approved; the contact page does not invent one. The repository has no selected license.
+No tracking, analytics, form submission, cookies or backend are introduced by this site. The public contact channels are the ones listed in `src/config/site.ts`, approved by the owner. No legal text has been approved. The repository has no selected license.
 
 ## Local audit record
 

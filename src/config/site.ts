@@ -9,8 +9,42 @@ export const site = {
     { key: 'contact', href: '/contact/' },
   ],
   // Add only verified public contact destinations.
-  contacts: [] as { label: string; href: string }[],
+  contacts: [
+    {
+      kind: 'email',
+      label: 'Email',
+      handle: 'admin@apexvoid.net',
+      href: 'mailto:admin@apexvoid.net',
+    },
+    {
+      kind: 'github',
+      label: 'GitHub',
+      handle: 'st-mich43l',
+      href: 'https://github.com/st-mich43l',
+    },
+    {
+      kind: 'linkedin',
+      label: 'LinkedIn',
+      handle: 'in/mich43l',
+      href: 'https://www.linkedin.com/in/mich43l',
+    },
+    {
+      kind: 'telegram',
+      label: 'Telegram',
+      handle: '@st_mich43l',
+      href: 'https://t.me/st_mich43l',
+    },
+    {
+      // The label shown for this one comes from the dictionaries.
+      kind: 'channel',
+      label: 'Trading channel',
+      handle: '@apexvoidtrading',
+      href: 'https://t.me/apexvoidtrading',
+    },
+  ],
 } as const;
+
+export type ContactKind = (typeof site.contacts)[number]['kind'];
 
 export function publicExternalUrl(value: string): string | undefined {
   try {
