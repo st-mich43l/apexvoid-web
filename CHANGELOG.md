@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0
+
+- Render the black hole in high dynamic range: a floating-point scene, a wide soft bloom from a proper blur chain, film-style tone mapping and dithering, so the glow is smooth and the dark gradients no longer band.
+- Shade the gas by temperature and by its motion: hot lavender-white at the inner edge cooling to deep violet, with the approaching side hotter and brighter than the receding one.
+- Richer, turbulent gas: warped strands at several scales with clumps, instead of smooth ribbons.
+- Trace the true lensed images of the disk, which hug the shadow and close the photon ring.
+
 ## 1.8.1
 
 - Restyle the black hole after the owner's reference, in the brand's lavender and violet and on the original tilt: dusty glittering tails, a halo of fine rings above and below a thin photon ring, and a bright band crossing the shadow.

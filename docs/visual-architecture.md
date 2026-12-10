@@ -8,9 +8,9 @@ The homepage black hole is drawn at runtime by a WebGL 2 fragment shader. The li
 | ------------------------------------------ | --------------------------------------------------- |
 | `src/components/visuals/Singularity.astro` | Markup, CSS fallback, pause button                  |
 | `src/lib/graphics/singularity/lensing.ts`  | Light paths, traced once into a lookup table        |
-| `.../shader.ts`                            | Disk, shadow and photon ring, per pixel             |
-| `.../noise.ts`                             | Seeded, tileable texture for the gas filaments      |
-| `.../renderer.ts`                          | WebGL setup, atmosphere, bloom and compositing      |
+| `.../shader.ts`                            | Disk, shadow, photon ring; bloom and tone mapping   |
+| `.../noise.ts`                             | Seeded, tileable two-channel texture for the gas    |
+| `.../renderer.ts`                          | WebGL passes, render targets, atmosphere            |
 | `.../geometry.ts`                          | Disk dimensions, tilt, viewport fit, star bulge     |
 | `.../starfield.ts`                         | Hero-wide linked stars, lensing and cursor response |
 | `.../palette.ts`                           | Color tokens and the dark and light palettes        |
@@ -23,11 +23,13 @@ Screen lengths are multiples of the shadow radius. Disk radii are in gravitation
 
 - Each light path is the same curve for a given impact parameter, so `lensing.ts` integrates it once into a 512 × 384 table. The shader only looks it up.
 - The direct image gives the near band, the tails and the arch of the far side. The arch is cut off at radius 17 so it stays rounded while the tails reach further.
-- A slimmer, fainter copy of the arch is mirrored under the hole. This is artistic: the true lower image is much thinner.
+- The same table gives the true lensed images: the second and third crossings of the disk plane. They are only traced in a thin shell outside the shadow, where they hug it and stack into the photon ring.
+- A fainter copy of the arch is mirrored under the hole. This is artistic: the true lower image is much thinner.
 - A dust layer around the disk plane adds the bright band, a split strand and loose motes.
-- Gas is two cross-faded layers of seeded noise in orbit, so differential rotation never winds it into fine rings. Orbital speed falls off as r^-1.5.
-- The side turning toward the viewer is slightly brighter. Highlights are tinted lavender so they do not turn plain white.
-- The visible canvas is 2D: atmosphere, then the shader's off-screen result, then (dark theme only) a bloom made by scaling the frame down and back up.
+- Gas is two cross-faded layers of seeded noise in orbit, so differential rotation never winds it into fine rings. Orbital speed falls off as r^-1.5. Each layer mixes strands at three scales, pushed in and out by slow eddies, with softer clumps on top. The noise texture holds domain-warped fBm with ridged octaves (strands) and rounder fBm (clumps).
+- Temperature falls outward as r^-0.8 from the last stable orbit; gas inside it thins out as it falls. The palette is a ramp from deep violet (cool) through violet and lavender to near white (hot).
+- Each crossing is shifted by gravity and by the gas's orbital motion (Schwarzschild redshift and Doppler factor g). Brightness scales as g^1.45 and temperature as g^0.7: physical in direction, softened in strength, so the approaching left side is hotter and brighter without the receding side vanishing.
+- Dark theme: the shader writes unbounded linear light to a half-float target (8-bit if `EXT_color_buffer_float` is missing). A dual-filter (Kawase) blur of six half-size levels, fed only by light above a soft threshold, makes the bloom. A composite pass adds it, applies the ACES film curve, keeps the hottest gas lavender, dithers by about one level to stop banding, and fades the border. The visible canvas stays 2D: atmosphere, then this result.
 
 Light mode paints violet ink with the same geometry. Background stars bulge smoothly outward around the hole; a true point-lens made central stars whip around the ring.
 

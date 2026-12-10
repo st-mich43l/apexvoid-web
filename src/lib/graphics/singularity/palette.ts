@@ -19,6 +19,8 @@ export interface Palette {
   halo: readonly [string, number];
   /** Strength of the glow around bright gas; light pages have none. */
   bloom: number;
+  /** Brightness before tone mapping; dark theme only. */
+  exposure: number;
 }
 
 const {
@@ -36,7 +38,8 @@ export const PALETTES: Record<ThemeName, Palette> = {
     atmosphere: [galactic, 0.2],
     core: '#020104',
     halo: [violet, 0.22],
-    bloom: 0.24,
+    bloom: 1.1,
+    exposure: 0.9,
   },
   light: {
     disk: [nebula, violet, galactic, deep],
@@ -44,6 +47,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     core: COLORS.deepVoid,
     halo: [violet, 0.26],
     bloom: 0,
+    exposure: 1,
   },
 };
 
