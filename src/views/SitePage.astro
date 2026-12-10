@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ProductList from '../components/ProductList.astro';
 import CTA from '../components/CTA.astro';
+import Singularity from '../components/visuals/Singularity.astro';
 import { site, publicContactUrl } from '../config/site';
 import { dictionaries, localePath, type Locale, type Page } from '../i18n';
 interface Props {
@@ -43,17 +44,11 @@ const contacts = site.contacts.filter((contact) =>
             </a>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <picture>
-            <source srcset="/brand/singularity-hero.avif" type="image/avif" />
-            <img
-              src="/brand/singularity-hero.webp"
-              alt=""
-              width="1672"
-              height="941"
-              fetchpriority="high"
-            />
-          </picture>
+        <div class="hero-art">
+          <Singularity
+            pauseLabel={t.hero.pauseMotion}
+            playLabel={t.hero.playMotion}
+          />
         </div>
       </section>
       <section class="section ecosystem">

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0
+
+- Replace the static black hole artwork with a procedural Canvas 2D singularity: lensed accretion disk, event horizon, photon ring and lensed background stars, with separate dark and light palettes.
+- Add adaptive quality tiers, offscreen and hidden-tab suspension, a pause control, reduced-motion support and a CSS-only fallback.
+- Fix the duplicate header and footer logo. A scoped CSS specificity conflict showed both theme images in dark mode; each lockup now renders one inline SVG with theme-colored gradient stops.
+- Compact the mobile footer, remove the visible version number, and keep the header navigation reachable without JavaScript.
+- Add browser tests for exact logo counts, canvas containment, animation lifecycle and element geometry in both languages and themes.
+- Remove the superseded review pages and screenshots of releases 1.1.0 to 1.3.0.
+
 ## 1.3.2
 
 - Replace the overlapping, absolutely positioned homepage hero with a responsive two-column layout and stacked mobile composition.

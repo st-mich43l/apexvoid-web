@@ -1,0 +1,160 @@
+---
+interface Props {
+  pauseLabel: string;
+  playLabel: string;
+}
+const { pauseLabel, playLabel } = Astro.props;
+---
+
+<apex-singularity class="singularity">
+  <div class="stage" aria-hidden="true">
+    <div class="fallback">
+      <span class="atmosphere"></span>
+      <span class="disk disk-back"></span>
+      <span class="arc"></span>
+      <span class="horizon"></span>
+      <span class="disk disk-front"></span>
+    </div>
+    <canvas></canvas>
+  </div>
+  <button
+    type="button"
+    class="motion"
+    hidden
+    data-pause-label={pauseLabel}
+    data-play-label={playLabel}
+    aria-label={pauseLabel}
+  >
+    <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4 3h3v10H4zm5 0h3v10H9z"></path>
+    </svg>
+    <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M5 3v10l8-5z"></path>
+    </svg>
+  </button>
+</apex-singularity>
+
+<style>
+  .singularity {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+  .stage,
+  .fallback,
+  canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  canvas {
+    opacity: 0;
+  }
+  .singularity[data-ready] canvas {
+    opacity: 1;
+  }
+  .singularity[data-ready] .fallback {
+    display: none;
+  }
+
+  /* CSS-only composition for no JavaScript or no canvas support. */
+  .fallback span {
+    position: absolute;
+    left: 50%;
+    top: 52.5%;
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+  .atmosphere {
+    width: 96%;
+    height: 84%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--brand-middle) 24%, transparent),
+      transparent
+    );
+  }
+  .disk {
+    width: 84%;
+    aspect-ratio: 5 / 1;
+    rotate: -14deg;
+    background: radial-gradient(
+      closest-side,
+      transparent 36%,
+      var(--brand-end) 42%,
+      color-mix(in srgb, var(--brand-middle) 70%, transparent) 62%,
+      transparent
+    );
+  }
+  /* Each half is drawn once, so the two never stack into a visible seam. */
+  .disk-back {
+    clip-path: inset(0 0 calc(50% - 0.5px));
+  }
+  .disk-front {
+    clip-path: inset(50% 0 0);
+  }
+  .arc {
+    width: 32%;
+    aspect-ratio: 1;
+    rotate: -14deg;
+    clip-path: inset(0 0 46%);
+    background: radial-gradient(
+      closest-side,
+      transparent 66%,
+      var(--brand-end) 73%,
+      color-mix(in srgb, var(--brand-middle) 55%, transparent) 84%,
+      transparent
+    );
+  }
+  .horizon {
+    width: 22%;
+    aspect-ratio: 1;
+    background: #05030a;
+    box-shadow:
+      0 0 0 2px var(--brand-end),
+      0 0 22px 6px color-mix(in srgb, var(--brand-middle) 55%, transparent);
+  }
+
+  .motion {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .motion[hidden] {
+    display: none;
+  }
+  .motion:hover {
+    color: var(--text);
+  }
+  .motion svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+  .motion .icon-play,
+  .motion[data-paused='true'] .icon-pause {
+    display: none;
+  }
+  .motion[data-paused='true'] .icon-play {
+    display: block;
+  }
+</style>
+
+<script>
+  import { defineSingularity } from '../../lib/graphics/singularity/lifecycle';
+  defineSingularity();
+</script>

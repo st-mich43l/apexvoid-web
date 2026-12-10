@@ -1,59 +1,70 @@
 ---
+import { MARK_PATH, MARK_VIEW_BOX } from '../lib/brand/mark';
+
+interface Props {
+  /** Keeps the SVG gradient ID unique when a page holds several lockups. */
+  instance: 'header' | 'footer';
+}
+const { instance } = Astro.props;
+const gradientId = `apexvoid-mark-gradient-${instance}`;
 ---
 
 <span class="brand-lockup">
-  <span class="brand-symbol" aria-hidden="true">
-    <img
-      class="mark-dark"
-      src="/brand/apexvoid-mark-dark.svg"
-      width="48"
-      height="28"
-      alt=""
-    />
-    <img
-      class="mark-light"
-      src="/brand/apexvoid-mark-light.svg"
-      width="48"
-      height="28"
-      alt=""
-    />
-  </span>
-  <span>ApexVoid</span>
+  <svg
+    class="brand-symbol"
+    viewBox={MARK_VIEW_BOX}
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <linearGradient id={gradientId} x1="0" y1="1" x2="1" y2="0">
+        <stop class="brand-stop-start" offset="0"></stop>
+        <stop class="brand-stop-middle" offset="0.54"></stop>
+        <stop class="brand-stop-end" offset="1"></stop>
+      </linearGradient>
+    </defs>
+    <path fill={`url(#${gradientId})`} fill-rule="evenodd" d={MARK_PATH}></path>
+  </svg>
+  <span class="brand-wordmark">ApexVoid</span>
 </span>
 
 <style>
   .brand-lockup {
     display: inline-flex;
-    min-height: 36px;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
+    min-height: 36px;
     color: var(--text);
-    font-family: 'Geist Sans', Arial, sans-serif;
+    font-family: var(--font-sans);
     font-size: 23px;
     font-weight: 600;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.035em;
     line-height: 1;
     white-space: nowrap;
   }
   .brand-symbol {
-    display: inline-flex;
-    flex: 0 0 48px;
-    align-items: center;
-    justify-content: center;
-  }
-  .brand-symbol img {
     display: block;
-    width: 48px;
-    height: 28px;
-    object-fit: contain;
+    flex: none;
+    width: 44px;
+    height: auto;
+    aspect-ratio: 888 / 524;
   }
-  .brand-symbol :global(.mark-light) {
-    display: none;
+  .brand-stop-start {
+    stop-color: var(--brand-start);
   }
-  :global(html[data-theme='light']) .mark-dark {
-    display: none;
+  .brand-stop-middle {
+    stop-color: var(--brand-middle);
   }
-  :global(html[data-theme='light']) .mark-light {
-    display: block;
+  .brand-stop-end {
+    stop-color: var(--brand-end);
+  }
+  @media (max-width: 760px) {
+    .brand-lockup {
+      gap: 9px;
+      font-size: 21px;
+    }
+    .brand-symbol {
+      width: 36px;
+    }
   }
 </style>

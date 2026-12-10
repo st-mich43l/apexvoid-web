@@ -42,6 +42,8 @@ interface Dictionary {
     primary: string;
     secondary: string;
     scroll: string;
+    pauseMotion: string;
+    playMotion: string;
   };
   ecosystem: {
     eyebrow: string;
@@ -176,6 +178,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       primary: 'Explore our ecosystem',
       secondary: 'Discover ApexVoid',
       scroll: 'Scroll to explore',
+      pauseMotion: 'Pause galaxy animation',
+      playMotion: 'Play galaxy animation',
     },
     ecosystem: {
       eyebrow: 'The ecosystem',
@@ -361,6 +365,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       primary: 'Khám phá hệ sinh thái',
       secondary: 'Tìm hiểu ApexVoid',
       scroll: 'Cuộn để khám phá',
+      pauseMotion: 'Tạm dừng chuyển động thiên hà',
+      playMotion: 'Phát chuyển động thiên hà',
     },
     ecosystem: {
       eyebrow: 'Hệ sinh thái',

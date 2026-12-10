@@ -1,18 +1,24 @@
 # ApexVoid visual identity
 
-**Status:** The reference-based black-hole mark is blocked pending the authoritative Image 3 source and confirmation of commercial-use rights. The earlier Singularity, Eclipse and Apex Horizon studies are retired and must not be used as substitutes. The website header and footer use a Geist Sans wordmark while the symbol is pending; browser icon links are withheld. Trademark clearance has not been performed.
+**Status:** The black-hole mark traced from the owner-supplied reference is in use in the header, footer and browser icon. Trademark clearance has not been performed.
 
-## Required source geometry
+## Geometry
 
-Trace the supplied reference image directly when it is available. Preserve its circular event horizon, curved upper gravitational silhouette, diagonal accretion disk, lower crescent, inner detail, negative space and asymmetry. Do not invent geometry or reuse the retired concept assets as a stand-in.
+The canonical path lives in `src/lib/brand/mark.ts`. It keeps the reference's curved upper gravitational silhouette, diagonal accretion disk, event horizon, lower crescent and negative space. Do not redraw it. A unit test checks that the favicon and mark exports carry the same path.
 
-The primary mark must use the signature purple palette in both themes. Light mode uses `#4C1D95`, `#7C3AED` and `#A78BFA`; dark mode uses `#6D28D9`, `#A855F7` and `#C4B5FD`. The treatment must remain recognizable without glow. Keep the background transparent. Monochrome is a secondary export only.
+Every lockup renders exactly one inline SVG and one wordmark. Themes change the gradient stop colors and the wordmark foreground only; never add a second themed image, a background image or a pseudo-element logo.
 
-The wordmark is real Geist Sans text: `ApexVoid`, weight 600, restrained tracking. Do not outline or distort its letterforms. Rebuild horizontal and stacked lockups, favicons, touch icon and social artwork from the approved reference geometry after receipt.
+| Token            | Cosmic Void | Cosmic Dawn |
+| ---------------- | ----------- | ----------- |
+| `--brand-start`  | `#7C3AED`   | `#5B21B6`   |
+| `--brand-middle` | `#A855F7`   | `#7C3AED`   |
+| `--brand-end`    | `#C4B5FD`   | `#A78BFA`   |
+
+The symbol is 44px wide with an 11px gap and 23px wordmark; below 761px it is 36px, 9px and 21px. The wordmark is real Geist Sans text: `ApexVoid`, weight 600.
 
 ## Artwork and product imagery
 
-The hero is original transparent raster artwork, delivered as AVIF and WebP in `public/brand/`. It is separate from the compact logo and is composited into both theme backgrounds. Social artwork is maintained in `og-image.svg` and `og-image.png`.
+The homepage black hole is generated at runtime; see [`visual-architecture.md`](visual-architecture.md). No raster galaxy artwork is used on the site. Social artwork is maintained in `og-image.svg` and `og-image.png`.
 
 Photobooth product imagery consists of real application screenshots from the product repository. The screenshots show demo mode, a simulated camera and sample content; captions and alt text retain that context. These images do not claim to show a live physical camera or real event photos.
 
@@ -37,7 +43,7 @@ The CSS defines local subset faces with `font-display: swap` and preloads the cr
 
 ## Files
 
-- Legacy mark studies: `public/brand/apexvoid-mark*.svg`, `apexvoid-logo-*.svg`, `concept-*.svg` and `brand-presentation.*` are retired pending reference-based replacement; do not use them as current identity assets.
-- Hero and social: `singularity-hero.avif`, `singularity-hero.webp`, `og-image.svg`, `og-image.png`. Social artwork currently uses type and hero art without a symbol.
-- Browser icons are temporarily omitted until the reference can be traced accurately.
+- Mark exports: `public/brand/apexvoid-mark.svg`, `apexvoid-mark-dark.svg`, `apexvoid-mark-light.svg` and `public/favicon.svg`.
+- Retired studies, not current identity assets: `public/brand/apexvoid-logo-*.svg`, `apexvoid-mark-simple.svg`, `apexvoid-mark-monochrome.svg`, `concept-*.svg` and `brand-presentation.*`.
+- Social: `og-image.svg`, `og-image.png`. It uses type and artwork without the symbol.
 - Local fonts and notices: `public/fonts/`

@@ -11,13 +11,14 @@
 
 The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and Tailwind generate HTML without a client framework; Nginx serves the output as a non-root container. The application version is defined in `package.json`.
 
-**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.3.0 (review draft)
+**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.4.0
 
 ## What this project includes
 
 - Static, localized routes for the homepage, products, product details, about, contact and not-found pages.
 - Responsive light, dark and system themes, with the saved preference applied before first paint.
-- Local Geist Sans and Geist Mono fonts with Vietnamese glyph coverage; optimized AVIF/WebP imagery. The reference-based mark update is pending the supplied black-hole source image.
+- A procedural black hole drawn with Canvas 2D on the homepage, with a CSS fallback. See [the visual architecture](docs/visual-architecture.md).
+- Local Geist Sans and Geist Mono fonts with Vietnamese glyph coverage; optimized AVIF/WebP product screenshots.
 - Search metadata, canonical URLs, reciprocal language links, social cards, `robots.txt` and an XML sitemap in production builds.
 - Privacy-conscious defaults: no analytics, tracking, cookies, backend or form submission.
 - Non-root production container served by Nginx on port 8080, designed for the existing `routing` network and deployment workflow.
@@ -47,6 +48,7 @@ SITE_ENV=production SITE_URL=https://apexvoid.net pnpm build
 pnpm test:artifacts
 pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm test:visual # optional: refresh review screenshots
 ```
 
 Playwright serves the built files locally; it does not build them. Container checks require Docker:
@@ -65,7 +67,7 @@ scripts/test-container.sh apexvoid-web:check
 
 `src/data/updates.ts` holds intentionally curated updates with ISO dates, visibility and both translations. No public entries are currently configured, so updates routes and navigation are absent. The privacy fixture test builds an isolated copy with hidden data and checks generated files. Do not publish unverified announcements.
 
-Brand assets and usage rules are in `public/brand/` and `docs/brand-guide.md`; the Singularity is a provisional identity pending owner approval, and trademark clearance has not been performed. The three logo explorations remain available in the presentation sheet. Theme tokens, typography, motion and responsive rules live in `src/styles/global.css`. Light, dark and system preferences are stored locally and applied before first paint by the same-origin boot script in `src/layouts/Base.astro`. It uses the existing same-origin CSP allowance; CSP has not been loosened. Geist Sans and Geist Mono use locally hosted OFL WOFF2 subsets with Vietnamese glyph coverage and license notices in `public/fonts/`. Local images have descriptive alt text and intrinsic dimensions. Photobooth visuals are real application screenshots from demo mode with simulated camera/sample content, and captions preserve that context.
+Brand assets and usage rules are in `public/brand/` and `docs/brand-guide.md`; trademark clearance has not been performed. Theme tokens, typography, motion and responsive rules live in `src/styles/global.css`. Light, dark and system preferences are stored locally and applied before first paint by the same-origin boot script in `src/layouts/Base.astro`. It uses the existing same-origin CSP allowance; CSP has not been loosened. Geist Sans and Geist Mono use locally hosted OFL WOFF2 subsets with Vietnamese glyph coverage and license notices in `public/fonts/`. Local images have descriptive alt text and intrinsic dimensions. Photobooth visuals are real application screenshots from demo mode with simulated camera/sample content, and captions preserve that context.
 
 ## SEO and environment
 
@@ -88,7 +90,7 @@ For rollback, before deployment record the current `apexvoid-web` image tag and 
 
 Routing handles TLS and HTTP-to-HTTPS redirects. Verify DNS, certificate coverage and renewal and the existing product services before and after release. If the apex returns 502, check that the website container is healthy on the shared network under the expected alias. Do not change email or DNS records as part of the website deployment.
 
-No tracking, analytics, form submission, cookies or backend are introduced by this site. No official logo, public contact channel, or legal text has been approved; the contact page does not invent one. The repository has no selected license.
+No tracking, analytics, form submission, cookies or backend are introduced by this site. No public contact channel or legal text has been approved; the contact page does not invent one. The repository has no selected license.
 
 ## Local audit record
 
