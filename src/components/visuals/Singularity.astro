@@ -35,8 +35,8 @@ const { pauseLabel, playLabel } = Astro.props;
 </apex-singularity>
 
 <style>
+  /* Not positioned, so the pause button anchors to the hero's corner. */
   .singularity {
-    position: relative;
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
@@ -44,12 +44,18 @@ const { pauseLabel, playLabel } = Astro.props;
   .stage,
   .fallback,
   canvas {
-    position: absolute;
-    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
     pointer-events: none;
+  }
+  .stage {
+    position: relative;
+  }
+  .fallback,
+  canvas {
+    position: absolute;
+    inset: 0;
   }
   canvas {
     opacity: 0;
@@ -121,8 +127,8 @@ const { pauseLabel, playLabel } = Astro.props;
 
   .motion {
     position: absolute;
-    right: 12px;
-    bottom: 8px;
+    right: 16px;
+    bottom: 16px;
     display: grid;
     place-items: center;
     width: 32px;

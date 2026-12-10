@@ -41,6 +41,8 @@ export interface RendererStats {
   frames: number;
   time: number;
   tier: QualityTier;
+  /** Current target rate; lower than the profile's on slow devices. */
+  fps: number;
   theme: ThemeName;
   particles: number;
   stars: number;

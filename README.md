@@ -11,7 +11,7 @@
 
 The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and Tailwind generate HTML without a client framework; Nginx serves the output as a non-root container. The application version is defined in `package.json`.
 
-**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.5.0
+**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.5.1
 
 ## What this project includes
 

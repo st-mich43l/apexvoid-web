@@ -1,6 +1,6 @@
 # Visual QA
 
-`after/1.5.0/` holds captures from a local production build, refreshed with `pnpm test:visual`:
+`after/1.5.1/` holds captures from a local production build, refreshed with `pnpm test:visual`:
 
 - `home-*` and `home-vi-*`: desktop (1440 × 900) and mobile (390 × 844) in both themes.
 - `header-*` and `footer-*`: brand lockups and mobile composition.
