@@ -170,7 +170,7 @@ const socialImage = production
           href={localePath(locale)}
           aria-label={t.nav.homeLabel}
         >
-          <BrandLockup />
+          <BrandLockup instance="header" />
         </a>
         <button
           class="menu-toggle"
@@ -308,7 +308,7 @@ const socialImage = production
             href={localePath(locale)}
             aria-label={t.nav.homeLabel}
           >
-            <BrandLockup />
+            <BrandLockup instance="footer" />
           </a>
           <p>{t.footer.description}</p>
         </div>
@@ -343,9 +343,6 @@ const socialImage = production
       <div class="shell footer-bottom">
         <span>© {new Date().getFullYear()} ApexVoid</span>
         <span>{t.footer.tagline}</span>
-        <span class="release-version" aria-label="Website version">
-          1.3.0
-        </span>
       </div>
     </footer>
     <script>

@@ -39,7 +39,6 @@ for (const asset of [
   'brand/concept-singularity.svg',
   'brand/concept-eclipse.svg',
   'brand/concept-apex-horizon.svg',
-  'brand/singularity-hero.avif',
   'images/products/photobooth/studio-dashboard.avif',
   'images/products/photobooth/studio-camera.avif',
   'images/products/photobooth/booth-welcome.avif',
@@ -67,6 +66,12 @@ if (
   throw new Error('Branded theme or social metadata is missing or stale');
 if (sitemap.includes('/404') || sitemap.includes('/updates/'))
   throw new Error('Unexpected unpublished route in sitemap');
+if (
+  existsSync('dist/brand/singularity-hero.avif') ||
+  existsSync('dist/brand/singularity-hero.webp') ||
+  text('index.html').includes('singularity-hero')
+)
+  throw new Error('Static hero artwork must not be shipped');
 function scan(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const file = join(dir, entry.name);
