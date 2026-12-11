@@ -16,9 +16,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=chromium",
+    "test:compat": "playwright test --project=compat-chromium --project=compat-firefox --project=compat-webkit",
+    "test:visual": "scripts/visual.sh",
+    "test:container-browser": "playwright test --project=container",
     "test:privacy": "node tests/check-hidden-products.mjs",
-    "test:artifacts": "node tests/check-artifacts.mjs"
+    "test:artifacts": "node tests/check-artifacts.mjs",
+    "test:preview": "node tests/check-preview.mjs",
+    "test:budgets": "node scripts/check-budgets.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
