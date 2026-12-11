@@ -1,7 +1,7 @@
 # ApexVoid Web
 
 <p align="left">
-  <a href="https://github.com/st-mich43l/apexvoid-web/actions/workflows/ci.yml"><img src="https://github.com/st-mich43l/apexvoid-web/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI status"></a>
+  <a href="https://github.com/st-mich43l/apexvoid-web/actions/workflows/release.yml"><img src="https://github.com/st-mich43l/apexvoid-web/actions/workflows/release.yml/badge.svg?branch=master" alt="Production release status"></a>
   <img src="https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white" alt="Astro 7">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="Strict TypeScript">
   <img src="https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22">
@@ -87,7 +87,7 @@ The release requires two repository-level Actions secrets (or organization secre
 
 Configure them under repository Settings → Secrets and variables → Actions. Secrets scoped only to the `production` environment are not forwarded by the separate reusable-workflow caller. The release checks both secret names for nonempty values before building; it never prints their values. If either is missing, configure it and rerun the failed release from Actions or dispatch a new release on `master`.
 
-The release workflow runs automatically on pushes to `master` (including merged PRs) and also supports manual dispatch from `master`. After the credential preflight, it validates, enters the `production` environment, builds with production metadata, scans before publishing, publishes a full commit tag, and passes the scanned registry digest to the existing Ansible deployment. It verifies public routes and existing public services afterwards. Review workflow and protection settings before use; no production deployment is performed by a pull request.
+The release workflow runs automatically on pushes to `master` (including merged PRs) and also supports manual dispatch from `master`. It runs the `CI` workflow as its validation step, so `CI` does not run separately on pushes to `master`. After the credential preflight, it validates, enters the `production` environment, builds with production metadata, scans before publishing, publishes a full commit tag, and passes the scanned registry digest to the existing Ansible deployment. It verifies public routes and existing public services afterwards. Review workflow and protection settings before use; no production deployment is performed by a pull request.
 
 For rollback, before deployment record the current `apexvoid-web` image tag and digest, the website and Ansible revisions and the routing revision. If a release fails, retain logs, stop rollout and, when authorized, redeploy the previously approved image tag using the existing Ansible `project=apexvoid-web` and `image_tag` interface with the previous approved configuration revision. Verify website health and the other public services. Do not remove volumes or restart unrelated services. Rollback has not been exercised on production.
 
