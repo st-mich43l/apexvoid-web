@@ -704,6 +704,8 @@ nav ul.submenu .submenu-all a {
 @media (min-width: 761px) {
   nav ul > li > a {
     white-space: nowrap;
+    /* At least 24px tall, the smallest comfortable pointer target. */
+    padding-block: 3px;
   }
 }
 @media (min-width: 761px) and (max-width: 900px) {
@@ -718,9 +720,6 @@ nav ul.submenu .submenu-all a {
   }
   .nav-controls {
     gap: 12px;
-  }
-  .submenu-toggle {
-    width: 18px;
   }
 }
 /* Without JavaScript the Products link itself leads to all four. */

@@ -125,6 +125,10 @@ button {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
+/* Focused only so that the skip link moves the keyboard there. */
+main:focus {
+  outline: none;
+}
 .shell {
   width: min(var(--shell), calc(100% - var(--page-pad) * 2));
   margin-inline: auto;
@@ -204,10 +208,14 @@ nav a[aria-current='page'] {
 .locale-switch {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 3px;
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
+}
+.locale-switch a {
+  min-width: 24px;
+  text-align: center;
 }
 .locale-switch a[aria-current] {
   color: var(--text);

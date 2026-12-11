@@ -357,7 +357,7 @@ const socialImage = production
         </nav>
       </div>
     </header>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer>
@@ -452,8 +452,15 @@ const socialImage = production
         const next = event.relatedTarget as Node | null;
         if (next && !group.contains(next)) showProducts(false);
       });
+      const header = document.querySelector<HTMLElement>('.header');
+      // The open menu covers the page, so focus must not move behind it.
+      header?.addEventListener('focusout', (event) => {
+        const next = event.relatedTarget as Node | null;
+        if (next && !header.contains(next)) showMenu(false);
+      });
       document.addEventListener('pointerdown', (event) => {
         if (!group?.contains(event.target as Node)) showProducts(false);
+        if (!header?.contains(event.target as Node)) showMenu(false);
       });
       nav?.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
         link.addEventListener('click', () => showMenu(false));
