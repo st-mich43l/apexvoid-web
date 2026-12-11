@@ -73,6 +73,11 @@ loading at once on the same machine, the median time to the first frame was
 against 5.7 s for eight (1.10.0 against 1.11.0). The test helper that waits for
 the first frame therefore allows 20 s.
 
+Waiting for the GPU without blocking also costs frames where the CPU is the GPU
+and is starved. With two software-rendered pages pinned to the same cores,
+1.10.0 and 1.11.0 drew about 9.3 and 7.9 frames a second on four cores, and 5.8
+and 4.5 on two. Hardware rendering holds 60 and 30 as before.
+
 ## Tried and rejected
 
 - Starting the renderer only after first paint: no earlier first paint here,

@@ -157,7 +157,11 @@ test('animation stops offscreen and when the page is hidden', async ({
   await ready(page);
   const host = page.locator('apex-singularity');
   await expect(host).toHaveAttribute('data-state', 'running');
-  expect(await frameCountAfter(page, 500)).toBeGreaterThan(2);
+  // That it runs, not how fast: a shared software renderer manages a few fps.
+  const { frames } = await stats(page);
+  await expect
+    .poll(async () => (await stats(page)).frames - frames)
+    .toBeGreaterThan(2);
 
   await page.locator('footer').scrollIntoViewIfNeeded();
   await expect(host).toHaveAttribute('data-state', 'paused');
