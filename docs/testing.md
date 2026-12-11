@@ -7,7 +7,7 @@ pnpm test:privacy      # hidden products and drafts never reach the output
 pnpm test:preview      # a non-production build is not indexable
 SITE_ENV=production SITE_URL=https://apexvoid.net pnpm build
 pnpm test:artifacts    # SEO files and release metadata of that build
-pnpm test:budgets      # download sizes of the homepage
+pnpm test:budgets      # download sizes of the homepage, images included
 pnpm exec playwright install chromium
 pnpm test:e2e          # the Chromium regression suite
 ```
@@ -31,7 +31,8 @@ docker stop web
 languages. Fonts and rasterization differ between machines, so they are only
 compared inside the Playwright image that CI uses (`scripts/visual.sh`).
 Canvases are hidden in them; what the GPU draws is checked by geometry, pixel
-coverage and reproducibility in `singularity.spec.ts`.
+coverage and reproducibility in `singularity.spec.ts`. Whole sections below the fold
+are compared as element screenshots with the sticky header hidden.
 
 After an intended layout change, run `scripts/visual.sh --update-snapshots`,
 look at every changed image, and commit them with the change. CI never writes a

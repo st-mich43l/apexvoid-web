@@ -19,7 +19,7 @@ The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and T
 - A four-product ecosystem (Fate, Trading, Ledger, Photobooth) generated from one typed registry. See [the product ecosystem](docs/product-ecosystem.md).
 - Responsive light, dark and system themes, with the saved preference applied before first paint.
 - A procedural black hole drawn by a WebGL 2 shader on the homepage, with a CSS fallback. See [the visual architecture](docs/visual-architecture.md).
-- Local Geist Sans and Geist Mono fonts with Vietnamese glyph coverage; optimized AVIF/WebP product screenshots.
+- Local Geist Sans and Geist Mono fonts with Vietnamese glyph coverage; responsive AVIF/WebP screenshots of all four products ([sources](docs/product-media.md)).
 - Search metadata, canonical URLs, reciprocal language links, social cards, `robots.txt` and an XML sitemap in production builds.
 - Privacy-conscious defaults: no analytics, tracking, cookies, backend or form submission.
 - Non-root production container served by Nginx on port 8080, designed for the existing `routing` network and deployment workflow.
@@ -63,7 +63,7 @@ Playwright serves the built files locally; it does not build them. Privacy, prev
 
 `src/data/updates.ts` holds intentionally curated updates with ISO dates, visibility and both translations. No public entries are currently configured, so updates routes and navigation are absent. The privacy fixture test builds an isolated copy with hidden data and checks generated files. Do not publish unverified announcements.
 
-Brand assets and usage rules are in `public/brand/` and `docs/brand-guide.md`; trademark clearance has not been performed. Theme tokens, typography, motion and responsive rules live in `src/styles/global.css`; product accents and layouts in `src/styles/products.css`. Light, dark and system preferences are stored locally and applied before first paint by the same-origin boot script in `src/layouts/Base.astro`. It uses the existing same-origin CSP allowance; CSP has not been loosened. Geist Sans and Geist Mono use locally hosted OFL WOFF2 subsets with Vietnamese glyph coverage and license notices in `public/fonts/`. Local images have descriptive alt text and intrinsic dimensions. Photobooth visuals are real application screenshots from demo mode with simulated camera/sample content, and captions preserve that context. The Fate, Trading and Ledger artwork is drawn in SVG from invented or structural data, never from a live product screen.
+Brand assets and usage rules are in `public/brand/` and `docs/brand-guide.md`; trademark clearance has not been performed. Theme tokens, typography, motion and responsive rules live in `src/styles/global.css`; product accents and layouts in `src/styles/products.css`. Light, dark and system preferences are stored locally and applied before first paint by the same-origin boot script in `src/layouts/Base.astro`. It uses the existing same-origin CSP allowance; CSP has not been loosened. Geist Sans and Geist Mono use locally hosted OFL WOFF2 subsets with Vietnamese glyph coverage and license notices in `public/fonts/`. Local images have descriptive alt text and intrinsic dimensions. Product visuals are screenshots of the real applications, taken with made-up, published, invented or simulated data and captioned accordingly; see [product media](docs/product-media.md).
 
 ## SEO and environment
 

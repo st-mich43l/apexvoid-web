@@ -4,39 +4,58 @@
 
 ## What the site says, and where it comes from
 
-Verified on 10 December 2026 against each repository and its public site. Recheck a row when the product changes.
+Verified on 11 December 2026 against each repository's default branch and the public site. Recheck a row when its product changes.
 
-| Product    | Site name           | Access                       | Language   | Source                                  |
-| ---------- | ------------------- | ---------------------------- | ---------- | --------------------------------------- |
-| Fate       | Void Occult         | Open in the browser          | Vietnamese | `apexvoid-occult`                       |
-| Trading    | ApexVoid Trading    | Open in the browser          | EN and VI  | `apexvoid-trading`                      |
-| Ledger     | ApexVoid Ledger     | Accounts created by an admin | English    | `apexvoid-ledger`                       |
-| Photobooth | ApexVoid Photobooth | Download, Windows 10/11 x64  | EN and VI  | `apexvoid-photobooth`, `webpage` branch |
+| Product    | Source repository and revision                       | Destinations                                                       |
+| ---------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
+| Fate       | `apexvoid-occult` `b51c9fd`                          | `fate.apexvoid.net`                                                |
+| Trading    | `apexvoid-trading` `8653f5b`                         | `trading.apexvoid.net`, `/knowledge-base`, `/trading-bot`          |
+| Ledger     | `apexvoid-ledger` `67ca22b`                          | `ledger.apexvoid.net`                                              |
+| Photobooth | `apexvoid-photobooth` `821c160`, `webpage` `879cc59` | `photobooth.apexvoid.net`, `/download/`, `/vi/download/`, `/docs/` |
 
-Public URLs match the routes in `apexvoid-routing`.
+Public URLs match the routes in `apexvoid-routing` `92a50af`.
 
-Deliberately left out:
+| Product    | Access kind | What that means                 | Platforms         | Interface languages |
+| ---------- | ----------- | ------------------------------- | ----------------- | ------------------- |
+| Fate       | `web`       | Used in the browser, no account | Web               | Vietnamese          |
+| Trading    | `knowledge` | Public knowledge site           | Web               | English, Vietnamese |
+| Ledger     | `account`   | Accounts created by an admin    | Web               | English             |
+| Photobooth | `download`  | Desktop application to download | Windows 10/11 x64 | English, Vietnamese |
 
-- Version numbers and release dates. Photobooth releases often, so the site links to its download page.
-- Lesson counts and strategy details for Trading, and anything about which strategies trade live.
+Capabilities listed on the site:
+
+- **Fate** (live under the name Void Occult): Zi Wei Dou Shu charts, BaZi Four Pillars, I Ching and Liu Yao reading guides, copy and export, AI-assisted interpretation in the Zi Wei tool.
+- **Trading**: bilingual knowledge base, market structure and price action, strategy and risk lessons, interactive tools, an eight-tool trading toolkit, a public introduction to the Trading Bot.
+- **Ledger**: income and expenses, monthly budgets, cash flow, net worth, saving pot, loans, optional SePay bank activity.
+- **Photobooth**: Canon and webcam capture, guest sessions, frames, colour styles, local media library, printing and export.
+
+## Access is not lifecycle
+
+`access` says how a visitor gets in. `status` (`ProductStatus`) is reserved for lifecycle and is not shown today. An available product can still be invitation only. Do not label products "Live", "Available", "Free" or "Enterprise"; the unit tests reject those words in access labels.
+
+## Deliberately left out
+
+- Version numbers and release dates. Photobooth releases often, so the site links to its download page. Executables and release archives stay on that site.
+- Lesson counts and strategy details for Trading, anything about which strategies trade live, and any account or performance figure.
 - Fate's research or experimental scoring modules.
-- Screenshots of Fate, Trading and Ledger. Fate's chart form is pre-filled with a birth date, and Ledger shows only a sign-in screen without an account.
+- Real data of any kind. See [`product-media.md`](product-media.md).
 
-## Rules for copy and artwork
+## Rules for copy
 
 - Keep each limit next to the claim it qualifies: `access`, `languages` and `note`.
 - Never imply that readings predict anything, that trading earns a return, or that Ledger is open to register.
-- Every artwork has a caption saying what it is.
-- Use synthetic data for charts. Never capture a signed-in screen.
+- Write Vietnamese as Vietnamese, not as a word-for-word translation.
+- Every screenshot has alternative text and a caption saying what is shown and where its data comes from, in both languages.
 
 ## Adding or changing a product
 
-1. Add an entry with both languages; the unit tests require matching feature counts and three highlights.
-2. Pick a `theme` (accent tokens in `src/styles/products.css`) and an `art` (component in `src/components/products/ProductArt.astro`). A new accent needs its three hues and a contrast check in both themes.
-3. Update the expected slugs in `tests/unit/products.test.ts`, `tests/check-artifacts.mjs`, `scripts/test-container.sh` and the smoke paths in `.github/workflows/release.yml`.
+1. Add an entry with both languages: content, `access`, `platforms`, `cover`, `workflow` and `gallery`. The unit tests require matching feature and step counts and three highlights.
+2. Add its screenshots as described in [`product-media.md`](product-media.md).
+3. Pick a `theme` (accent tokens in `src/styles/products.css`). A new accent needs its four hues, a stage pattern and a contrast check in both themes.
+4. Update the expectations in `tests/unit/products.test.ts`, `tests/check-artifacts.mjs`, `tests/e2e/`, `scripts/test-container.sh` and the smoke paths in `.github/workflows/release.yml`.
 
-The two-column showcase and the three-item related list are designed around four products.
+The two-column showcase, the four-column overview and the three-item related list are designed around four products.
 
 ## Accent tokens
 
-Each accent defines `--p-primary`, `--p-light` and `--p-ink`. Components use the derived `--p-text`, `--p-art`, `--p-surface`, `--p-border`, `--p-glow`, `--p-button`, `--p-on-button` and `--p-button-hover`, which are set separately for the dark and light themes.
+Each accent defines `--p-primary`, `--p-light`, `--p-ink`, `--p-deep` and a stage pattern. Components use the derived `--p-text`, `--p-art`, `--p-surface`, `--p-border`, `--p-glow`, `--p-button`, `--p-on-button` and `--p-button-hover`, which are set separately for the dark and light themes. Accents never recolor screenshots, the logo or the global navigation, and no state is shown by colour alone.
