@@ -1,8 +1,9 @@
 ---
-import { publicExternalUrl } from '../../config/site';
 import { products, visibleProducts } from '../../data/products';
 import { dictionaries, localePath, type Locale } from '../../i18n';
-import ProductArt from './ProductArt.astro';
+import AccessBadge from './AccessBadge.astro';
+import ProductAction from './ProductAction.astro';
+import ProductMedia from './ProductMedia.astro';
 interface Props {
   locale: Locale;
 }
@@ -14,29 +15,38 @@ const t = dictionaries[locale];
 <div class="showcase">
   {list.map((product) => {
     const content = product.content[locale];
-    const website = product.website && publicExternalUrl(product.website);
     return (
       <article
         class="panel"
         data-accent={product.theme}
         data-product={product.slug}
       >
-        <ProductArt product={product} locale={locale} />
-        <p class="product-category">{content.category}</p>
-        <h3>{product.name}</h3>
-        <p class="product-headline">{content.headline}</p>
+        <div class="panel-head">
+          <h3>{product.name}</h3>
+          <p class="product-category">{content.category}</p>
+          <p class="product-headline">{content.headline}</p>
+        </div>
+        <ProductMedia
+          media={product.cover}
+          locale={locale}
+          sizes="(min-width: 761px) 580px, 92vw"
+        />
         <p class="panel-text">{content.short}</p>
         <ul class="panel-points">
           {content.highlights.map((item) => (
             <li>{item}</li>
           ))}
         </ul>
+        <p class="panel-access">
+          <AccessBadge product={product} locale={locale} />
+          <span>{product.platforms.join(', ')}</span>
+        </p>
         <div class="product-actions">
-          {website && (
-            <a class="button accent" href={website}>
-              {content.action} <span aria-hidden="true">↗</span>
-            </a>
-          )}
+          <ProductAction
+            action={content.primary}
+            kind="primary"
+            download={product.access === 'download'}
+          />
           <a
             class="product-more"
             href={localePath(locale, `/products/${product.slug}/`)}

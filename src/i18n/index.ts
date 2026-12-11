@@ -1,3 +1,4 @@
+import type { ProductAccess } from '../data/products';
 export type Locale = 'en' | 'vi';
 export type Page = 'home' | 'products' | 'about' | 'contact' | 'notFound';
 export const locales: Locale[] = ['en', 'vi'];
@@ -115,9 +116,12 @@ interface Dictionary {
     liveAs: string;
     back: string;
     documentation: string;
-    download: string;
     repository: string;
-    screenshots: string;
+    gallery: string;
+    start: string;
+    enlarge: string;
+    breadcrumb: string;
+    accessLabels: Record<ProductAccess, string>;
     related: string;
     jump: string;
   };
@@ -300,9 +304,17 @@ export const dictionaries: Record<Locale, Dictionary> = {
       liveAs: 'Live under the name',
       back: 'All products',
       documentation: 'Documentation',
-      download: 'Download for Windows',
       repository: 'Source code',
-      screenshots: 'Screenshots',
+      gallery: 'More views',
+      start: 'Getting started',
+      enlarge: 'Full size',
+      breadcrumb: 'Breadcrumb',
+      accessLabels: {
+        web: 'Open in your browser',
+        knowledge: 'Open to read, no account',
+        account: 'Account by invitation',
+        download: 'Windows download',
+      },
       related: 'More from ApexVoid',
       jump: 'Jump to a product',
     },
@@ -485,9 +497,17 @@ export const dictionaries: Record<Locale, Dictionary> = {
       liveAs: 'Hoạt động với tên',
       back: 'Tất cả sản phẩm',
       documentation: 'Tài liệu',
-      download: 'Tải bản Windows',
       repository: 'Mã nguồn',
-      screenshots: 'Ảnh chụp màn hình',
+      gallery: 'Hình ảnh khác',
+      start: 'Bắt đầu',
+      enlarge: 'Xem cỡ lớn',
+      breadcrumb: 'Đường dẫn',
+      accessLabels: {
+        web: 'Dùng trên trình duyệt',
+        knowledge: 'Đọc tự do, không cần tài khoản',
+        account: 'Tài khoản theo lời mời',
+        download: 'Tải về cho Windows',
+      },
       related: 'Sản phẩm khác của ApexVoid',
       jump: 'Đến một sản phẩm',
     },
