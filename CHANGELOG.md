@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.11.0
+
+AVW-1: production quality and experience hardening.
+
+### Added
+
+- `/version.json` with the name, version, commit and build time.
+- Release verification by version, commit and running image digest, a health comparison for the other products, and a rollback rehearsal.
+- Tests for context loss, WebGL failure, pause and lifecycle, themes before first paint, WCAG 2.2 AA on every page, Firefox and WebKit, screenshot baselines, the container under its real headers, and homepage size budgets.
+
+### Fixed
+
+- Paths without a trailing slash, such as `/products`, redirected to an unreachable `http://apexvoid.net:8080` address.
+- A lost WebGL context left the hero blank.
+- The open mobile menu covered whatever had keyboard focus behind it.
+- The skip link did not move focus, and some header targets were under 24px.
+- A directory without a page answered 403 instead of 404.
+
+### Improved
+
+- Pages, scripts and styles are compressed; the homepage transfers about 40% less.
+- HTML is revalidated on each visit, so a release shows at once.
+- The black hole is set up and drawn without long waits on the main thread, and appears slightly later.
+- Another product being down no longer blocks a website release.
+
 ## 1.10.0
 
 - Rebuild the black hole after a reference render: a thick ring around a round shadow, a thin photon ring in the dim gap, and a dark, nearly edge-on band of gas crossing in front.

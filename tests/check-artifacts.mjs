@@ -28,6 +28,14 @@ for (const route of routes) {
       throw new Error(`Invalid SEO metadata for ${path || '/'}`);
   }
 }
+const release = JSON.parse(text('version.json'));
+const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+if (
+  release.version !== manifest.version ||
+  release.name !== manifest.name ||
+  Object.keys(release).join() !== 'name,version,commit,builtAt'
+)
+  throw new Error('Release metadata does not match package.json');
 if (!text('robots.txt').includes(`Sitemap: ${origin}/sitemap-index.xml`))
   throw new Error('Production robots.txt is invalid');
 if (!existsSync('dist/favicon.svg'))

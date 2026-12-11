@@ -37,29 +37,60 @@ jobs:
   approval:
     needs: validate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # GitHub enforces any configured native environment protection rules.
     environment: production
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      version: ${{ steps.release.outputs.version }}
+      ansible_ref: ${{ steps.release.outputs.ansible_ref }}
     steps:
       - uses: actions/checkout@v6
-      - name: Verify existing public services before release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: release
+        # The one place the ansible-library revision is pinned.
         run: |
-          set -eu
-          for host in fate.apexvoid.net trading.apexvoid.net ledger.apexvoid.net photobooth.apexvoid.net; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$host/")
-            echo "$host: $code" >> "$GITHUB_STEP_SUMMARY"
-            test "$code" = 200
-          done
-      - id: version
-        run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+          echo "ansible_ref=ba9976d218c02d9c8e6829472a0ffeb3ad2a1bc7" >> "$GITHUB_OUTPUT"
+      - name: Record the other products' health
+        run: node scripts/ecosystem-health.mjs snapshot "$RUNNER_TEMP/ecosystem.json"
+      - uses: actions/checkout@v6
+        with:
+          repository: st-mich43l/ansible-library
+          ref: ${{ steps.release.outputs.ansible_ref }}
+          path: .ansible-library
+      - name: Record the release being replaced
+        working-directory: .ansible-library
+        env:
+          VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          pip install --quiet 'ansible-core>=2.17,<2.23'
+          ansible-playbook ../deploy/verify-running.yml \
+            -e record_file="$RUNNER_TEMP/previous-release.json" \
+            --vault-password-file <(printf '%s' "$VAULT_PASS")
+          {
+            echo '### Previous release (roll back to this)'
+            echo '```json'
+            cat "$RUNNER_TEMP/previous-release.json"
+            echo '```'
+            echo "Website revision of this run: $GITHUB_SHA; Ansible revision: ${{ steps.release.outputs.ansible_ref }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-record
+          path: |
+            ${{ runner.temp }}/ecosystem.json
+            ${{ runner.temp }}/previous-release.json
+          retention-days: 90
   release:
     needs: [validate, approval]
     uses: st-mich43l/action-library/.github/workflows/build-push-deploy.yml@f2e42aa87dff492384af3e0a7a67f184ffc7abc1
     with:
       project: apexvoid-web
       registry-namespace: mich43l
-      ansible-library-ref: ba9976d218c02d9c8e6829472a0ffeb3ad2a1bc7
+      ansible-library-ref: ${{ needs.approval.outputs.ansible_ref }}
       full-sha-tag: true
       deploy-by-digest: true
       scan-image: true
@@ -71,22 +102,57 @@ jobs:
     secrets:
       registry-token: ${{ secrets.DOCKERHUB_TOKEN }}
       vault-password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
-  smoke:
-    needs: release
+  # Mandatory: the release is not done until the new one is demonstrably live.
+  verify:
+    needs: [approval, release]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Verify website and existing public services
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the public site serves this release
+        run: >-
+          node scripts/verify-release.mjs --url https://apexvoid.net
+          --version "${{ needs.approval.outputs.version }}" --commit "$GITHUB_SHA"
+      - uses: actions/checkout@v6
+        with:
+          repository: st-mich43l/ansible-library
+          ref: ${{ needs.approval.outputs.ansible_ref }}
+          path: .ansible-library
+      - name: Verify the host runs the published image digest
+        working-directory: .ansible-library
+        env:
+          VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          set -eu
-          for path in / /vi/ /products/ /vi/products/ /products/fate/ /vi/products/fate/ /products/trading/ /vi/products/trading/ /products/ledger/ /vi/products/ledger/ /products/photobooth/ /vi/products/photobooth/ /about/ /vi/about/ /contact/ /vi/contact/ /robots.txt /sitemap-index.xml; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://apexvoid.net$path")
-            test "$code" = 200 || { echo "$path returned $code"; exit 1; }
-          done
-          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://apexvoid.net/nonexistent-release-check/)
-          test "$code" = 404
-          location=$(curl -sSI --max-time 20 http://apexvoid.net/ | tr -d '\r' | grep -i '^location:')
-          case "$location" in *https://apexvoid.net/*) ;; *) echo "Unexpected redirect: $location"; exit 1;; esac
-          for host in fate.apexvoid.net trading.apexvoid.net ledger.apexvoid.net photobooth.apexvoid.net; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$host/")
-            test "$code" = 200 || { echo "$host returned $code"; exit 1; }
-          done
+          set -euo pipefail
+          echo "$TOKEN" | docker login -u mich43l --password-stdin
+          digest=$(docker buildx imagetools inspect "mich43l/apexvoid-web:$GITHUB_SHA" \
+            --format '{{.Manifest.Digest}}')
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          pip install --quiet 'ansible-core>=2.17,<2.23'
+          ansible-playbook ../deploy/verify-running.yml \
+            -e expected_image="mich43l/apexvoid-web@$digest" \
+            -e expected_revision="$GITHUB_SHA" \
+            --vault-password-file <(printf '%s' "$VAULT_PASS")
+          echo "Running image: mich43l/apexvoid-web@$digest" >> "$GITHUB_STEP_SUMMARY"
+  # Observation: reports every product, fails only for a failure that is new.
+  ecosystem:
+    needs: [approval, release]
+    # Also after a failed deployment, which is when a regression matters most.
+    if: ${{ !cancelled() && needs.approval.result == 'success' && needs.release.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-record
+          path: ${{ runner.temp }}/record
+      - name: Compare the other products' health
+        run: node scripts/ecosystem-health.mjs compare "$RUNNER_TEMP/record/ecosystem.json"

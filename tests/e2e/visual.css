@@ -1,0 +1,4 @@
+/* GPU drawings differ by machine; hiding them leaves everything over them. */
+canvas {
+  visibility: hidden !important;
+}

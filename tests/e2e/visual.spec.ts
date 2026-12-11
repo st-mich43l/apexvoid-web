@@ -1,0 +1,93 @@
+// Screenshot baselines for the layout. They are only comparable when taken in
+// the pinned Playwright container (scripts/visual.sh and the CI job), so run
+// them there. Canvases are hidden: what the GPU draws differs by machine and is
+// covered by singularity.spec.ts instead.
+import { test, expect, type Page } from '@playwright/test';
+import { useTheme } from './helpers';
+
+const views = {
+  desktop: { width: 1440, height: 900 },
+  mobile: { width: 390, height: 844 },
+};
+
+const pages = [
+  ['home-en', '/', 'dark', 'desktop'],
+  ['home-vi', '/vi/', 'light', 'desktop'],
+  ['home-en', '/', 'light', 'mobile'],
+  ['home-vi', '/vi/', 'dark', 'mobile'],
+  ['products-en', '/products/', 'light', 'desktop'],
+  ['products-vi', '/vi/products/', 'dark', 'mobile'],
+  ['ledger-en', '/products/ledger/', 'dark', 'desktop'],
+  ['photobooth-vi', '/vi/products/photobooth/', 'light', 'mobile'],
+  ['about-vi', '/vi/about/', 'light', 'mobile'],
+  ['contact-en', '/contact/', 'dark', 'desktop'],
+  ['not-found-en', '/404.html', 'dark', 'mobile'],
+] as const;
+
+async function prepare(
+  page: Page,
+  path: string,
+  theme: string,
+  view: keyof typeof views,
+) {
+  await page.setViewportSize(views[view]);
+  // Holds the galaxy and the product artwork in their finished state.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await useTheme(page, theme);
+  await page.goto(path);
+  // The pause button settles once the still frame has been drawn.
+  if (path === '/' || path === '/vi/')
+    await expect(page.locator('apex-singularity[data-ready]')).toBeVisible();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      Array.from(document.images, (image) => {
+        image.loading = 'eager';
+        return image.decode();
+      }),
+    );
+  });
+}
+
+const options = {
+  animations: 'disabled' as const,
+  caret: 'hide' as const,
+  // Not a mask: a mask is painted over whatever lies above the canvas too.
+  stylePath: 'tests/e2e/visual.css',
+  maxDiffPixelRatio: 0.001,
+};
+
+for (const [name, path, theme, view] of pages) {
+  test(`${name} ${theme} ${view}`, async ({ page }) => {
+    await prepare(page, path, theme, view);
+    await expect(page).toHaveScreenshot(
+      `${name}-${theme}-${view}.png`,
+      options,
+    );
+  });
+}
+
+test('products menu light desktop', async ({ page }) => {
+  await prepare(page, '/', 'light', 'desktop');
+  await page.getByRole('button', { name: 'Show products' }).click();
+  await expect(page).toHaveScreenshot('menu-products.png', options);
+});
+
+test('mobile menu vi dark', async ({ page }) => {
+  await prepare(page, '/vi/', 'dark', 'mobile');
+  await page.locator('.menu-toggle').click();
+  await expect(page).toHaveScreenshot('menu-mobile.png', options);
+});
+
+for (const [theme, view] of [
+  ['light', 'mobile'],
+  ['dark', 'desktop'],
+] as const) {
+  test(`footer vi ${theme} ${view}`, async ({ page }) => {
+    await prepare(page, '/vi/', theme, view);
+    await expect(page.locator('footer')).toHaveScreenshot(
+      `footer-${theme}-${view}.png`,
+      options,
+    );
+  });
+}

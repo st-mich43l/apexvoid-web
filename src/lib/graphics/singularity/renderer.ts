@@ -136,6 +136,26 @@ const UNIT = {
   smooth: 10,
 } as const;
 
+export interface RendererEvents {
+  /** The graphics context is gone: nothing can be drawn until it returns. */
+  lost(): void;
+  /** Ready to draw again. */
+  restored(): void;
+  /** The context came back but could not be rebuilt. */
+  failed(): void;
+}
+
+/** Ends the current task, so that setting up never blocks input for long. */
+const nextTask = (delay = 0) =>
+  new Promise<void>((resolve) => setTimeout(resolve, delay));
+/**
+ * A new context is still being set up in the graphics process; asking about
+ * it at once would hold the main thread until that is done.
+ */
+const CONTEXT_SETTLE_MS = 250;
+/** How long to poll a background compile before waiting on it instead. */
+const COMPILE_TIMEOUT_MS = 10_000;
+
 function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas 2D is unavailable');
@@ -150,11 +170,8 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
  * so that the visible canvas stays an ordinary 2D one.
  */
 export class SingularityRenderer {
-  private readonly context: CanvasRenderingContext2D;
-  private readonly surface = document.createElement('canvas');
-  private readonly gl: WebGL2RenderingContext;
-  private readonly noise = createNoise(SEED);
-  private readonly paths = traceTable(PATH_SAMPLES, PATHS);
+  private noise?: ReturnType<typeof createNoise>;
+  private paths?: ReturnType<typeof traceTable>;
   private programs!: { [K in Name]: Program<K> };
   private targets: Targets | null = null;
   private traced = false;
@@ -162,23 +179,78 @@ export class SingularityRenderer {
   private view: Viewport = layoutViewport(1, 1);
   private ratio = 1;
   private theme: ThemeName = 'dark';
+  /** False while the context is lost or being rebuilt. */
+  private usable = false;
+  private disposed = false;
+  /** Counts builds, so that one overtaken by a context loss gives up. */
+  private generation = 0;
+  /** Marks the end of the submitted frame in the graphics queue. */
+  private fence: WebGLSync | null = null;
 
-  constructor(private readonly canvas: HTMLCanvasElement) {
-    this.context = context2d(canvas);
-    const gl = this.surface.getContext('webgl2', {
+  /**
+   * Resolves once the shaders and lookup tables are in place, working in
+   * separate tasks. Rejects if this device cannot draw the singularity.
+   */
+  static async create(canvas: HTMLCanvasElement, events: RendererEvents) {
+    const context = context2d(canvas);
+    const surface = document.createElement('canvas');
+    const gl = surface.getContext('webgl2', {
       antialias: false,
       depth: false,
       stencil: false,
       premultipliedAlpha: true,
+      // The frame is copied out in a later task than the one that drew it.
+      preserveDrawingBuffer: true,
     });
     if (!gl) throw new Error('WebGL 2 is unavailable');
-    this.gl = gl;
-    this.build();
-    // A lost context comes back empty; the next frame draws normally again.
-    this.surface.addEventListener('webglcontextlost', (event) =>
-      event.preventDefault(),
+    const renderer = new SingularityRenderer(
+      canvas,
+      context,
+      surface,
+      gl,
+      events,
     );
-    this.surface.addEventListener('webglcontextrestored', () => this.build());
+    await renderer.build();
+    return renderer;
+  }
+
+  private constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly context: CanvasRenderingContext2D,
+    private readonly surface: HTMLCanvasElement,
+    private readonly gl: WebGL2RenderingContext,
+    private readonly events: RendererEvents,
+  ) {
+    surface.addEventListener('webglcontextlost', (event) => {
+      if (this.disposed) return;
+      // Asks the browser to give the context back.
+      event.preventDefault();
+      this.generation += 1;
+      this.usable = false;
+      this.targets = null;
+      this.fence = null;
+      this.events.lost();
+    });
+    surface.addEventListener('webglcontextrestored', () => {
+      if (this.disposed) return;
+      void this.build().then(
+        () => this.usable && this.events.restored(),
+        () => this.events.failed(),
+      );
+    });
+  }
+
+  get ready() {
+    return this.usable;
+  }
+
+  /** Releases the context and everything on the graphics card. */
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.usable = false;
+    this.releaseTargets();
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
   get pixelRatio() {
@@ -213,8 +285,38 @@ export class SingularityRenderer {
     this.theme = theme;
   }
 
+  /** Draws and copies a frame at once, waiting for the graphics card. */
   draw(time: number) {
-    const { context, gl, view, ratio, programs } = this;
+    return this.submit(time) && this.present();
+  }
+
+  /** True once the submitted frame can be copied without waiting for it. */
+  settled() {
+    const { gl, fence } = this;
+    return !!fence && gl.clientWaitSync(fence, 0, 0) !== gl.TIMEOUT_EXPIRED;
+  }
+
+  get pending() {
+    return !!this.fence;
+  }
+
+  /** Copies the last submitted frame to the visible canvas. */
+  present() {
+    if (!this.usable || this.gl.isContextLost()) return false;
+    this.discardFence();
+    const { width, height } = this.canvas;
+    this.context.clearRect(0, 0, width, height);
+    this.context.drawImage(this.surface, 0, 0);
+    return true;
+  }
+
+  /**
+   * Sends a frame to the graphics card without waiting for it. False, leaving
+   * the canvas as it was, if the context is not usable.
+   */
+  submit(time: number) {
+    if (!this.usable || this.gl.isContextLost()) return false;
+    const { gl, view, ratio, programs } = this;
     const { width, height } = this.canvas;
     const targets = this.ensureTargets(width, height);
     if (!this.traced) this.trace(targets);
@@ -278,8 +380,15 @@ export class SingularityRenderer {
     gl.uniform3fv(post.uShadowInk, INK.shadow.flatMap(rgb));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    context.clearRect(0, 0, width, height);
-    context.drawImage(this.surface, 0, 0);
+    this.discardFence();
+    this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    return true;
+  }
+
+  private discardFence() {
+    if (this.fence) this.gl.deleteSync(this.fence);
+    this.fence = null;
   }
 
   /** Marches the geometry buffer, one subsample per draw, summed. */
@@ -466,7 +575,8 @@ export class SingularityRenderer {
     this.targets = null;
   }
 
-  private link<K extends Name>(name: K, fragment: string): Program<K> {
+  /** Starts a compile and link; nothing here waits for the driver. */
+  private compile(fragment: string): WebGLProgram {
     const { gl } = this;
     const program = gl.createProgram();
     for (const [type, source] of [
@@ -479,6 +589,27 @@ export class SingularityRenderer {
       gl.attachShader(program, shader);
     }
     gl.linkProgram(program);
+    return program;
+  }
+
+  /** Waits, without blocking, for drivers that compile in the background. */
+  private async compiled(programs: WebGLProgram[]) {
+    const { gl } = this;
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    if (!parallel) return;
+    const deadline = performance.now() + COMPILE_TIMEOUT_MS;
+    while (
+      !gl.isContextLost() &&
+      performance.now() < deadline &&
+      !programs.every((program) =>
+        gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR),
+      )
+    )
+      await nextTask(8);
+  }
+
+  private link<K extends Name>(name: K, program: WebGLProgram): Program<K> {
+    const { gl } = this;
     if (!gl.getProgramParameter(program, gl.LINK_STATUS))
       throw new Error(
         `The ${name} shader did not link: ${gl.getProgramInfoLog(program) ?? ''}`,
@@ -493,21 +624,48 @@ export class SingularityRenderer {
   }
 
   /** Compiles the shaders and uploads the lookup tables. */
-  private build() {
+  private async build() {
     const { gl } = this;
+    const generation = ++this.generation;
+    const overtaken = () =>
+      this.disposed || generation !== this.generation || gl.isContextLost();
+    this.usable = false;
     // A restored context has none of the old objects.
     this.targets = null;
+    this.fence = null;
+    await nextTask();
+    this.noise ??= createNoise(SEED);
+    await nextTask();
+    this.paths ??= traceTable(PATH_SAMPLES, PATHS);
+    await nextTask(CONTEXT_SETTLE_MS);
+    if (overtaken()) return;
+
     // The geometry buffer holds positions, so it needs floating point.
     if (!gl.getExtension('EXT_color_buffer_float'))
       throw new Error('Floating-point render targets are unavailable');
-    this.programs = {
-      trace: this.link('trace', TRACE),
-      prefilter: this.link('prefilter', PREFILTER),
-      shade: this.link('shade', SHADE),
-      down: this.link('down', DOWNSAMPLE),
-      up: this.link('up', UPSAMPLE),
-      composite: this.link('composite', COMPOSITE),
+    const pending = {
+      trace: this.compile(TRACE),
+      prefilter: this.compile(PREFILTER),
+      shade: this.compile(SHADE),
+      down: this.compile(DOWNSAMPLE),
+      up: this.compile(UPSAMPLE),
+      composite: this.compile(COMPOSITE),
     };
+    await this.compiled(Object.values(pending));
+    const programs: Partial<Record<Name, Program<Name>>> = {};
+    for (const name of Object.keys(pending) as Name[]) {
+      // Without background compiling, each check waits for the driver.
+      await nextTask();
+      if (overtaken()) return;
+      programs[name] = this.link(name, pending[name]);
+    }
+    this.programs = programs as { [K in Name]: Program<K> };
+    this.upload();
+    this.usable = true;
+  }
+
+  private upload() {
+    const { gl } = this;
     const { trace, prefilter, shade, down, up, composite } = this.programs;
     gl.useProgram(trace.program);
     gl.uniform1i(trace.uniforms.uPaths, UNIT.paths);
@@ -541,7 +699,7 @@ export class SingularityRenderer {
       PATHS,
       gl.RED,
       gl.FLOAT,
-      this.paths,
+      this.paths!,
     );
     this.texture(
       UNIT.profile,
@@ -568,7 +726,7 @@ export class SingularityRenderer {
       NOISE_SIZE,
       gl.RGBA,
       gl.UNSIGNED_BYTE,
-      this.noise,
+      this.noise!,
       gl.REPEAT,
     );
   }

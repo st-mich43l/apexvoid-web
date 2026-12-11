@@ -1,5 +1,11 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { products, visibleProducts } from '../../src/data/products';
+import { publicExternalUrl, site } from '../../src/config/site';
+import {
+  products,
+  visibleProducts,
+  type ProductImage,
+} from '../../src/data/products';
 import { locales } from '../../src/i18n';
 
 describe('product ecosystem registry', () => {
@@ -11,6 +17,62 @@ describe('product ecosystem registry', () => {
       'photobooth',
     ]);
     expect(products.every((p) => p.featured)).toBe(true);
+  });
+
+  it('has unique identifiers and an unambiguous order', () => {
+    for (const key of ['id', 'slug', 'name', 'order'] as const)
+      expect(new Set(products.map((p) => p[key])).size).toBe(products.length);
+  });
+
+  it('publishes nothing that is not public', () => {
+    for (const visibility of ['private', 'unlisted', 'archived'] as const)
+      expect(visibleProducts([{ ...products[0], visibility }])).toEqual([]);
+  });
+
+  it('leaves no required text empty in either language', () => {
+    for (const product of products)
+      for (const locale of locales) {
+        const { features, highlights, ...text } = product.content[locale];
+        for (const value of [
+          ...Object.values(text),
+          ...highlights,
+          ...features.flatMap((feature) => [feature.title, feature.text]),
+        ])
+          expect(value.trim(), `${product.slug} ${locale}`).not.toBe('');
+      }
+  });
+
+  it('describes images that exist, with their size and alternative text', () => {
+    const images: ProductImage[] = products.flatMap((p) => [
+      ...(p.cover ? [p.cover] : []),
+      ...(p.screenshots ?? []),
+    ]);
+    expect(images.length).toBeGreaterThan(0);
+    for (const image of images) {
+      for (const path of [image.src, image.avif])
+        if (path) expect(existsSync(`public${path}`), path).toBe(true);
+      expect(image.width).toBeGreaterThan(0);
+      expect(image.height).toBeGreaterThan(0);
+      for (const locale of locales)
+        expect(image.alt[locale].length, image.src).toBeGreaterThan(10);
+    }
+  });
+
+  it('links only to HTTPS destinations without credentials', () => {
+    const links = [
+      ...products.flatMap((p) => [
+        p.website,
+        p.documentation,
+        p.download,
+        p.repository,
+        p.release?.url,
+      ]),
+      ...site.contacts
+        .map((contact) => contact.href as string)
+        .filter((href) => !href.startsWith('mailto:')),
+    ].filter((link) => link !== undefined);
+    for (const link of links)
+      expect(publicExternalUrl(link), link).toBeDefined();
   });
 
   it('links each product to its own subdomain over HTTPS', () => {

@@ -38,8 +38,14 @@ export const stats = (page: Page) =>
       (element as unknown as { stats(): RendererStats }).stats(),
     );
 
+/**
+ * Waits for the first frame. A precondition, not a speed assertion: parallel
+ * software-rendered pages can take several seconds to draw it.
+ */
 export async function ready(page: Page) {
-  await expect(page.locator('apex-singularity[data-ready]')).toBeVisible();
+  await expect(page.locator('apex-singularity[data-ready]')).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
 /** Freezes the galaxy at a fixed time and tier for reproducible output. */

@@ -1,0 +1,76 @@
+---
+# Read-only: reports the website container that is running on the deploy host
+# and, given expectations, fails unless it is exactly that release.
+#
+# Run from an ansible-library checkout, whose inventory supplies the host:
+#   ansible-playbook ../deploy/verify-running.yml \
+#     -e expected_image=mich43l/apexvoid-web@sha256:... -e expected_revision=<sha>
+# Without expectations it only records the current release, for rollback.
+
+- name: Stage deploy SSH key
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Write private key for host connection
+      ansible.builtin.copy:
+        content: '{{ deploy_ssh_private_key }}'
+        dest: '{{ deploy_key_path }}'
+        mode: '0600'
+      no_log: true
+      when: stage_key | default(true) | bool
+
+- name: Verify the running website
+  hosts: "{{ target | default('deploy_targets') }}"
+  gather_facts: false
+  vars:
+    container: apexvoid-web
+    # Only the image, health and public labels: never the whole inspection.
+    fields: >-
+      {% raw %}{{.Config.Image}}|{{.State.Health.Status}}|{{index
+      .Config.Labels "org.opencontainers.image.version"}}|{{index .Config.Labels
+      "org.opencontainers.image.revision"}}{% endraw %}
+  tasks:
+    - name: Wait for the container to report healthy
+      ansible.builtin.command:
+        argv: [docker, inspect, --format, '{{ fields }}', '{{ container }}']
+      register: inspected
+      changed_when: false
+      failed_when: false
+      retries: '{{ 30 if expected_image is defined else 1 }}'
+      delay: 3
+      until: >-
+        expected_image is not defined
+        or (inspected.rc == 0 and inspected.stdout.split('|')[1] == 'healthy')
+
+    - name: Describe the running release
+      ansible.builtin.set_fact:
+        release: >-
+          {{ dict(['image', 'health', 'version', 'revision']
+                  | zip(inspected.stdout.split('|'))) }}
+      when: inspected.rc == 0
+
+    - name: Report it
+      ansible.builtin.debug:
+        msg: "{{ release | default('No ' ~ container ~ ' container is running') }}"
+
+    - name: Keep it with the workflow run
+      ansible.builtin.copy:
+        content: "{{ release | default({}) | to_nice_json }}\n"
+        dest: '{{ record_file }}'
+        mode: '0644'
+      delegate_to: localhost
+      when: record_file is defined
+
+    - name: Require exactly the expected release
+      ansible.builtin.assert:
+        that:
+          - release is defined
+          - release.health == 'healthy'
+          - release.image == expected_image
+          - expected_revision is not defined or release.revision == expected_revision
+        fail_msg: >-
+          Expected a healthy {{ expected_image }}
+          ({{ expected_revision | default('any revision') }}),
+          found {{ release | default('no container') }}.
+      when: expected_image is defined
