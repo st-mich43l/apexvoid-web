@@ -1,0 +1,48 @@
+---
+import type { ProductMedia } from '../../data/products';
+import { dictionaries, type Locale } from '../../i18n';
+interface Props {
+  media: ProductMedia;
+  locale: Locale;
+  /** How wide the image is laid out, for the browser's choice of file. */
+  sizes: string;
+  /** Above the fold: load at once and first. */
+  eager?: boolean;
+  /** Links to the full-size file, for reading the detail. */
+  zoom?: boolean;
+}
+const { media, locale, sizes, eager = false, zoom = false } = Astro.props;
+const set = (type: 'avif' | 'webp') =>
+  media.widths.map((w) => `${media.base}-${w}.${type} ${w}w`).join(', ');
+const widest = `${media.base}-${media.widths.at(-1)}.webp`;
+const tall = media.height > media.width;
+const t = dictionaries[locale].product;
+---
+
+<figure class="media" data-shape={tall ? 'tall' : 'wide'}>
+  <div class="media-frame">
+    <picture>
+      <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+      <img
+        src={`${media.base}-${media.widths[1] ?? media.widths[0]}.webp`}
+        srcset={set('webp')}
+        sizes={sizes}
+        alt={media.alt[locale]}
+        width={media.width}
+        height={media.height}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        decoding="async"
+      />
+    </picture>
+  </div>
+  <figcaption>
+    <span>{media.caption[locale]}</span>
+    {zoom && (
+      <a href={widest}>
+        {t.enlarge}
+        <span class="sr-only">: {media.caption[locale]}</span>
+      </a>
+    )}
+  </figcaption>
+</figure>

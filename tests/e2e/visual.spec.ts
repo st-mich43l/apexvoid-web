@@ -7,7 +7,9 @@ import { useTheme } from './helpers';
 
 const views = {
   desktop: { width: 1440, height: 900 },
+  tablet: { width: 768, height: 1024 },
   mobile: { width: 390, height: 844 },
+  small: { width: 320, height: 640 },
 };
 
 const pages = [
@@ -19,6 +21,10 @@ const pages = [
   ['products-vi', '/vi/products/', 'dark', 'mobile'],
   ['ledger-en', '/products/ledger/', 'dark', 'desktop'],
   ['photobooth-vi', '/vi/products/photobooth/', 'light', 'mobile'],
+  ['fate-en', '/products/fate/', 'light', 'desktop'],
+  ['trading-vi', '/vi/products/trading/', 'dark', 'desktop'],
+  ['ledger-vi', '/vi/products/ledger/', 'light', 'tablet'],
+  ['photobooth-en', '/products/photobooth/', 'dark', 'small'],
   ['about-vi', '/vi/about/', 'light', 'mobile'],
   ['contact-en', '/contact/', 'dark', 'desktop'],
   ['not-found-en', '/404.html', 'dark', 'mobile'],
@@ -63,6 +69,26 @@ for (const [name, path, theme, view] of pages) {
     await expect(page).toHaveScreenshot(
       `${name}-${theme}-${view}.png`,
       options,
+    );
+  });
+}
+
+// The parts below the fold, which the page screenshots do not reach.
+const sections = [
+  ['showcase-en', '/', '.showcase', 'dark', 'desktop'],
+  ['showcase-vi', '/vi/', '.showcase', 'light', 'mobile'],
+  ['features-en', '/products/', '.features', 'light', 'tablet'],
+  ['steps-en', '/products/photobooth/', '.experience', 'dark', 'desktop'],
+  ['steps-vi', '/vi/products/fate/', '.experience', 'light', 'mobile'],
+] as const;
+
+for (const [name, path, selector, theme, view] of sections) {
+  test(`${name} ${theme} ${view}`, async ({ page }) => {
+    await prepare(page, path, theme, view);
+    await expect(page.locator(selector)).toHaveScreenshot(
+      `${name}-${theme}-${view}.png`,
+      // The sticky header would be stitched into the middle of the section.
+      { ...options, stylePath: [options.stylePath, 'tests/e2e/section.css'] },
     );
   });
 }

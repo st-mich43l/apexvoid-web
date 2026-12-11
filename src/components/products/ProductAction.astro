@@ -1,0 +1,22 @@
+---
+import { publicExternalUrl } from '../../config/site';
+import type { ProductAction } from '../../data/products';
+interface Props {
+  action: ProductAction;
+  kind: 'primary' | 'secondary';
+  download?: boolean;
+}
+const { action, kind, download = false } = Astro.props;
+const local = action.href.startsWith('#');
+const href = local ? action.href : publicExternalUrl(action.href);
+const arrow = local || (download && kind === 'primary') ? '↓' : '↗';
+---
+
+{href && (
+  <a
+    class:list={['button', kind === 'primary' ? 'accent' : 'secondary']}
+    href={href}
+  >
+    {action.label} <span aria-hidden="true">{arrow}</span>
+  </a>
+)}

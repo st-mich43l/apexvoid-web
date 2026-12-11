@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProductShowcase from '../components/products/ProductShowcase.astro';
-import ProductFeatures from '../components/products/ProductFeatures.astro';
+import ProductDirectory from '../components/products/ProductDirectory.astro';
 import CTA from '../components/CTA.astro';
 import Singularity from '../components/visuals/Singularity.astro';
 import { site, publicContactUrl } from '../config/site';
@@ -135,7 +135,7 @@ const contacts = site.contacts.filter((contact) =>
         </h1>
         <p>{t.productsPage.intro}</p>
       </section>
-      <ProductFeatures locale={locale} />
+      <ProductDirectory locale={locale} />
     </>
   )}
   {page === 'about' && (

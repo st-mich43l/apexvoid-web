@@ -174,30 +174,31 @@ main:focus {
   display: inline-flex;
   align-items: center;
 }
-nav {
+/* The header menu only; pages have their own nav elements. */
+nav:where(#navigation) {
   display: flex;
   align-items: center;
   gap: clamp(22px, 3vw, 44px);
 }
-nav ul,
+nav:where(#navigation) ul,
 footer ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-nav ul {
+nav:where(#navigation) ul {
   display: flex;
   align-items: center;
   gap: clamp(18px, 2.4vw, 34px);
 }
-nav a {
+nav:where(#navigation) a {
   color: var(--muted);
   font-size: 15px;
   font-weight: 550;
   transition: color 0.2s ease;
 }
-nav a:hover,
-nav a[aria-current='page'] {
+nav:where(#navigation) a:hover,
+nav:where(#navigation) a[aria-current='page'] {
   color: var(--text);
 }
 .nav-controls {
@@ -651,10 +652,10 @@ footer::before {
   .nav-wrap {
     min-height: 72px;
   }
-  nav {
+  nav:where(#navigation) {
     gap: 18px;
   }
-  nav ul {
+  nav:where(#navigation) ul {
     gap: 15px;
   }
   .hero {
@@ -709,7 +710,7 @@ footer::before {
   .menu-toggle > span:last-child {
     font-size: 20px;
   }
-  nav {
+  nav:where(#navigation) {
     position: absolute;
     top: calc(100% + 1px);
     left: 0;
@@ -721,16 +722,16 @@ footer::before {
     border-bottom: 1px solid var(--border);
     background: var(--bg);
   }
-  nav.open {
+  nav:where(#navigation).open {
     display: flex;
     flex-direction: column;
   }
-  nav ul {
+  nav:where(#navigation) ul {
     align-items: stretch;
     flex-direction: column;
     gap: 0;
   }
-  nav ul a {
+  nav:where(#navigation) ul a {
     display: block;
     padding: 11px 0;
     font-size: 17px;
@@ -837,7 +838,7 @@ html:not([data-theme]) .menu-toggle {
     gap: 10px;
     padding-top: 14px;
   }
-  html:not([data-theme]) nav {
+  html:not([data-theme]) nav:where(#navigation) {
     position: static;
     display: flex;
     flex-flow: row wrap;
@@ -847,11 +848,11 @@ html:not([data-theme]) .menu-toggle {
     padding: 0 0 12px;
     border: 0;
   }
-  html:not([data-theme]) nav ul {
+  html:not([data-theme]) nav:where(#navigation) ul {
     flex-flow: row wrap;
     column-gap: 18px;
   }
-  html:not([data-theme]) nav ul a {
+  html:not([data-theme]) nav:where(#navigation) ul a {
     padding: 4px 0;
     font-size: 15px;
   }

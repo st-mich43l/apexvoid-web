@@ -20,7 +20,16 @@ The symbol is 44px wide with an 11px gap and 23px wordmark; below 761px it is 36
 
 The homepage black hole is generated at runtime; see [`visual-architecture.md`](visual-architecture.md). No raster galaxy artwork is used on the site. Social artwork is maintained in `og-image.svg` and `og-image.png`.
 
-Photobooth product imagery consists of real application screenshots from the product repository. The screenshots show demo mode, a simulated camera and sample content; captions and alt text retain that context. These images do not claim to show a live physical camera or real event photos.
+Product imagery is screenshots of the real products, shown unaltered in a window on a stage in the product's colour. Captions and alternative text say where the data comes from: made-up birth details, teaching material, an invented ledger or a simulated camera. See [`product-media.md`](product-media.md).
+
+## Product accents
+
+| Accent   | Product    | Deep      | Primary   | Light     | Stage pattern |
+| -------- | ---------- | --------- | --------- | --------- | ------------- |
+| Amethyst | Fate       | `#4C1D95` | `#7C3AED` | `#A78BFA` | Rings         |
+| Emerald  | Trading    | `#064E3B` | `#059669` | `#34D399` | Chart grid    |
+| Sapphire | Ledger     | `#1E3A8A` | `#2563EB` | `#60A5FA` | Ruled lines   |
+| Rose     | Photobooth | `#881337` | `#E11D48` | `#FB7185` | Studio light  |
 
 ## Color
 

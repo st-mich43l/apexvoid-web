@@ -1,6 +1,6 @@
 {
   "name": "apexvoid-web",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.28.0",
@@ -41,6 +41,7 @@
     "eslint-plugin-astro": "latest",
     "prettier": "latest",
     "prettier-plugin-astro": "latest",
+    "sharp": "0.35.6",
     "typescript": "~6.0.3",
     "typescript-eslint": "latest",
     "vitest": "latest"

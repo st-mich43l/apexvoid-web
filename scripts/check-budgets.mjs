@@ -7,16 +7,31 @@ import { gzipSync } from 'node:zlib';
 const file = (path) => readFileSync(`dist${path}`);
 const compressed = (path) => gzipSync(file(path), { level: 6 }).length;
 
-// Bytes, 15 to 40 per cent above the sizes at 1.11.0. Raise one deliberately,
-// with the reason in the commit that does it.
+// Bytes, with headroom above the measured sizes. Raise one deliberately, with
+// the reason in the commit that does it. docs/performance.md records them.
 const budgets = {
   document: 14_000,
   stylesheets: 8_000,
   scripts: 21_000,
   fonts: 66_000,
-  images: 36_000,
-  total: 120_000,
+  images: 100_000,
+  total: 180_000,
 };
+
+/**
+ * The width counted for a responsive image: what a 390px phone at a density of
+ * two, or a wide screen at a density of one and a half, asks for.
+ */
+const counted = 960;
+
+function candidate(srcset) {
+  const files = srcset
+    .split(',')
+    .map((entry) => entry.trim().split(/\s+/))
+    .map(([path, width]) => ({ path, width: Number.parseInt(width, 10) || 0 }))
+    .sort((a, b) => a.width - b.width);
+  return (files.find((entry) => entry.width >= counted) ?? files.at(-1)).path;
+}
 
 let failed = false;
 for (const page of ['/index.html', '/vi/index.html']) {
@@ -25,6 +40,16 @@ for (const page of ['/index.html', '/vi/index.html']) {
     ...new Set([...html.matchAll(pattern)].map((match) => match[1])),
   ];
   const sum = (paths, size) => paths.reduce((all, path) => all + size(path), 0);
+  // What a browser that reads AVIF fetches. Lazy images count too: browsers
+  // fetch the ones near the viewport while the page loads.
+  const images = [
+    ...new Set(
+      referenced(/<source type="image\/avif" srcset="([^"]+)"/g).map(candidate),
+    ),
+  ];
+  const pictures = html.match(/<picture/g)?.length ?? 0;
+  if (pictures && !images.length)
+    throw new Error(`${page} has pictures that this check cannot read`);
   const sizes = {
     document: compressed(page),
     stylesheets: sum(referenced(/href="(\/_astro\/[^"]+\.css)"/g), compressed),
@@ -39,11 +64,7 @@ for (const page of ['/index.html', '/vi/index.html']) {
       ],
       (path) => file(path).length,
     ),
-    // What a browser that reads AVIF fetches.
-    images: sum(
-      referenced(/srcset="(\/images\/[^" ]+\.avif)"/g),
-      (path) => file(path).length,
-    ),
+    images: sum(images, (path) => file(path).length),
   };
   sizes.total = Object.values(sizes).reduce((a, b) => a + b, 0);
   for (const [name, size] of Object.entries(sizes)) {

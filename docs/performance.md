@@ -12,6 +12,58 @@ services do.
 These are laboratory numbers and are not a CI gate. The gate is
 `pnpm test:budgets`, which measures bytes.
 
+## 1.12.0 against 1.11.0
+
+11 December 2026, AVW-2 (screenshots of all four products). Same method and
+host as below; both production images on localhost, Lighthouse runs of the two
+versions alternated. The host was busy (load about 7 on 16 threads).
+
+| Lighthouse median, software rendering | LCP 1.11.0 | LCP 1.12.0 | TBT 1.11.0 | TBT 1.12.0 | Score 1.11.0 | Score 1.12.0 |
+| ------------------------------------- | ---------: | ---------: | ---------: | ---------: | -----------: | -----------: |
+| `/` mobile (7 runs)                   |     0.90 s |     0.88 s |      38 ms |      50 ms |          100 |          100 |
+| `/` desktop (7)                       |     0.26 s |     0.29 s |       0 ms |       0 ms |          100 |          100 |
+| `/products/` mobile (5)               |     0.75 s |     0.75 s |     130 ms |     125 ms |           99 |           99 |
+| `/products/` desktop (5)              |     0.24 s |     0.32 s |       0 ms |       0 ms |          100 |          100 |
+| `/products/fate/` mobile (5)          |     0.75 s |     0.75 s |     104 ms |     144 ms |           99 |           99 |
+| `/products/fate/` desktop (5)         |     0.24 s |     0.40 s |       0 ms |       0 ms |          100 |          100 |
+| `/products/ledger/` mobile (5)        |     0.75 s |     0.75 s |      87 ms |     106 ms |          100 |           99 |
+| `/products/ledger/` desktop (5)       |     0.23 s |     0.34 s |       0 ms |       0 ms |          100 |          100 |
+
+| Lighthouse median, host GPU (7 runs) | LCP 1.11.0 | LCP 1.12.0 | TBT 1.11.0 | TBT 1.12.0 | Score 1.11.0 | Score 1.12.0 |
+| ------------------------------------ | ---------: | ---------: | ---------: | ---------: | -----------: | -----------: |
+| `/` mobile                           |     0.75 s |     0.75 s |    1414 ms |    1290 ms |           74 |           75 |
+| `/` desktop                          |     0.65 s |     0.65 s |      56 ms |       9 ms |           99 |           99 |
+
+Accessibility, best practices and SEO were 100 and CLS 0.000 in every median.
+The mobile homepage on the host GPU still misses the score and blocking-time
+targets, as it did in 1.11.0 (see below); this release does not change the
+renderer. On product pages the screenshot is now the largest paint, which is
+why desktop LCP is later; it stays far inside 2.5 s.
+
+Bytes transferred (KB, dark theme, empty cache). "On load" is up to network
+idle; "Scrolled" is after reaching the end of the page.
+
+| Page                    | Desktop 1440 on load: 1.11.0 → 1.12.0 | of which images | Mobile 390 at 3×: 1.11.0 → 1.12.0 | of which images | 1.12.0 images after scrolling, desktop / mobile |
+| ----------------------- | ------------------------------------: | --------------: | --------------------------------: | --------------: | ----------------------------------------------: |
+| `/`                     |                             121 → 140 |         29 → 52 |                         121 → 233 |        29 → 145 |                                        52 / 145 |
+| `/products/`            |                              77 → 133 |         29 → 87 |                          77 → 171 |        29 → 125 |                                        87 / 145 |
+| `/products/fate/`       |                              54 → 209 |         0 → 131 |                          54 → 229 |         0 → 152 |                                       131 / 152 |
+| `/products/trading/`    |                              45 → 136 |          0 → 68 |                          45 → 185 |         0 → 117 |                                        85 / 117 |
+| `/products/ledger/`     |                              45 → 146 |          0 → 78 |                          45 → 205 |         0 → 136 |                                       122 / 159 |
+| `/products/photobooth/` |                             200 → 137 |        155 → 68 |                         200 → 204 |       155 → 135 |                                        92 / 169 |
+
+JavaScript on the homepage is unchanged at 18.7 KB; stylesheets went from 7.2
+to 7.6 KB. A phone at three times density picks the 1440px file for a full-width
+screenshot, and Chromium fetches the homepage's four lazy images during load.
+
+### Budgets
+
+The homepage image budget went from 36 KB to 100 KB and the total from 120 KB to
+180 KB. 1.12.0 shows four product screenshots where 1.11.0 had one image: at the
+960px AVIF width the check counts, they are 84.7 KB, and the page totals
+146.7 KB (English) and 155.2 KB (Vietnamese). Each file is already AVIF at
+quality 52, and a unit test caps it at 60 KB.
+
 ## 1.11.0 against 1.10.0
 
 11 December 2026. Both production images served on localhost; Chromium 159,

@@ -8,34 +8,39 @@ import {
   useTheme,
   widths,
 } from './helpers';
+import { dictionaries } from '../../src/i18n';
 
 const list = visibleProducts(products);
 const names = list.map((product) => product.name);
-const websites = list.map((product) => `${product.website}/`);
+const primary = (locale: 'en' | 'vi') =>
+  list.map((product) => new URL(product.content[locale].primary.href).href);
 
 const hrefs = (page: Page, selector: string) =>
   page
     .locator(selector)
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 
-for (const [prefix, language] of [
-  ['', 'English'],
-  ['/vi', 'Vietnamese'],
+for (const [prefix, locale, language] of [
+  ['', 'en', 'English'],
+  ['/vi', 'vi', 'Vietnamese'],
 ] as const) {
   test(`homepage and products page show all four: ${language}`, async ({
     page,
   }) => {
     const errors = collectErrors(page);
-    for (const [path, card] of [
-      [`${prefix}/`, '.showcase .panel'],
-      [`${prefix}/products/`, '.features .feature'],
+    for (const [path, card, badges] of [
+      [`${prefix}/`, '.showcase .panel', '.panel .access'],
+      [`${prefix}/products/`, '.features .feature', '.jump .access'],
     ] as const) {
       await page.goto(path);
       await expect(page.locator(card)).toHaveCount(4);
       await expect(page.locator(`${card} :is(h2, h3)`)).toHaveText(names);
       for (const element of await page.locator(card).all())
         await expect(element).toBeVisible();
-      expect(await hrefs(page, `${card} a.button`)).toEqual(websites);
+      expect(await hrefs(page, `${card} a.button`)).toEqual(primary(locale));
+      await expect(page.locator(badges)).toHaveText(
+        list.map((p) => dictionaries[locale].product.accessLabels[p.access]),
+      );
       expect(await hrefs(page, `${card} a.product-more`)).toEqual(
         slugs.map((slug) => `${prefix}/products/${slug}/`),
       );
@@ -47,18 +52,42 @@ for (const [prefix, language] of [
   });
 }
 
-test('every product page links its own site and its neighbours', async ({
+test('every product page tells its story and links its neighbours', async ({
   page,
 }) => {
   const errors = collectErrors(page);
   for (const product of list) {
-    for (const prefix of ['', '/vi']) {
+    for (const [prefix, locale] of [
+      ['', 'en'],
+      ['/vi', 'vi'],
+    ] as const) {
+      const content = product.content[locale];
       await page.goto(`${prefix}/products/${product.slug}/`);
       await expect(page.locator('h1')).toHaveText(product.name);
-      await expect(
-        page.locator('.detail-hero a.button.accent'),
-      ).toHaveAttribute('href', `${product.website}/`);
-      expect(await hrefs(page, '.related a')).toEqual(
+      const url = new URL(content.primary.href).href;
+      for (const area of ['.detail-hero', '.detail-final'])
+        await expect(page.locator(`${area} a.button.accent`)).toHaveAttribute(
+          'href',
+          url,
+        );
+      await expect(page.locator('main a.button.accent')).toHaveCount(2);
+      await expect(page.locator('.detail-hero a.button.secondary')).toHaveText(
+        new RegExp(content.secondary.label),
+      );
+      await expect(page.locator('.crumbs [aria-current="page"]')).toHaveText(
+        product.name,
+      );
+      await expect(page.locator('#features .detail-list li')).toHaveCount(
+        content.features.length,
+      );
+      await expect(page.locator('.steps > li')).toHaveCount(
+        product.workflow.length,
+      );
+      await expect(page.locator('.gallery .media')).toHaveCount(
+        product.gallery.length,
+      );
+      await expect(page.locator('.start-list li')).toHaveText(content.start);
+      expect(await hrefs(page, '.related li a')).toEqual(
         slugs
           .filter((slug) => slug !== product.slug)
           .map((slug) => `${prefix}/products/${slug}/`),
@@ -74,9 +103,34 @@ test('every product page links its own site and its neighbours', async ({
   }
   await page.goto('/products/photobooth/');
   await expect(
-    page.getByRole('link', { name: /download for windows/i }),
+    page.getByRole('link', { name: /download for windows/i }).first(),
   ).toHaveAttribute('href', 'https://photobooth.apexvoid.net/download/');
   expect(errors).toEqual([]);
+});
+
+test('breadcrumbs and the product overview show on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/products/');
+  await expect(page.locator('.jump a')).toHaveCount(4);
+  for (const link of await page.locator('.jump a').all())
+    await expect(link).toBeVisible();
+  await page.goto('/products/fate/');
+  await expect(
+    page.locator('.crumbs').getByRole('link', { name: 'Products' }),
+  ).toBeVisible();
+});
+
+test('the secondary action reaches the features of the same page', async ({
+  page,
+}) => {
+  await page.goto('/products/ledger/');
+  const link = page.getByRole('link', { name: /learn about ledger/i });
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/products/ledger/#features');
+  await expect(page.locator('#features h2')).toBeInViewport();
 });
 
 test('Products menu works with a pointer and a keyboard', async ({ page }) => {
@@ -138,7 +192,7 @@ test('products stay reachable without JavaScript', async ({ browser }) => {
     const page = await context.newPage();
     await page.goto('/');
     await expect(page.locator('.submenu-toggle')).toBeHidden();
-    await expect(page.locator('.showcase .art .step').first()).toBeVisible();
+    await expect(page.locator('.showcase .media img').first()).toBeVisible();
     await page
       .locator('header nav')
       .getByRole('link', { name: 'Products' })
@@ -148,31 +202,93 @@ test('products stay reachable without JavaScript', async ({ browser }) => {
   }
 });
 
-test('artwork assembles once when scrolled to, and never loops', async ({
+const loaded = (image: Element) =>
+  (image as HTMLImageElement).complete &&
+  (image as HTMLImageElement).naturalWidth > 0;
+
+test('screenshots load as they come near, in a format the page offers', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  const art = page.locator('.showcase .art').nth(2);
-  await expect(art).toHaveClass(/wait/);
-  await art.scrollIntoViewIfNeeded();
-  await expect(art).toHaveClass(/play/);
-  await expect
-    .poll(() =>
-      page.evaluate(
+  const requested: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/images/products/')) requested.push(path);
+  });
+  for (const product of list) {
+    requested.length = 0;
+    await page.goto(`/products/${product.slug}/`, { waitUntil: 'networkidle' });
+    const cover = page.locator('.detail-hero .media img');
+    await expect(cover).toHaveAttribute('loading', 'eager');
+    await expect(cover).toHaveAttribute('fetchpriority', 'high');
+    // The gallery at the foot of the page costs nothing until it is neared.
+    for (const media of product.gallery)
+      expect(requested.filter((path) => path.startsWith(media.base))).toEqual(
+        [],
+      );
+    for (const image of await page.locator('main .media img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate(loaded)).toBe(true);
+    }
+    expect(requested.every((path) => /\.(avif|webp)$/.test(path))).toBe(true);
+  }
+});
+
+test('a screenshot that fails to load leaves the page usable', async ({
+  page,
+}) => {
+  await page.route('**/images/products/**', (route) => route.abort());
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/products/photobooth/');
+    const figure = page.locator('.detail-hero .media');
+    await expect(figure.locator('img')).toHaveAttribute('alt', /\S{3,}/);
+    await expect(figure.locator('figcaption')).toBeVisible();
+    // The declared size keeps the page from collapsing around it.
+    expect((await figure.locator('img').boundingBox())!.height).toBeGreaterThan(
+      100,
+    );
+    await expect(
+      page.getByRole('link', { name: /download for windows/i }).first(),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+  }
+});
+
+test('the full-size link opens the largest file from the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/products/trading/');
+  const link = page.locator('.detail-hero .media figcaption a');
+  await expect(link).toHaveAccessibleName(/full size/i);
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/images\/products\/trading\/.+-1440\.webp$/);
+});
+
+test('product pages hold still when reduced motion is asked for', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const route of ['/products/', '/products/fate/']) {
+    await page.goto(route);
+    for (const image of await page.locator('main .media img').all())
+      await image.scrollIntoViewIfNeeded();
+    expect(
+      await page.evaluate(
         () =>
           document
             .getAnimations()
             .filter((animation) => animation.playState === 'running').length,
       ),
-    )
-    .toBe(0);
-});
-
-test('reduced motion shows the artwork at once', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await expect(page.locator('.art.wait, .art.play')).toHaveCount(0);
+    ).toBe(0);
+  }
 });
 
 for (const theme of themes) {
@@ -184,8 +300,12 @@ for (const theme of themes) {
       (route) =>
         route.includes('/products/') || route === '/vi/' || route === '/',
     );
-    for (const width of widths) {
-      await page.setViewportSize({ width, height: 900 });
+    // Every supported width, then a phone held sideways.
+    for (const [width, height] of [
+      ...widths.map((value) => [value, 900]),
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
       for (const route of routes) {
         await page.goto(route);
         await page.evaluate(() => document.fonts.ready);
@@ -199,7 +319,8 @@ for (const theme of themes) {
             b.left < a.right - 0.5 &&
             a.top < b.bottom - 0.5 &&
             b.top < a.bottom - 0.5;
-          const blocks = '.panel, .feature, .detail-hero, .gallery, .related a';
+          const blocks =
+            '.panel, .feature, .detail-hero, .detail-lead, .steps > li, .gallery, .detail-columns, .related li a, .jump li a';
           for (const block of document.querySelectorAll(blocks)) {
             // Siblings inside one block never cover each other.
             const parts = Array.from(
@@ -209,7 +330,7 @@ for (const theme of themes) {
             ).filter(
               (part) =>
                 part.getClientRects().length &&
-                !part.matches('.feature-body, .detail-copy'),
+                !part.matches('.feature-body, .detail-copy, .detail-lead'),
             );
             parts.forEach((first, i) =>
               parts.slice(i + 1).forEach((second) => {
@@ -239,16 +360,16 @@ for (const theme of themes) {
             if (element.scrollWidth > element.clientWidth + 1)
               issues.push(`${name} is clipped`);
           }
-          for (const art of document.querySelectorAll('.art')) {
-            const frame = art.getBoundingClientRect();
-            for (const part of art.querySelectorAll('svg, img, figcaption')) {
+          for (const figure of document.querySelectorAll('.media')) {
+            const frame = figure.getBoundingClientRect();
+            for (const part of figure.querySelectorAll('img, figcaption')) {
               const box = part.getBoundingClientRect();
               if (
                 box.left < frame.left - 0.5 ||
                 box.right > frame.right + 0.5 ||
                 box.bottom > frame.bottom + 0.5
               )
-                issues.push('artwork leaves its frame');
+                issues.push('screenshot leaves its figure');
             }
           }
           // Panels sharing a row are the same height with aligned headings.

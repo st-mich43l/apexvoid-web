@@ -54,10 +54,6 @@ for (const asset of [
   'brand/concept-singularity.svg',
   'brand/concept-eclipse.svg',
   'brand/concept-apex-horizon.svg',
-  'images/products/photobooth/studio-dashboard.avif',
-  'images/products/photobooth/studio-camera.avif',
-  'images/products/photobooth/booth-welcome.avif',
-  'images/products/photobooth/booth-frames.avif',
   'fonts/geist-latin-wght-normal.woff2',
   'fonts/geist-vietnamese-wght-normal.woff2',
   'fonts/geist-mono-latin-wght-normal.woff2',
@@ -73,11 +69,10 @@ if (
   !text('index.html').includes('href="/favicon.svg"') ||
   !text('index.html').includes('Beyond the known.') ||
   !text('products/photobooth/index.html').includes(
-    'Demo mode, simulated camera',
+    'Demo with a simulated camera',
   ) ||
   !text('index.html').includes("const key = 'apexvoid-theme'") ||
-  !text('index.html').includes('localStorage.getItem(key)') ||
-  text('products/photobooth/index.html').includes('photobooth-frames.webp')
+  !text('index.html').includes('localStorage.getItem(key)')
 )
   throw new Error('Branded theme or social metadata is missing or stale');
 if (sitemap.includes('/404') || sitemap.includes('/updates/'))
@@ -88,6 +83,22 @@ if (
   text('index.html').includes('singularity-hero')
 )
   throw new Error('Static hero artwork must not be shipped');
+// Every product image a page names is in the build, and none is an original.
+for (const prefix of ['', 'vi/']) {
+  for (const route of [
+    '',
+    'products/',
+    ...slugs.map((s) => `products/${s}/`),
+  ]) {
+    const html = text(`${prefix}${route}index.html`);
+    const images = html.match(/\/images\/products\/[^"\s,]+/g) ?? [];
+    if (!images.length)
+      throw new Error(`No product imagery on ${prefix}${route || '/'}`);
+    for (const image of images)
+      if (!/\.(avif|webp)$/.test(image) || !existsSync(`dist${image}`))
+        throw new Error(`Bad product image on ${prefix}${route}: ${image}`);
+  }
+}
 const titles = new Set();
 const descriptions = new Set();
 for (const prefix of ['', 'vi/']) {
@@ -104,8 +115,13 @@ for (const prefix of ['', 'vi/']) {
   const home = text(`${prefix}index.html`);
   const footer = home.slice(home.indexOf('<footer'));
   for (const slug of slugs) {
+    const action = slug === 'trading' ? 'knowledge-base' : '';
+    const target = slug === 'photobooth' ? `download/` : action;
+    const locale = slug === 'photobooth' ? prefix : '';
     if (
-      !home.includes(`href="https://${slug}.apexvoid.net/"`) ||
+      !home.includes(
+        `href="https://${slug}.apexvoid.net/${locale}${target}"`,
+      ) ||
       !footer.includes(`href="/${prefix}products/${slug}/"`)
     )
       throw new Error(`${prefix || 'en'} homepage is missing ${slug}`);

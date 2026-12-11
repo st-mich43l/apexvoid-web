@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.12.0
+
+AVW-2: premium product experience and ecosystem showcase.
+
+### Added
+
+- Screenshots of all four products, taken with made-up, published, invented or simulated data, in AVIF and WebP at several widths.
+- A homepage showcase and a Products page overview that say what each product is and how it is reached.
+- Product pages with capabilities, a workflow beside the screens it describes, more views, getting started, a closing action and breadcrumbs.
+- An access classification per product (browser, knowledge base, invited account, download), separate from lifecycle status.
+
+### Changed
+
+- The drawn product artwork is replaced by screenshots.
+- Product actions go to the Knowledge Base for Trading and to the download page for Photobooth.
+- The homepage image budget rises from 36 KB to 100 KB and the total from 120 KB to 180 KB; see docs/performance.md.
+
+### Fixed
+
+- Styles for the header menu applied to every `nav` element, which would have hidden new page navigation on phones.
+
 ## 1.11.0
 
 AVW-1: production quality and experience hardening.
