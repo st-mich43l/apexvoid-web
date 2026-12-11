@@ -11,8 +11,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  validate:
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v4
@@ -27,15 +28,81 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm test:privacy
+      - run: pnpm test:preview
       - run: pnpm build
         env:
           SITE_ENV: production
           SITE_URL: https://apexvoid.net
       - run: pnpm test:artifacts
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:budgets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
+  # In the Playwright image, so that no browser is installed at run time and
+  # screenshots are comparable with the committed baselines.
+  browsers:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      # Keep in step with @playwright/test; the first step checks it.
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
+    env:
+      # Firefox refuses to start as root with GitHub's own HOME.
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v6
+      - name: Require the image to match the locked Playwright
+        run: grep -q "^  '@playwright/test@1.65.2':" pnpm-lock.yaml
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
       - run: pnpm test:e2e
-      - run: docker build --build-arg SITE_ENV=production --build-arg SITE_URL=https://apexvoid.net --build-arg APP_VERSION="$(node -p 'require("./package.json").version')" -t apexvoid-web:ci .
-      - run: scripts/test-container.sh apexvoid-web:ci
+      - run: pnpm test:compat
+      - run: pnpm exec playwright test --project=visual --update-snapshots=none
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          # Traces, failed screenshots and visual differences.
+          name: browser-failures
+          path: |
+            test-results
+            playwright-report
+          retention-days: 14
+  container:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the production image
+        run: >-
+          docker build --build-arg SITE_ENV=production
+          --build-arg SITE_URL=https://apexvoid.net
+          --build-arg APP_VERSION="$(node -p 'require("./package.json").version')"
+          --build-arg REVISION="$GITHUB_SHA"
+          --build-arg CREATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          -t apexvoid-web:ci .
+      - run: scripts/test-container.sh apexvoid-web:ci "$GITHUB_SHA"
+      - name: Check it in a browser, under its real headers
+        run: |
+          docker run -d --name web -p 127.0.0.1:8080:8080 apexvoid-web:ci
+          BASE_URL=http://127.0.0.1:8080 PROJECTS=container scripts/visual.sh
+      - name: Container log
+        if: failure()
+        run: docker logs web || true
       - name: Scan production image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -44,3 +111,15 @@ jobs:
           exit-code: '1'
           severity: HIGH,CRITICAL
           ignore-unfixed: true
+  # One name to require in branch protection.
+  validate:
+    needs: [quality, browsers, container]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to have passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done
