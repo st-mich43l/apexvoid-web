@@ -1,0 +1,5 @@
+/* For screenshots of one section: nothing fixed or sticky over it. */
+.header,
+.skip {
+  visibility: hidden !important;
+}

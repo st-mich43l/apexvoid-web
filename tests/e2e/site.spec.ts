@@ -142,8 +142,8 @@ test('language switching preserves path, query and fragment', async ({
     .click();
   await expect(page).toHaveURL(/\/products\/photobooth\/\?ref=menu#main$/);
   await expect(
-    page.getByRole('link', { name: /explore photobooth/i }),
-  ).toHaveAttribute('href', 'https://photobooth.apexvoid.net/');
+    page.getByRole('link', { name: /download for windows/i }).first(),
+  ).toHaveAttribute('href', 'https://photobooth.apexvoid.net/download/');
 });
 test('responsive layouts and mobile keyboard navigation', async ({ page }) => {
   test.setTimeout(180000);
