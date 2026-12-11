@@ -11,7 +11,7 @@
 
 The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and Tailwind generate HTML without a client framework; Nginx serves the output as a non-root container. The application version is defined in `package.json`.
 
-**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Current version:** 1.6.0
+**Live site:** [apexvoid.net](https://apexvoid.net) · **Languages:** English and Vietnamese · **Running version:** [apexvoid.net/version.json](https://apexvoid.net/version.json)
 
 ## What this project includes
 
@@ -47,20 +47,13 @@ Use Node.js 22.23.4 or later in the Node 22 line and pnpm 12.28.0. Enable Corepa
 pnpm install --frozen-lockfile
 pnpm dev
 pnpm format:check && pnpm lint && pnpm check && pnpm test
-pnpm test:privacy
 SITE_ENV=production SITE_URL=https://apexvoid.net pnpm build
-pnpm test:artifacts
+pnpm test:artifacts && pnpm test:budgets
 pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Playwright serves the built files locally; it does not build them. Container checks require Docker:
-
-```sh
-docker build --build-arg SITE_ENV=production --build-arg SITE_URL=https://apexvoid.net \
-  --build-arg APP_VERSION="$(node -p 'require("./package.json").version')" -t apexvoid-web:check .
-scripts/test-container.sh apexvoid-web:check
-```
+Playwright serves the built files locally; it does not build them. Privacy, preview, browser compatibility, screenshot and container checks are in [testing](docs/testing.md).
 
 ## Content and design
 
@@ -87,25 +80,12 @@ The release requires two repository-level Actions secrets (or organization secre
 
 Configure them under repository Settings → Secrets and variables → Actions. Secrets scoped only to the `production` environment are not forwarded by the separate reusable-workflow caller. The release checks both secret names for nonempty values before building; it never prints their values. If either is missing, configure it and rerun the failed release from Actions or dispatch a new release on `master`.
 
-The release workflow runs automatically on pushes to `master` (including merged PRs) and also supports manual dispatch from `master`. It runs the `CI` workflow as its validation step, so `CI` does not run separately on pushes to `master`. After the credential preflight, it validates, enters the `production` environment, builds with production metadata, scans before publishing, publishes a full commit tag, and passes the scanned registry digest to the existing Ansible deployment. It verifies public routes and existing public services afterwards. Review workflow and protection settings before use; no production deployment is performed by a pull request.
-
-For rollback, before deployment record the current `apexvoid-web` image tag and digest, the website and Ansible revisions and the routing revision. If a release fails, retain logs, stop rollout and, when authorized, redeploy the previously approved image tag using the existing Ansible `project=apexvoid-web` and `image_tag` interface with the previous approved configuration revision. Verify website health and the other public services. Do not remove volumes or restart unrelated services. Rollback has not been exercised on production.
+The release workflow runs automatically on pushes to `master` (including merged PRs) and also supports manual dispatch from `master`. It runs the `CI` workflow as its validation step, so `CI` does not run separately on pushes to `master`. It deploys the scanned image by digest, then verifies that the new version, commit and digest are what is live; the other products' health is reported and only a new failure fails the run. No production deployment is performed by a pull request. Verification and rollback are described in [operations](docs/operations.md).
 
 Routing handles TLS and HTTP-to-HTTPS redirects. Verify DNS, certificate coverage and renewal and the existing product services before and after release. If the apex returns 502, check that the website container is healthy on the shared network under the expected alias. Do not change email or DNS records as part of the website deployment.
 
 No tracking, analytics, form submission, cookies or backend are introduced by this site. The public contact channels are the ones listed in `src/config/site.ts`, approved by the owner. No legal text has been approved. The repository has no selected license.
 
-## Local audit record
+## Performance and image notes
 
-On 9 December 2026, Lighthouse 13.7.0 audited the production build served on
-localhost with headless Chromium 159, default mobile emulation and simulated
-throttling (150 ms RTT, approximately 1.6 Mbps, 4× CPU slowdown). One run
-measured performance 100, accessibility 100, best practices 100, SEO 100,
-LCP 0.9 s and CLS 0. These are laboratory measurements and vary with the host;
-they do not establish field INP or WCAG conformance. The automated browser
-suite runs axe checks and keyboard interaction across the published routes.
-
-The Docker build upgrades runtime Alpine packages to pick up security fixes.
-Because the base image tags and Alpine package repository can change, identical
-source revisions are not guaranteed to produce byte-identical images. Record
-and deploy the scanned image digest; do not treat a rebuild as the same artifact.
+Measurements, budgets and known gaps are in [performance](docs/performance.md). The Docker build upgrades runtime Alpine packages to pick up security fixes. Because the base image tags and Alpine package repository can change, identical source revisions are not guaranteed to produce byte-identical images. Record and deploy the scanned image digest; do not treat a rebuild as the same artifact.

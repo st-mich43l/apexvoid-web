@@ -78,13 +78,17 @@ Measured on an NVIDIA RTX 3050 (headless Chrome, GPU readback after each draw):
 
 The geometry pass repeats when the canvas size or tier changes, not on a theme change. At 2.6 megapixels its cache takes about 94 MB of GPU memory. A software rasterizer takes over a second for it.
 
+Setup runs in separate tasks: context, noise, light paths, then shader compile and link (in the background where `KHR_parallel_shader_compile` exists), with a 250 ms pause before the new context is first queried. The first frame and every animated one are copied to the visible canvas only once a fence shows the GPU has finished them, so the main thread does not wait on it. Changes that must not lag (theme, size, a still frame) draw and copy at once. A resize re-marches the geometry only after it has held for 120 ms.
+
 The backing store is also capped at 2.6 megapixels. When 90 frames average more than 1.15 times the frame budget, the rate drops (60, then 30, then 20) and stays there. Stars never change while visible.
 
 ## Lifecycle and accessibility
 
 - `data-state` is `running`, `paused` (offscreen or hidden tab; resumes by itself) or `static` (reduced motion or the pause button). Only `running` requests animation frames.
 - The canvas is `aria-hidden`, takes no pointer events and never holds focus. The pause button is outside the hidden subtree, and its choice is stored in `apexvoid-motion`.
-- Without JavaScript, a 2D context, WebGL 2 or `EXT_color_buffer_float`, the CSS composition stays in place (and the star field is not drawn).
+- Without JavaScript, a 2D context, WebGL 2 or `EXT_color_buffer_float`, or if a shader does not link, the CSS composition stays in place (and the star field is not drawn). Nothing is retried.
+- A lost context shows the CSS composition and stops the loop. A restored one is rebuilt and redrawn; a visitor's pause still holds.
+- Removing the element stops the loop, disconnects the observers and releases the context.
 
 ## Testing hook
 
