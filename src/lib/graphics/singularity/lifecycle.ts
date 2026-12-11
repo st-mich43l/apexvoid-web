@@ -19,6 +19,8 @@ import type {
 } from './types';
 
 export interface MotionInputs {
+  /** The graphics context is lost; drawing waits for it to return. */
+  graphicsLost?: boolean;
   pageVisible: boolean;
   onScreen: boolean;
   reducedMotion: boolean;
@@ -28,9 +30,13 @@ export interface MotionInputs {
 /** `static` holds one composed frame; `paused` resumes on its own. */
 export function resolveMotion(inputs: MotionInputs): MotionState {
   if (inputs.reducedMotion || inputs.userPaused) return 'static';
-  return inputs.pageVisible && inputs.onScreen ? 'running' : 'paused';
+  return inputs.pageVisible && inputs.onScreen && !inputs.graphicsLost
+    ? 'running'
+    : 'paused';
 }
 
+/** A resize must hold this long before the geometry is marched again. */
+const RESIZE_SETTLE_MS = 120;
 const SAMPLE_FRAMES = 90;
 /** Start-up frames that say nothing about the device. */
 const WARMUP_FRAMES = 30;
@@ -82,10 +88,20 @@ export function defineSingularity() {
     private userPaused = false;
     private frozen = false;
     private sized = false;
+    private lost = false;
+    private resizeTimer = 0;
+    /** True once a first frame has reached the canvas. */
+    private warm = false;
 
     connectedCallback() {
       const canvas = this.querySelector('canvas');
       if (!canvas) return;
+      this.abort = new AbortController();
+      void this.start(canvas, this.abort.signal);
+    }
+
+    /** Sets up in separate tasks; the CSS composition shows meanwhile. */
+    private async start(canvas: HTMLCanvasElement, signal: AbortSignal) {
       const nav = navigator as Navigator & {
         deviceMemory?: number;
         connection?: { saveData?: boolean };
@@ -98,14 +114,36 @@ export function defineSingularity() {
         saveData: !!nav.connection?.saveData,
       });
       this.fps = PROFILES[this.tier].fps;
+      let renderer: SingularityRenderer;
+      this.lost = false;
       try {
-        this.renderer = new SingularityRenderer(canvas);
-        this.renderer.setQuality(PROFILES[this.tier]);
-        this.renderer.setTheme(currentTheme());
+        renderer = await SingularityRenderer.create(canvas, {
+          lost: () => {
+            this.lost = true;
+            this.warm = false;
+            // Shows the CSS composition instead of an empty canvas.
+            delete this.dataset.ready;
+            this.update();
+          },
+          restored: () => {
+            this.lost = false;
+            void this.firstFrame();
+            this.update();
+          },
+          failed: () => this.fail(),
+        });
       } catch {
         // The CSS fallback stays in place.
         return;
       }
+      if (signal.aborted) {
+        renderer.dispose();
+        return;
+      }
+      this.renderer = renderer;
+      this.lost ||= !renderer.ready;
+      renderer.setQuality(PROFILES[this.tier]);
+      renderer.setTheme(currentTheme());
 
       this.scene = this.closest<HTMLElement>('[data-sky-scene]') ?? this;
       const stars =
@@ -115,12 +153,18 @@ export function defineSingularity() {
         this.sky.setTheme(currentTheme());
       }
 
-      this.abort = new AbortController();
-      const { signal } = this.abort;
       this.time = STILL_TIME;
       this.userPaused = storedPause();
 
-      const resize = new ResizeObserver(() => this.measure(canvas));
+      const resize = new ResizeObserver(() => {
+        // Show the first size at once; after that, wait for resizing to stop.
+        if (!this.sized) return this.measure(canvas);
+        clearTimeout(this.resizeTimer);
+        this.resizeTimer = window.setTimeout(
+          () => this.measure(canvas),
+          RESIZE_SETTLE_MS,
+        );
+      });
       resize.observe(canvas);
       resize.observe(this.scene);
       const intersection = new IntersectionObserver((entries) => {
@@ -182,14 +226,30 @@ export function defineSingularity() {
     }
 
     disconnectedCallback() {
+      this.teardown();
+    }
+
+    private teardown() {
       this.stop();
       this.abort.abort();
       this.observers.forEach((observer) => observer.disconnect());
       this.observers = [];
+      clearTimeout(this.resizeTimer);
+      this.renderer?.dispose();
       this.renderer = undefined;
       this.sky = undefined;
       this.sized = false;
+      this.warm = false;
       delete this.dataset.ready;
+    }
+
+    /** Gives up for good, leaving the CSS composition in place. */
+    private fail() {
+      this.teardown();
+      this.state = 'static';
+      this.dataset.state = this.state;
+      const button = this.querySelector('button');
+      if (button) button.hidden = true;
     }
 
     stats(): RendererStats | null {
@@ -222,9 +282,30 @@ export function defineSingularity() {
           height,
         ),
       );
+      const first = !this.sized;
       this.sized = true;
       this.measureSky(width, height);
-      this.render();
+      if (first) void this.firstFrame();
+      else this.render();
+    }
+
+    /**
+     * The first frame includes the march through the disk, so it is waited for
+     * without holding the main thread.
+     */
+    private async firstFrame() {
+      const renderer = this.renderer;
+      if (!renderer || !this.sized) return;
+      try {
+        if (!renderer.submit(this.time)) return;
+        while (renderer.pending && !renderer.settled())
+          await new Promise((resolve) => setTimeout(resolve, 16));
+        // A frame drawn meanwhile, or a lost context, leaves nothing to copy.
+        if (renderer !== this.renderer || !renderer.pending) return;
+        if (renderer.present()) this.shown();
+      } catch {
+        this.fail();
+      }
     }
 
     private measureSky(canvasWidth: number, canvasHeight: number) {
@@ -270,8 +351,9 @@ export function defineSingularity() {
 
     /** Fades the cursor links in while the mouse is over the scene. */
     private follow(seconds: number) {
-      const box = this.scene.getBoundingClientRect();
       const { cursor, pointer } = this;
+      if (!cursor && pointer.strength < 0.001) return;
+      const box = this.scene.getBoundingClientRect();
       const inside =
         !!cursor &&
         cursor.x >= box.left &&
@@ -291,9 +373,20 @@ export function defineSingularity() {
       this.pointer = restingPointer();
     }
 
+    /** Draws now, for changes that must not lag: theme, size, a still frame. */
     private render() {
-      if (!this.renderer || !this.sized) return;
-      this.renderer.draw(this.time);
+      if (!this.renderer || !this.sized || !this.warm) return;
+      try {
+        if (!this.renderer.draw(this.time)) return;
+      } catch {
+        this.fail();
+        return;
+      }
+      this.shown();
+    }
+
+    private shown() {
+      this.warm = true;
       this.sky?.draw(this.time, this.pointer);
       this.frames += 1;
       this.dataset.ready = '';
@@ -325,6 +418,7 @@ export function defineSingularity() {
     }
 
     private update() {
+      if (!this.renderer) return;
       this.state = this.frozen
         ? 'static'
         : resolveMotion({
@@ -332,6 +426,7 @@ export function defineSingularity() {
             onScreen: this.onScreen,
             reducedMotion: this.reduced.matches,
             userPaused: this.userPaused,
+            graphicsLost: this.lost,
           });
       this.dataset.state = this.state;
       if (this.reduced.matches) {
@@ -368,6 +463,8 @@ export function defineSingularity() {
 
     private tick = (now: number) => {
       this.request = requestAnimationFrame(this.tick);
+      const renderer = this.renderer;
+      if (!renderer || !this.warm) return;
       if (!this.last) {
         this.last = now;
         return;
@@ -375,11 +472,20 @@ export function defineSingularity() {
       const elapsed = now - this.last;
       // The slack keeps an even cadence on 60, 75, 120 and 144 Hz displays.
       if (elapsed < 1000 / this.fps - 4) return;
+      // Copying a frame the card has not finished would block; try next time.
+      if (renderer.pending && !renderer.settled()) return;
       this.last = now;
       const seconds = Math.min(elapsed, 100) / 1000;
       this.time += seconds;
       this.follow(seconds);
-      this.render();
+      // Shows the frame sent last time, then sends the next one.
+      try {
+        if (renderer.pending && renderer.present()) this.shown();
+        renderer.submit(this.time);
+      } catch {
+        this.fail();
+        return;
+      }
 
       if (this.warmup > 0) {
         this.warmup -= 1;

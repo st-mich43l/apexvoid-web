@@ -180,6 +180,11 @@ describe('singularity quality and motion', () => {
     expect(resolveMotion({ ...visible, pageVisible: false })).toBe('paused');
     expect(resolveMotion({ ...visible, reducedMotion: true })).toBe('static');
     expect(resolveMotion({ ...visible, userPaused: true })).toBe('static');
+    expect(resolveMotion({ ...visible, graphicsLost: true })).toBe('paused');
+    // A pause is not undone by the context going away and coming back.
+    expect(
+      resolveMotion({ ...visible, userPaused: true, graphicsLost: true }),
+    ).toBe('static');
   });
 });
 
