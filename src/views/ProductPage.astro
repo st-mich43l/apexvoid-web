@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import ProductAction from '../components/products/ProductAction.astro';
 import ProductFacts from '../components/products/ProductFacts.astro';
 import ProductMedia from '../components/products/ProductMedia.astro';
+import ArchitectureSection from '../components/architecture/ArchitectureSection.astro';
+import { productDiagrams } from '../data/architecture/registry';
+import '../styles/architecture.css';
 import { dictionaries, localePath, type Locale } from '../i18n';
 import { publicExternalUrl } from '../config/site';
 import { products, visibleProducts, type Product } from '../data/products';
@@ -27,6 +30,7 @@ const related = visibleProducts(products).filter(
   (other) => other.id !== product.id,
 );
 const download = product.access === 'download';
+const architecture = productDiagrams(product.slug);
 const description = product.seo?.[locale]?.description ?? content.short;
 ---
 
@@ -127,6 +131,27 @@ const description = product.seo?.[locale]?.description ?? content.short;
         )}
       </div>
     </section>
+
+    {architecture.length > 0 && (
+      <section class="section arch-section" id="architecture">
+        <div class="shell">
+          <div class="arch-block">
+            <h2>
+              {t.architecture.productTitle.replace('{name}', product.name)}
+            </h2>
+            <p>
+              {t.architecture.productText}{' '}
+              <a class="text-link" href={localePath(locale, '/architecture/')}>
+                {t.architecture.seeAll} <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </div>
+          {architecture.map((diagram) => (
+            <ArchitectureSection locale={locale} diagram={diagram} level="h3" />
+          ))}
+        </div>
+      </section>
+    )}
 
     <section class="section getting-started">
       <div class="shell detail-columns">

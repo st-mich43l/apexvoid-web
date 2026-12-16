@@ -258,7 +258,7 @@ const socialImage = production
                   </ul>
                 </li>
               ) : (
-                <li>
+                <li class:list={{ 'nav-home': item.href === '/' }}>
                   <a
                     href={localePath(locale, item.href)}
                     aria-current={active(item.href)}

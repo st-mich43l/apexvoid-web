@@ -669,7 +669,7 @@ footer::before {
     gap: 18px;
   }
   nav:where(#navigation) ul {
-    gap: 15px;
+    gap: 14px;
   }
   .hero {
     gap: 28px;
@@ -681,7 +681,7 @@ footer::before {
     grid-column: 1 / -1;
   }
 }
-/* Five destinations only fit beside the controls when set a little tighter. */
+/* Six destinations only fit beside the controls when set a little tighter. */
 @media (min-width: 761px) and (max-width: 900px) {
   .nav-wrap {
     gap: 14px;
@@ -942,16 +942,33 @@ html:not([data-theme]) .menu-toggle {
     min-width: min(100%, 240px);
   }
 }
-/* The footer lists five destinations and still has to stay short on a phone. */
+/* The footer lists six destinations and still has to stay short on a phone,
+   so each list runs across the page instead of down it. */
 @media (max-width: 430px) {
   footer {
-    padding-top: 20px;
+    padding-top: 16px;
+  }
+  .footer-grid {
+    row-gap: 12px;
+    padding-bottom: 12px;
+  }
+  .footer-grid .eyebrow {
+    margin-bottom: 2px;
+  }
+  .footer-grid > div:not(.footer-brand) {
+    grid-column: 1 / -1;
+  }
+  .footer-grid ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
   }
   .footer-brand > p {
     margin-top: 4px;
   }
   .footer-bottom {
-    padding-block: 8px;
+    gap: 2px 18px;
+    padding-block: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1023,4 +1040,8 @@ html:not([data-theme]) .menu-toggle {
     grid-column: 1;
     grid-row: auto;
   }
+}
+/* The short pointer to the architecture page: no drawing on the homepage. */
+.architecture-intro {
+  margin-bottom: 0;
 }

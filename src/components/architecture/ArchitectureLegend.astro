@@ -1,0 +1,69 @@
+---
+import type { Diagram } from '../../data/architecture/types';
+import { dictionaries, type Locale } from '../../i18n';
+import { nodeShape } from '../../lib/architecture/node-shape';
+interface Props {
+  locale: Locale;
+  diagram: Diagram;
+}
+const { locale, diagram } = Astro.props;
+const t = dictionaries[locale].architecture;
+const unique = <T,>(values: T[]) => [...new Set(values)];
+const nodeTypes = unique(diagram.nodes.map((node) => node.type));
+const linkTypes = unique(diagram.connections.map((link) => link.type));
+const areaKinds = unique((diagram.boundaries ?? []).map((area) => area.kind));
+---
+
+<div class="arch-legend">
+  <p class="arch-legend-title">{t.legend}</p>
+  <ul>
+    {nodeTypes.map((type) => {
+      const shape = nodeShape(type, [1, 1, 30, 20]);
+      return (
+        <li>
+          <svg viewBox="0 0 32 22" aria-hidden="true">
+            <g class={`arch-node arch-node-${type}`}>
+              <path class="arch-shape" d={shape.outline} />
+              {shape.detail && <path class="arch-detail" d={shape.detail} />}
+            </g>
+          </svg>
+          {t.nodeTypes[type]}
+        </li>
+      );
+    })}
+  </ul>
+  <ul>
+    {linkTypes.map((type) => (
+      <li>
+        <svg viewBox="0 0 32 22" aria-hidden="true">
+          <path class={`arch-link arch-link-${type}`} d="M1 11H25" />
+          <path
+            class={
+              type === 'feedback'
+                ? 'arch-head-hollow'
+                : ['event', 'deployment', 'navigation'].includes(type)
+                  ? 'arch-head-open'
+                  : 'arch-head'
+            }
+            d={
+              ['event', 'deployment', 'navigation'].includes(type)
+                ? 'M23 7L31 11L23 15'
+                : 'M23 7L31 11L23 15Z'
+            }
+          />
+        </svg>
+        {t.linkTypes[type]}
+      </li>
+    ))}
+    {areaKinds.map((kind) => (
+      <li>
+        <svg viewBox="0 0 32 22" aria-hidden="true">
+          <g class={`arch-boundary arch-boundary-${kind}`}>
+            <rect x="1" y="1" width="30" height="20" rx="5" />
+          </g>
+        </svg>
+        {t.boundaryKinds[kind]}
+      </li>
+    ))}
+  </ul>
+</div>

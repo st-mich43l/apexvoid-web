@@ -78,6 +78,28 @@ const contacts = site.contacts.filter((contact) =>
           <ProductShowcase locale={locale} />
         </div>
       </section>
+      <section class="section" aria-labelledby="home-architecture-title">
+        <div class="shell">
+          <div class="section-head architecture-intro">
+            <div>
+              <span class="eyebrow">
+                <span class="dot"></span> {t.architecture.home.eyebrow}
+              </span>
+              <h2 id="home-architecture-title">
+                {t.architecture.home.first}
+                <br />
+                <em>{t.architecture.home.second}</em>
+              </h2>
+            </div>
+            <div>
+              <p>{t.architecture.home.text}</p>
+              <a class="text-link" href={localePath(locale, '/architecture/')}>
+                {t.architecture.home.link} <span>→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
       <section class="section philosophy">
         <div class="shell philosophy-grid">
           <div>

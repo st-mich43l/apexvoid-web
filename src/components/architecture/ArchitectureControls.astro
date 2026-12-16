@@ -1,0 +1,29 @@
+---
+import type { Diagram } from '../../data/architecture/types';
+import { dictionaries, type Locale } from '../../i18n';
+interface Props {
+  locale: Locale;
+  diagram: Diagram;
+}
+const { locale, diagram } = Astro.props;
+const t = dictionaries[locale].architecture;
+---
+
+<div class="arch-controls">
+  <p class="arch-status" role="status" data-status></p>
+  <button type="button" data-clear hidden>
+    {t.clear}
+  </button>
+  <button type="button" class="arch-expand" data-expand hidden>
+    {t.expand}
+  </button>
+</div>
+<dialog class="arch-dialog" aria-label={diagram.title[locale]}>
+  <div class="arch-dialog-head">
+    <p>{diagram.title[locale]}</p>
+    <button type="button" data-close>
+      {t.close}
+    </button>
+  </div>
+  <div class="arch-dialog-body" data-dialog-body></div>
+</dialog>

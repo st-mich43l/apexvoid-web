@@ -1,0 +1,231 @@
+---
+import ArchitectureControls from './ArchitectureControls.astro';
+import ArchitectureDiagram from './ArchitectureDiagram.astro';
+import ArchitectureLegend from './ArchitectureLegend.astro';
+import ArchitectureSteps from './ArchitectureSteps.astro';
+import type { Diagram } from '../../data/architecture/types';
+import { verifiedOn } from '../../data/architecture/sources';
+import { dictionaries, type Locale } from '../../i18n';
+interface Props {
+  locale: Locale;
+  diagram: Diagram;
+  /** Heading level of the diagram's title. */
+  level?: 'h2' | 'h3';
+}
+const { locale, diagram, level: Heading = 'h2' } = Astro.props;
+const t = dictionaries[locale].architecture;
+const names = new Map(
+  diagram.nodes.map((node) => [
+    node.id,
+    typeof node.name === 'string' ? node.name : node.name[locale],
+  ]),
+);
+---
+
+<apex-architecture>
+  <article
+    class="arch"
+    id={`architecture-${diagram.id}`}
+    aria-labelledby={`architecture-${diagram.id}-title`}
+  >
+    <header class="arch-head-block">
+      <span class="arch-index" aria-hidden="true">
+        {diagram.number}
+      </span>
+      <Heading id={`architecture-${diagram.id}-title`}>
+        {diagram.title[locale]}
+      </Heading>
+      <p>{diagram.description[locale]}</p>
+    </header>
+
+    <ArchitectureDiagram locale={locale} diagram={diagram} />
+    <ArchitectureControls locale={locale} diagram={diagram} />
+
+    <ArchitectureSteps locale={locale} diagram={diagram} />
+
+    <div class="arch-notes">
+      <p class="arch-principle">
+        <span>{t.principle}</span>
+        {diagram.principle[locale]}
+      </p>
+      {diagram.rules && (
+        <div class="arch-rules">
+          <p>{t.rules}</p>
+          <ul>
+            {diagram.rules.map((rule) => (
+              <li>{rule[locale]}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+
+    <ArchitectureLegend locale={locale} diagram={diagram} />
+
+    <details class="arch-details">
+      <summary>{t.details}</summary>
+      <dl>
+        {diagram.nodes.map((node) => (
+          <div data-highlight-node={node.id}>
+            <dt data-action>{names.get(node.id)}</dt>
+            <dd>{node.responsibility[locale]}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="arch-details-title">{t.connections}</p>
+      <ul class="arch-connections">
+        {diagram.connections.map((link) => (
+          <li>
+            {names.get(link.from)} <span aria-hidden="true">→</span>
+            <span class="sr-only">{t.to}</span> {names.get(link.to)}:{' '}
+            {link.label[locale]} <em>({t.linkTypes[link.type]})</em>
+          </li>
+        ))}
+      </ul>
+    </details>
+
+    <p class="arch-sources">
+      {t.checked.replace('{date}', verifiedOn)}{' '}
+      {diagram.sources.map((source) => (
+        <a
+          href={`https://github.com/st-mich43l/${source.repo}/tree/${source.commit}`}
+        >
+          {source.repo}@{source.commit.slice(0, 7)}
+        </a>
+      ))}
+    </p>
+  </article>
+</apex-architecture>
+
+<script>
+  class ApexArchitecture extends HTMLElement {
+    pinned: HTMLElement | null = null;
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = 'true';
+      const find = <T extends Element>(selector: string) =>
+        this.querySelector<T>(selector);
+      const clear = find<HTMLButtonElement>('[data-clear]')!;
+      const status = find<HTMLElement>('[data-status]')!;
+
+      // Text becomes a control only once it can do something.
+      this.querySelectorAll<HTMLElement>('[data-action]').forEach((text) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = text.className;
+        button.setAttribute('aria-pressed', 'false');
+        button.append(...text.childNodes);
+        const owner = text.closest<HTMLElement>(
+          '[data-highlight], [data-highlight-node]',
+        )!;
+        if (text.tagName === 'SPAN') {
+          button.dataset.action = '';
+          text.replaceWith(button);
+        } else {
+          text.append(button);
+        }
+        button.addEventListener('click', () => {
+          this.pin(this.pinned === owner ? null : owner);
+        });
+        button.addEventListener('focus', () => this.show(owner));
+        button.addEventListener('blur', () => this.show(this.pinned));
+        owner.addEventListener('pointerenter', () => this.show(owner));
+        owner.addEventListener('pointerleave', () => this.show(this.pinned));
+      });
+
+      this.querySelectorAll<SVGGElement>('figure [data-node]').forEach(
+        (node) => {
+          node.addEventListener('pointerenter', () => {
+            const id = node.dataset.node!;
+            this.light(this.linksOf(id), [id]);
+            status.textContent = node.querySelector('title')?.textContent ?? '';
+          });
+          node.addEventListener('pointerleave', () => {
+            status.textContent = '';
+            this.show(this.pinned);
+          });
+        },
+      );
+
+      clear.addEventListener('click', () => this.pin(null));
+      this.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && this.pinned) this.pin(null);
+      });
+
+      const expand = find<HTMLButtonElement>('[data-expand]')!;
+      const dialog = find<HTMLDialogElement>('dialog')!;
+      const figure = find<HTMLElement>('[data-figure]')!;
+      const body = find<HTMLElement>('[data-dialog-body]')!;
+      expand.hidden = false;
+      // The drawing is moved rather than copied, so its ids stay unique.
+      const wide = find<SVGSVGElement>('svg[data-layout="wide"]')!;
+      const narrow = find<SVGSVGElement>('svg[data-layout="narrow"]')!;
+      expand.addEventListener('click', () => {
+        figure.style.minHeight = `${figure.offsetHeight}px`;
+        body.append(wide);
+        dialog.showModal();
+      });
+      find('[data-close]')!.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        figure.insertBefore(wide, narrow);
+        figure.style.minHeight = '';
+        expand.focus();
+      });
+      window.matchMedia('(max-width: 999px)').addEventListener('change', () => {
+        if (dialog.open) dialog.close();
+      });
+    }
+
+    linksOf(node: string): string[] {
+      return Array.from(
+        this.querySelectorAll<SVGPathElement>(
+          `[data-from="${node}"], [data-to="${node}"]`,
+        ),
+        (path) => path.dataset.link!,
+      );
+    }
+
+    pin(owner: HTMLElement | null) {
+      this.pinned = owner;
+      this.querySelector<HTMLButtonElement>('[data-clear]')!.hidden = !owner;
+      this.querySelectorAll('[aria-pressed]').forEach((button) =>
+        button.setAttribute(
+          'aria-pressed',
+          String(!!owner && owner.contains(button)),
+        ),
+      );
+      this.show(owner);
+    }
+
+    show(owner: HTMLElement | null) {
+      if (!owner) return this.light([], []);
+      const node = owner.dataset.highlightNode;
+      if (node) return this.light(this.linksOf(node), [node]);
+      this.light(owner.dataset.highlight!.split(' ').filter(Boolean), []);
+    }
+
+    light(links: string[], nodes: string[]) {
+      const on = new Set(links);
+      const ends = new Set(nodes);
+      const root = this.querySelector('article')!;
+      const all = [
+        ...this.querySelectorAll<SVGElement>('[data-link], [data-badge]'),
+        ...(this.querySelector('dialog')?.querySelectorAll<SVGElement>(
+          '[data-link], [data-badge]',
+        ) ?? []),
+      ];
+      for (const element of all) {
+        const id = element.dataset.link ?? element.dataset.badge!;
+        element.classList.toggle('is-on', on.has(id));
+        if (on.has(id) && element.dataset.from)
+          ends.add(element.dataset.from).add(element.dataset.to!);
+      }
+      this.querySelectorAll<SVGElement>('[data-node]').forEach((element) =>
+        element.classList.toggle('is-on', ends.has(element.dataset.node!)),
+      );
+      root.classList.toggle('is-focusing', on.size > 0 || nodes.length > 0);
+    }
+  }
+  if (!customElements.get('apex-architecture'))
+    customElements.define('apex-architecture', ApexArchitecture);
+</script>

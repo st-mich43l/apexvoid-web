@@ -6,6 +6,7 @@ export const site = {
     { key: 'home', href: '/' },
     { key: 'products', href: '/products/' },
     { key: 'portfolio', href: '/portfolio/' },
+    { key: 'architecture', href: '/architecture/' },
     { key: 'about', href: '/about/' },
     { key: 'contact', href: '/contact/' },
   ],

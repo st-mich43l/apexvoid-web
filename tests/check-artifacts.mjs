@@ -5,6 +5,7 @@ const slugs = ['fate', 'trading', 'ledger', 'photobooth'];
 const routes = [
   '',
   'products/',
+  'architecture/',
   'portfolio/',
   ...slugs.map((slug) => `products/${slug}/`),
   'about/',
@@ -98,6 +99,41 @@ for (const prefix of ['', 'vi/']) {
     for (const image of images)
       if (!/\.(avif|webp)$/.test(image) || !existsSync(`dist${image}`))
         throw new Error(`Bad product image on ${prefix}${route}: ${image}`);
+  }
+}
+// Each drawing is published once, on the page that owns it.
+const drawings = {
+  '': [],
+  'architecture/': ['ecosystem', 'infrastructure', 'delivery'],
+  'products/fate/': ['fate'],
+  'products/trading/': ['trading-system', 'trading-lifecycle'],
+  'products/ledger/': ['ledger', 'ledger-bank-sync'],
+  'products/photobooth/': ['photobooth'],
+};
+for (const prefix of ['', 'vi/']) {
+  for (const [route, expected] of Object.entries(drawings)) {
+    const html = text(`${prefix}${route}index.html`);
+    const found = [...html.matchAll(/id="architecture-([a-z-]+?)"/g)]
+      .map((match) => match[1])
+      .filter((id) => !id.endsWith('-title'));
+    if (found.join() !== expected.join())
+      throw new Error(
+        `${prefix}${route || '/'} shows [${found}] instead of [${expected}]`,
+      );
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+    if (new Set(ids).size !== ids.length)
+      throw new Error(`Duplicate document ids on ${prefix}${route || '/'}`);
+    for (const [, ref] of html.matchAll(/url\(#([^)"]+)\)/g))
+      if (!ids.includes(ref))
+        throw new Error(`Missing marker ${ref} on ${prefix}${route || '/'}`);
+    // Path data is full of dotted numbers; only the rest can hold an address.
+    if (
+      expected.length &&
+      /(?<![\d.])(\d{1,3}\.){3}\d{1,3}(?![\d.])/.test(
+        html.replace(/\sd="[^"]*"/g, ''),
+      )
+    )
+      throw new Error(`Network address on ${prefix}${route}`);
   }
 }
 const titles = new Set();

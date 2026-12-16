@@ -44,6 +44,34 @@ for (const scheme of themes) {
   });
 }
 
+test('an architecture diagram draws, fits and expands', async ({ page }) => {
+  const errors = collectErrors(page);
+  for (const [width, layout] of [
+    [1440, 'wide'],
+    [320, 'narrow'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/architecture/');
+    const drawing = page.locator(`#architecture-ecosystem .arch-${layout}`);
+    await expect(drawing).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+      layout,
+    ).toBe(0);
+  }
+  await page.setViewportSize({ width: 1440, height: 800 });
+  const diagram = page.locator('#architecture-ecosystem');
+  await diagram.getByRole('button', { name: 'Expand diagram' }).click();
+  await expect(diagram.locator('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(diagram.locator('dialog')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('switching language keeps the route', async ({ page }) => {
   await page.goto('/products/ledger/?ref=a#main');
   await page

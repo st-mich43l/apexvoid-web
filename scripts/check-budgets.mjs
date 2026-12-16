@@ -22,6 +22,14 @@ const budgets = {
 // galaxy, so it is well under the other limits.
 const founderBudgets = { ...budgets, stylesheets: 9_000 };
 
+// The architecture page is its drawings: three of them, each at two widths, as
+// inline SVG and text. No images, no galaxy and no framework.
+const architectureBudgets = {
+  ...budgets,
+  document: 24_000,
+  stylesheets: 10_000,
+};
+
 /**
  * The width counted for a responsive image: what a 390px phone at a density of
  * two, or a wide screen at a density of one and a half, asks for.
@@ -43,6 +51,8 @@ for (const page of [
   '/vi/index.html',
   '/portfolio/index.html',
   '/vi/portfolio/index.html',
+  '/architecture/index.html',
+  '/vi/architecture/index.html',
 ]) {
   const html = file(page).toString();
   const referenced = (pattern) => [
@@ -80,9 +90,13 @@ for (const page of [
   };
   sizes.total = Object.values(sizes).reduce((a, b) => a + b, 0);
   for (const [name, size] of Object.entries(sizes)) {
-    const limit = (page.includes('/portfolio/') ? founderBudgets : budgets)[
-      name
-    ];
+    const limit = (
+      page.includes('/portfolio/')
+        ? founderBudgets
+        : page.includes('/architecture/')
+          ? architectureBudgets
+          : budgets
+    )[name];
     const over = size > limit;
     failed ||= over;
     console.log(
