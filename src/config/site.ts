@@ -24,6 +24,12 @@ export const site = {
       href: 'https://github.com/st-mich43l',
     },
     {
+      kind: 'hackthebox',
+      label: 'Hack The Box',
+      handle: 'Mich43l',
+      href: 'https://profile.hackthebox.com/profile/01a27e1b-0627-7e04-9ec8-503a06846b97',
+    },
+    {
       kind: 'linkedin',
       label: 'LinkedIn',
       handle: 'in/mich43l',
