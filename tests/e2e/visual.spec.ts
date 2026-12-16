@@ -25,6 +25,9 @@ const pages = [
   ['trading-vi', '/vi/products/trading/', 'dark', 'desktop'],
   ['ledger-vi', '/vi/products/ledger/', 'light', 'tablet'],
   ['photobooth-en', '/products/photobooth/', 'dark', 'small'],
+  ['portfolio-en', '/portfolio/', 'dark', 'desktop'],
+  ['portfolio-vi', '/vi/portfolio/', 'light', 'mobile'],
+  ['portfolio-vi', '/vi/portfolio/', 'dark', 'tablet'],
   ['about-vi', '/vi/about/', 'light', 'mobile'],
   ['contact-en', '/contact/', 'dark', 'desktop'],
   ['not-found-en', '/404.html', 'dark', 'mobile'],
@@ -80,6 +83,13 @@ const sections = [
   ['features-en', '/products/', '.features', 'light', 'tablet'],
   ['steps-en', '/products/photobooth/', '.experience', 'dark', 'desktop'],
   ['steps-vi', '/vi/products/fate/', '.experience', 'light', 'mobile'],
+  [
+    'engineering-en',
+    '/portfolio/',
+    '#engineering-title >> xpath=ancestor::section',
+    'light',
+    'desktop',
+  ],
 ] as const;
 
 for (const [name, path, selector, theme, view] of sections) {

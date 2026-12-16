@@ -1,0 +1,40 @@
+---
+import { founder } from '../../data/founder';
+import { dictionaries, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = dictionaries[locale].founder;
+const [year, month] = founder.metricsAsOf.split('-').map(Number) as [
+  number,
+  number,
+];
+const asOf =
+  locale === 'vi'
+    ? `tháng ${month}/${year}`
+    : new Intl.DateTimeFormat('en-US', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(Date.UTC(year, month - 1, 1));
+---
+
+<section class="founder-impact" aria-labelledby="impact-title">
+  <div class="shell">
+    <h2 class="sr-only" id="impact-title">
+      {t.impact}
+    </h2>
+    <ul>
+      {founder.metrics.map((metric) => (
+        <li data-metric={metric.id}>
+          <strong>{metric.display[locale]}</strong>
+          <span>{metric.label[locale]}</span>
+          <small>{metric.context[locale]}</small>
+        </li>
+      ))}
+    </ul>
+    <p>{t.impactNote.replace('{date}', asOf)}</p>
+  </div>
+</section>

@@ -1,6 +1,7 @@
 import type { ProductAccess } from '../data/products';
 export type Locale = 'en' | 'vi';
-export type Page = 'home' | 'products' | 'about' | 'contact' | 'notFound';
+export type Page =
+  'home' | 'products' | 'portfolio' | 'about' | 'contact' | 'notFound';
 export const locales: Locale[] = ['en', 'vi'];
 export function localePath(locale: Locale, path = '/'): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
@@ -23,6 +24,7 @@ interface Dictionary {
   nav: {
     home: string;
     products: string;
+    portfolio: string;
     about: string;
     contact: string;
     updates: string;
@@ -92,6 +94,31 @@ interface Dictionary {
     values: { title: string; text: string }[];
   };
   productsPage: { first: string; second: string; intro: string };
+  founder: {
+    eyebrow: string;
+    role: string;
+    explore: string;
+    portraitAlt: string;
+    impact: string;
+    impactNote: string;
+    projectsEyebrow: string;
+    projectsTitle: string;
+    allProjects: string;
+    details: string;
+    source: string;
+    website: string;
+    technologies: string;
+    capabilitiesEyebrow: string;
+    capabilitiesTitle: string;
+    productsEyebrow: string;
+    productsTitle: string;
+    recordTitle: string;
+    recordText: string;
+    recordLink: string;
+    contact: string;
+    aboutText: string;
+    meet: string;
+  };
   contact: {
     eyebrow: string;
     first: string;
@@ -131,6 +158,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     nav: {
       home: 'Home',
       products: 'Products',
+      portfolio: 'Portfolio',
       about: 'About',
       contact: 'Contact',
       updates: 'Updates',
@@ -160,6 +188,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: 'Products',
         description:
           'ApexVoid products for cultural knowledge, trading education, personal finance and photography.',
+      },
+      portfolio: {
+        title: 'Michael Dang — Founder & Engineer | ApexVoid',
+        description:
+          'Meet the engineer behind ApexVoid, with experience in cloud infrastructure, platform engineering, distributed systems and independent software development.',
       },
       about: {
         title: 'About',
@@ -275,6 +308,33 @@ export const dictionaries: Record<Locale, Dictionary> = {
       intro:
         'Each ApexVoid product has its own subject, audience and way of working. Here is what each one does, who can use it and where it runs.',
     },
+    founder: {
+      eyebrow: 'The engineer behind ApexVoid',
+      role: 'Founder',
+      explore: 'Explore my full portfolio',
+      portraitAlt: 'Portrait of Michael Dang',
+      impact: 'Engineering impact',
+      impactNote:
+        'Results from my engineering roles as of {date}, not ApexVoid product figures.',
+      projectsEyebrow: 'Selected engineering',
+      projectsTitle: 'Selected engineering work',
+      allProjects: 'All projects and details',
+      details: 'Details',
+      source: 'Source code',
+      website: 'Website',
+      technologies: 'Technologies',
+      capabilitiesEyebrow: 'Capabilities',
+      capabilitiesTitle: 'What I work with',
+      productsEyebrow: 'Building ApexVoid',
+      productsTitle: 'Products I founded',
+      recordTitle: 'The full record',
+      recordText:
+        'Experience, projects, education and certifications are on my personal portfolio.',
+      recordLink: 'View experience and projects',
+      contact: 'Get in touch',
+      aboutText: 'ApexVoid was founded by',
+      meet: 'Meet the founder',
+    },
     contact: {
       eyebrow: 'Contact',
       first: 'Let’s make',
@@ -323,6 +383,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     nav: {
       home: 'Trang chủ',
       products: 'Sản phẩm',
+      portfolio: 'Hồ sơ',
       about: 'Giới thiệu',
       contact: 'Liên hệ',
       updates: 'Tin mới',
@@ -352,6 +413,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: 'Sản phẩm',
         description:
           'Sản phẩm ApexVoid về tri thức văn hóa, kiến thức giao dịch, tài chính cá nhân và nhiếp ảnh.',
+      },
+      portfolio: {
+        title: 'Đặng Bảo Phong — Nhà sáng lập & Kỹ sư | ApexVoid',
+        description:
+          'Gặp người kỹ sư đằng sau ApexVoid, với kinh nghiệm về hạ tầng đám mây, kỹ thuật nền tảng, hệ thống phân tán và phát triển phần mềm độc lập.',
       },
       about: {
         title: 'Giới thiệu',
@@ -467,6 +533,33 @@ export const dictionaries: Record<Locale, Dictionary> = {
       second: 'có mục đích.',
       intro:
         'Mỗi sản phẩm ApexVoid có lĩnh vực, người dùng và cách làm riêng. Dưới đây là việc từng sản phẩm làm được, ai dùng được và chạy ở đâu.',
+    },
+    founder: {
+      eyebrow: 'Người kỹ sư đằng sau ApexVoid',
+      role: 'Nhà sáng lập',
+      explore: 'Xem hồ sơ đầy đủ',
+      portraitAlt: 'Chân dung Đặng Bảo Phong',
+      impact: 'Dấu ấn kỹ thuật',
+      impactNote:
+        'Kết quả từ công việc kỹ sư của tôi tính đến {date}, không phải số liệu sản phẩm ApexVoid.',
+      projectsEyebrow: 'Dự án chọn lọc',
+      projectsTitle: 'Dự án kỹ thuật tiêu biểu',
+      allProjects: 'Tất cả dự án và chi tiết',
+      details: 'Chi tiết',
+      source: 'Mã nguồn',
+      website: 'Trang web',
+      technologies: 'Công nghệ',
+      capabilitiesEyebrow: 'Năng lực',
+      capabilitiesTitle: 'Lĩnh vực chuyên môn',
+      productsEyebrow: 'Xây dựng ApexVoid',
+      productsTitle: 'Sản phẩm tôi sáng lập',
+      recordTitle: 'Hồ sơ đầy đủ',
+      recordText:
+        'Kinh nghiệm, dự án, học vấn và chứng chỉ có trên trang hồ sơ cá nhân của tôi.',
+      recordLink: 'Xem kinh nghiệm và dự án',
+      contact: 'Liên hệ',
+      aboutText: 'ApexVoid được sáng lập bởi',
+      meet: 'Gặp nhà sáng lập',
     },
     contact: {
       eyebrow: 'Liên hệ',

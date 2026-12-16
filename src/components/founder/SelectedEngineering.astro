@@ -1,0 +1,69 @@
+---
+import { founder } from '../../data/founder';
+import { dictionaries, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = dictionaries[locale].founder;
+const all = `${founder.localized[locale].profileUrl}portfolio/#projects`;
+---
+
+<section class="founder-section" aria-labelledby="engineering-title">
+  <div class="shell">
+    <div class="founder-head">
+      <div>
+        <span class="eyebrow">
+          <span class="dot"></span> {t.projectsEyebrow}
+        </span>
+        <h2 class="founder-title" id="engineering-title">
+          {t.projectsTitle}
+        </h2>
+      </div>
+      <a class="text-link" href={all}>
+        {t.allProjects}
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <ul class="founder-projects">
+      {founder.featuredProjects.map((project) => (
+        <li data-project={project.id}>
+          <div>
+            <p class="founder-meta">{project.category[locale]}</p>
+            <h3>{project.name[locale]}</h3>
+            <p class="founder-meta">{project.role[locale]}</p>
+          </div>
+          <div class="founder-project-body">
+            <p>{project.summary[locale]}</p>
+            <ul class="founder-stack" aria-label={t.technologies}>
+              {project.technologies.map((name) => (
+                <li>{name}</li>
+              ))}
+            </ul>
+            <p class="founder-links">
+              <a href={project.url[locale]}>
+                {t.details}
+                <span class="sr-only">: {project.name[locale]}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              {project.links.map((link) => (
+                <a href={link.url}>
+                  {link.kind === 'source' ? t.source : t.website}
+                  <span class="sr-only">: {project.name[locale]}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </p>
+          </div>
+          {project.outcome && (
+            <p class="founder-outcome">
+              <strong>{project.outcome.display[locale]}</strong>
+              <span>{project.outcome.label[locale]}</span>
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

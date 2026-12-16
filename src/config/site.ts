@@ -5,6 +5,7 @@ export const site = {
   navigation: [
     { key: 'home', href: '/' },
     { key: 'products', href: '/products/' },
+    { key: 'portfolio', href: '/portfolio/' },
     { key: 'about', href: '/about/' },
     { key: 'contact', href: '/contact/' },
   ],

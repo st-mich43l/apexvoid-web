@@ -3,6 +3,7 @@ import {
   cpSync,
   symlinkSync,
   appendFileSync,
+  writeFileSync,
   readdirSync,
   readFileSync,
   rmSync,
@@ -66,6 +67,27 @@ try {
     if (!existsSync(join(dir, 'dist', path)))
       throw new Error(`Published update route missing: ${path}`);
   }
+  // A private field in the founder snapshot stops the build altogether.
+  const snapshot = join(dir, 'src/data/founder/profile.snapshot.json');
+  const profile = JSON.parse(readFileSync(snapshot, 'utf8'));
+  writeFileSync(
+    snapshot,
+    JSON.stringify({ ...profile, privatePhone: sentinel }),
+  );
+  rmSync(join(dir, 'dist'), { recursive: true, force: true });
+  const refused = spawnSync(
+    process.execPath,
+    [resolve('node_modules/astro/bin/astro.mjs'), 'build'],
+    {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, SITE_ENV: 'preview', SITE_URL: '' },
+    },
+  );
+  if (refused.status === 0)
+    throw new Error('A snapshot with an unknown field was built');
+  if (!`${refused.stdout}${refused.stderr}`.includes('privatePhone'))
+    throw new Error(`Build failed for another reason: ${refused.stderr}`);
   console.log('Hidden product data is absent from the generated public files.');
 } finally {
   rmSync(dir, { recursive: true, force: true });

@@ -5,6 +5,7 @@ const slugs = ['fate', 'trading', 'ledger', 'photobooth'];
 const routes = [
   '',
   'products/',
+  'portfolio/',
   ...slugs.map((slug) => `products/${slug}/`),
   'about/',
   'contact/',
@@ -137,6 +138,14 @@ function scan(dir) {
       const data = readFileSync(file, 'utf8');
       if (/localhost|example\.com|APEXVOID_HIDDEN_PRODUCT_SENTINEL/i.test(data))
         throw new Error(`Unexpected placeholder or private fixture in ${file}`);
+      // The founder page is built from an allowlist; hold the output to it.
+      if (/TopCV|resume\.pdf|(?<![\d./])(?:\+84|0)\d{9}(?!\d)/i.test(data))
+        throw new Error(`Private résumé detail in ${file}`);
+      for (const [address] of data.matchAll(
+        /[\w.+-]+@[\w-]+\.(?:com|net|pro)/g,
+      ))
+        if (address !== 'admin@apexvoid.net')
+          throw new Error(`Unapproved email address in ${file}`);
     }
   }
 }

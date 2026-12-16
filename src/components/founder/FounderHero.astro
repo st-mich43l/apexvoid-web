@@ -1,0 +1,66 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/founder/portrait.webp';
+import { founder } from '../../data/founder';
+import { dictionaries, localePath, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = dictionaries[locale];
+const entry = founder.localized[locale];
+const name =
+  locale === 'vi'
+    ? founder.identity.vietnameseName
+    : founder.identity.displayName;
+const github = founder.professionalLinks.find((link) => link.id === 'github');
+---
+
+<section class="shell founder-hero" aria-labelledby="founder-name">
+  <div class="founder-intro">
+    <nav class="crumbs" aria-label={t.product.breadcrumb}>
+      <ol>
+        <li>
+          <a href={localePath(locale)}>{t.nav.home}</a>
+        </li>
+        <li aria-current="page">{t.nav.portfolio}</li>
+      </ol>
+    </nav>
+    <span class="eyebrow">
+      <span class="dot"></span> {t.founder.eyebrow}
+    </span>
+    <h1 id="founder-name">
+      {name}
+      <span aria-hidden="true">.</span>
+    </h1>
+    <p class="founder-role">
+      {t.founder.role} · {entry.headline}
+    </p>
+    <p class="founder-lead">{entry.introduction}</p>
+    <div class="hero-actions">
+      <a class="button primary" href={entry.profileUrl}>
+        {t.founder.explore}
+        <span aria-hidden="true">↗</span>
+      </a>
+      {github && (
+        <a class="button secondary" href={github.url} rel="me">
+          {github.label}
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+  </div>
+  <div class="founder-portrait">
+    <Picture
+      src={portrait}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={[320, 480, 640, 800, 1000]}
+      sizes="(max-width: 760px) 260px, 360px"
+      alt={t.founder.portraitAlt}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+</section>

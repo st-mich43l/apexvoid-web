@@ -15,7 +15,8 @@ The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and T
 
 ## What this project includes
 
-- Static, localized routes for the homepage, products, product details, about, contact and not-found pages.
+- Static, localized routes for the homepage, products, product details, portfolio, about, contact and not-found pages.
+- A founder page at `/portfolio/`, built from a reviewed snapshot of the personal portfolio. See [the founder portfolio](docs/founder-portfolio.md).
 - A four-product ecosystem (Fate, Trading, Ledger, Photobooth) generated from one typed registry. See [the product ecosystem](docs/product-ecosystem.md).
 - Responsive light, dark and system themes, with the saved preference applied before first paint.
 - A procedural black hole drawn by a WebGL 2 shader on the homepage, with a CSS fallback. See [the visual architecture](docs/visual-architecture.md).
@@ -34,6 +35,7 @@ The static, bilingual public gateway to ApexVoid. Astro, strict TypeScript and T
 | `/products/trading/`    | `/vi/products/trading/`    |
 | `/products/ledger/`     | `/vi/products/ledger/`     |
 | `/products/photobooth/` | `/vi/products/photobooth/` |
+| `/portfolio/`           | `/vi/portfolio/`           |
 | `/about/`               | `/vi/about/`               |
 | `/contact/`             | `/vi/contact/`             |
 

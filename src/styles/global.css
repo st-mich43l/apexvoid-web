@@ -419,6 +419,19 @@ h2 em {
   font-size: 15px;
   font-weight: 650;
 }
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
+.founder-note {
+  padding-block: clamp(36px, 5vw, 56px);
+}
+.founder-note p {
+  max-width: 640px;
+  margin: 0 0 10px;
+  font-size: 18px;
+}
 .philosophy {
   background: var(--raised);
 }
@@ -668,6 +681,29 @@ footer::before {
     grid-column: 1 / -1;
   }
 }
+/* Five destinations only fit beside the controls when set a little tighter. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .nav-wrap {
+    gap: 14px;
+  }
+  nav:where(#navigation) {
+    gap: 12px;
+  }
+  nav:where(#navigation) ul {
+    gap: 12px;
+  }
+  nav:where(#navigation) ul a {
+    font-size: 14px;
+  }
+  .nav-controls {
+    gap: 10px;
+  }
+  .theme-switch button {
+    width: 28px;
+    height: 28px;
+    padding: 6px;
+  }
+}
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
@@ -904,6 +940,18 @@ html:not([data-theme]) .menu-toggle {
   }
   .cta-actions .button {
     min-width: min(100%, 240px);
+  }
+}
+/* The footer lists five destinations and still has to stay short on a phone. */
+@media (max-width: 430px) {
+  footer {
+    padding-top: 20px;
+  }
+  .footer-brand > p {
+    margin-top: 4px;
+  }
+  .footer-bottom {
+    padding-block: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

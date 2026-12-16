@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/st-mich43l/portfolio",
+  "commit": "025338a42637577aa0ba47cce5ef8b0404aadca5",
+  "schemaVersion": "2.0.0",
+  "artifact": "frontend/contract/public-profile.json",
+  "sha256": "3d57e4cebe633911dd47fe3750c26b32d5240385a101c0a55e77f5aabdc58123",
+  "portrait": {
+    "path": "frontend/src/assets/images/portrait.webp",
+    "sha256": "b3ec10c144ac1d51363c3f061c02a63141323fe0a9fc0637497e4ccc1958d83a",
+    "owner": "Michael Dang"
+  },
+  "syncedOn": "2026-12-16"
+}
