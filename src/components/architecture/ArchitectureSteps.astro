@@ -1,0 +1,27 @@
+---
+import type { Diagram } from '../../data/architecture/types';
+import type { Locale } from '../../i18n';
+interface Props {
+  locale: Locale;
+  diagram: Diagram;
+}
+const { locale, diagram } = Astro.props;
+---
+
+<ol class="arch-steps">
+  {diagram.steps.map((step, i) => (
+    <li
+      data-highlight={diagram.connections
+        .filter((link) => link.step === i + 1)
+        .map((link) => link.id)
+        .join(' ')}
+    >
+      <span class="arch-number" aria-hidden="true">
+        {i + 1}
+      </span>
+      <span class="arch-step-text" data-action>
+        {step[locale]}
+      </span>
+    </li>
+  ))}
+</ol>

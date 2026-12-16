@@ -12,6 +12,26 @@ services do.
 These are laboratory numbers and are not a CI gate. The gate is
 `pnpm test:budgets`, which measures bytes.
 
+## 1.14.0 against 1.13.0
+
+16 December 2026, AVW (architecture diagrams). Production builds, gzip level 9,
+bytes.
+
+| Page                    | HTML: 1.13.0 → 1.14.0 | Stylesheets: 1.13.0 → 1.14.0 |
+| ----------------------- | --------------------: | ---------------------------: |
+| `/`                     |         7,806 → 8,064 |                6,996 → 7,122 |
+| `/architecture/`        |            new 19,988 |                    new 9,306 |
+| `/products/trading/`    |        6,609 → 17,853 |                6,996 → 9,306 |
+| `/products/fate/`       |        6,680 → 14,149 |                6,996 → 9,306 |
+| `/products/ledger/`     |        6,690 → 15,442 |                6,996 → 9,306 |
+| `/products/photobooth/` |        6,874 → 14,159 |                6,996 → 9,306 |
+
+The diagrams are inline SVG, both layouts in the document, so they cost HTML
+rather than requests. No script file, font or image is added; the diagram
+controls are a small inline script, and homepage JavaScript is unchanged.
+`/architecture/` in both languages is held to 24,000 bytes of document and
+10,000 of stylesheets; the other homepage budgets apply to it unchanged.
+
 ## 1.12.0 against 1.11.0
 
 11 December 2026, AVW-2 (screenshots of all four products). Same method and

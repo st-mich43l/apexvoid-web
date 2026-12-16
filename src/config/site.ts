@@ -6,6 +6,7 @@ export const site = {
     { key: 'home', href: '/' },
     { key: 'products', href: '/products/' },
     { key: 'portfolio', href: '/portfolio/' },
+    { key: 'architecture', href: '/architecture/' },
     { key: 'about', href: '/about/' },
     { key: 'contact', href: '/contact/' },
   ],
@@ -22,6 +23,12 @@ export const site = {
       label: 'GitHub',
       handle: 'st-mich43l',
       href: 'https://github.com/st-mich43l',
+    },
+    {
+      kind: 'hackthebox',
+      label: 'Hack The Box',
+      handle: 'Mich43l',
+      href: 'https://profile.hackthebox.com/profile/01a27e1b-0627-7e04-9ec8-503a06846b97',
     },
     {
       kind: 'linkedin',

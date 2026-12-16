@@ -1,7 +1,18 @@
+import type {
+  BoundaryKind,
+  ConnectionType,
+  NodeType,
+} from '../data/architecture/types';
 import type { ProductAccess } from '../data/products';
 export type Locale = 'en' | 'vi';
 export type Page =
-  'home' | 'products' | 'portfolio' | 'about' | 'contact' | 'notFound';
+  | 'home'
+  | 'products'
+  | 'architecture'
+  | 'portfolio'
+  | 'about'
+  | 'contact'
+  | 'notFound';
 export const locales: Locale[] = ['en', 'vi'];
 export function localePath(locale: Locale, path = '/'): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
@@ -24,6 +35,7 @@ interface Dictionary {
   nav: {
     home: string;
     products: string;
+    architecture: string;
     portfolio: string;
     about: string;
     contact: string;
@@ -39,6 +51,42 @@ interface Dictionary {
     productsMenu: string;
   };
   theme: { label: string; light: string; dark: string; system: string };
+  architecture: {
+    eyebrow: string;
+    first: string;
+    second: string;
+    intro: string;
+    onThisPage: string;
+    directory: string;
+    directoryText: string;
+    principles: string;
+    sourcesTitle: string;
+    sourcesText: string;
+    productTitle: string;
+    productText: string;
+    seeAll: string;
+    home: {
+      eyebrow: string;
+      first: string;
+      second: string;
+      text: string;
+      link: string;
+    };
+    drawingLabel: string;
+    legend: string;
+    principle: string;
+    rules: string;
+    details: string;
+    connections: string;
+    to: string;
+    checked: string;
+    expand: string;
+    close: string;
+    clear: string;
+    nodeTypes: Record<NodeType, string>;
+    linkTypes: Record<ConnectionType, string>;
+    boundaryKinds: Record<BoundaryKind, string>;
+  };
   metadata: Record<Page, { title: string; description: string }>;
   hero: {
     kicker: string;
@@ -158,6 +206,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     nav: {
       home: 'Home',
       products: 'Products',
+      architecture: 'Architecture',
       portfolio: 'Portfolio',
       about: 'About',
       contact: 'Contact',
@@ -171,6 +220,67 @@ export const dictionaries: Record<Locale, Dictionary> = {
       tradingChannel: 'Trading channel',
       allProducts: 'Explore all products',
       productsMenu: 'Show products',
+    },
+    architecture: {
+      eyebrow: 'Architecture',
+      first: 'How it is',
+      second: 'put together.',
+      intro:
+        'How ApexVoid’s products are built, hosted, released and kept apart. Each drawing was checked against the source it names.',
+      onThisPage: 'On this page',
+      directory: 'Product architecture',
+      directoryText: 'Each product has its own drawings on its own page.',
+      principles: 'Design principles',
+      sourcesTitle: 'Sources and products',
+      sourcesText:
+        'The product repositories are the authority. These drawings summarise them as of {date} and leave out addresses, credentials and security configuration.',
+      productTitle: 'How {name} is built',
+      productText: 'Components, boundaries and the path a request takes.',
+      seeAll: 'The whole ApexVoid architecture',
+      home: {
+        eyebrow: 'Architecture',
+        first: 'Separate products.',
+        second: 'Visible boundaries.',
+        text: 'See how the products are hosted, how a release reaches production and which service owns each decision.',
+        link: 'Explore the architecture',
+      },
+      drawingLabel:
+        'Diagram: {title}. The steps and components follow as text.',
+      legend: 'Legend',
+      principle: 'Engineering principle',
+      rules: 'Boundaries and rules',
+      details: 'Components and connections',
+      connections: 'Connections',
+      to: 'to',
+      checked: 'Checked on {date} against',
+      expand: 'Expand diagram',
+      close: 'Close',
+      clear: 'Clear highlight',
+      nodeTypes: {
+        service: 'Service',
+        external: 'External system',
+        database: 'Data store',
+        cache: 'Cache and live state',
+        broker: 'Message broker',
+        client: 'Client',
+        infrastructure: 'Infrastructure',
+        hardware: 'Hardware',
+        state: 'Stage or outcome',
+      },
+      linkTypes: {
+        request: 'Request',
+        event: 'Event',
+        data: 'Data flow',
+        command: 'Command',
+        feedback: 'State returned',
+        deployment: 'Delivery step',
+        navigation: 'Link',
+      },
+      boundaryKinds: {
+        runtime: 'Runtime boundary',
+        deployment: 'Deployment boundary',
+        trust: 'Trust boundary',
+      },
     },
     theme: {
       label: 'Color theme',
@@ -188,6 +298,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: 'Products',
         description:
           'ApexVoid products for cultural knowledge, trading education, personal finance and photography.',
+      },
+      architecture: {
+        title: 'Architecture',
+        description:
+          'How ApexVoid products are built, hosted and released: verified diagrams of the services, boundaries and delivery pipeline.',
       },
       portfolio: {
         title: 'Michael Dang — Founder & Engineer | ApexVoid',
@@ -383,6 +498,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     nav: {
       home: 'Trang chủ',
       products: 'Sản phẩm',
+      architecture: 'Kiến trúc',
       portfolio: 'Hồ sơ',
       about: 'Giới thiệu',
       contact: 'Liên hệ',
@@ -396,6 +512,67 @@ export const dictionaries: Record<Locale, Dictionary> = {
       tradingChannel: 'Kênh giao dịch',
       allProducts: 'Xem tất cả sản phẩm',
       productsMenu: 'Hiện danh sách sản phẩm',
+    },
+    architecture: {
+      eyebrow: 'Kiến trúc',
+      first: 'Mọi thứ',
+      second: 'ghép lại ra sao.',
+      intro:
+        'Sản phẩm của ApexVoid được xây dựng, lưu trữ, phát hành và tách biệt thế nào. Mỗi sơ đồ đều được đối chiếu với nguồn ghi bên dưới.',
+      onThisPage: 'Trong trang này',
+      directory: 'Kiến trúc từng sản phẩm',
+      directoryText: 'Mỗi sản phẩm có sơ đồ riêng trên trang của nó.',
+      principles: 'Nguyên tắc thiết kế',
+      sourcesTitle: 'Nguồn và sản phẩm',
+      sourcesText:
+        'Kho mã của từng sản phẩm là nguồn chuẩn. Các sơ đồ tóm lược theo ngày {date} và không nêu địa chỉ, thông tin xác thực hay cấu hình bảo mật.',
+      productTitle: '{name} được xây thế nào',
+      productText: 'Thành phần, ranh giới và đường đi của một yêu cầu.',
+      seeAll: 'Toàn bộ kiến trúc ApexVoid',
+      home: {
+        eyebrow: 'Kiến trúc',
+        first: 'Sản phẩm tách biệt.',
+        second: 'Ranh giới rõ ràng.',
+        text: 'Xem sản phẩm được lưu trữ ra sao, một bản phát hành tới production thế nào và dịch vụ nào quyết định việc gì.',
+        link: 'Khám phá kiến trúc',
+      },
+      drawingLabel:
+        'Sơ đồ: {title}. Các bước và thành phần được viết lại bên dưới.',
+      legend: 'Chú giải',
+      principle: 'Nguyên tắc kỹ thuật',
+      rules: 'Ranh giới và quy tắc',
+      details: 'Thành phần và kết nối',
+      connections: 'Kết nối',
+      to: 'tới',
+      checked: 'Đối chiếu ngày {date} với',
+      expand: 'Phóng to sơ đồ',
+      close: 'Đóng',
+      clear: 'Bỏ đánh dấu',
+      nodeTypes: {
+        service: 'Dịch vụ',
+        external: 'Hệ thống bên ngoài',
+        database: 'Kho dữ liệu',
+        cache: 'Cache, trạng thái sống',
+        broker: 'Hàng đợi sự kiện',
+        client: 'Phía người dùng',
+        infrastructure: 'Hạ tầng',
+        hardware: 'Phần cứng',
+        state: 'Giai đoạn, kết quả',
+      },
+      linkTypes: {
+        request: 'Yêu cầu',
+        event: 'Sự kiện',
+        data: 'Luồng dữ liệu',
+        command: 'Lệnh',
+        feedback: 'Trạng thái trả về',
+        deployment: 'Bước phát hành',
+        navigation: 'Liên kết',
+      },
+      boundaryKinds: {
+        runtime: 'Ranh giới thực thi',
+        deployment: 'Ranh giới triển khai',
+        trust: 'Ranh giới tin cậy',
+      },
     },
     theme: {
       label: 'Giao diện màu',
@@ -413,6 +590,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: 'Sản phẩm',
         description:
           'Sản phẩm ApexVoid về tri thức văn hóa, kiến thức giao dịch, tài chính cá nhân và nhiếp ảnh.',
+      },
+      architecture: {
+        title: 'Kiến trúc',
+        description:
+          'Sản phẩm ApexVoid được xây, lưu trữ và phát hành ra sao: sơ đồ đã đối chiếu về dịch vụ, ranh giới và quy trình phát hành.',
       },
       portfolio: {
         title: 'Đặng Bảo Phong — Nhà sáng lập & Kỹ sư | ApexVoid',

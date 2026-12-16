@@ -28,7 +28,7 @@ try {
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'), 'dir');
   appendFileSync(
     join(dir, 'src/data/products.ts'),
-    `\nproducts.push({...products[0], id: '${sentinel}', name: '${sentinel}', visibility: 'private'}); products.push({...products[0], id: '${sentinel}', name: '${sentinel}', visibility: 'archived'}); products.push({...products[0], id: '${sentinel}', name: '${sentinel}', visibility: 'unlisted'});\n`,
+    `\nproducts.push({...products[0], id: '${sentinel}', name: '${sentinel}', visibility: 'private'}); products.push({...products[0], id: '${sentinel}', name: '${sentinel}', visibility: 'archived'}); products.push({...products[0], id: '${sentinel}', name: '${sentinel}', visibility: 'unlisted'}); products.find((p) => p.slug === 'fate')!.visibility = 'private';\n`,
   );
   appendFileSync(
     join(dir, 'src/data/updates.ts'),
@@ -55,6 +55,11 @@ try {
       if (entry.isDirectory()) inspect(path);
       else if (readFileSync(path).includes(sentinel))
         throw new Error(`Hidden product leaked into ${path}`);
+      // A real product made private takes its architecture with it.
+      else if (
+        /Calculation Core|architecture-fate/.test(readFileSync(path, 'utf8'))
+      )
+        throw new Error(`Private architecture leaked into ${path}`);
     }
   }
   inspect(join(dir, 'dist'));

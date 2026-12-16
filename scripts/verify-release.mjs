@@ -32,6 +32,7 @@ const slugs = ['fate', 'trading', 'ledger', 'photobooth'];
 const english = [
   '/',
   '/products/',
+  '/architecture/',
   ...slugs.map((slug) => `/products/${slug}/`),
   '/portfolio/',
   '/about/',
@@ -90,7 +91,13 @@ async function pages() {
       header(response, 'cache-control').includes('no-cache'),
       `${route} may be served stale: Cache-Control is not no-cache`,
     );
-    await response.arrayBuffer();
+    const html = await response.text();
+    // The drawings are server rendered; a route without them is not released.
+    if (/\/(architecture|products\/[a-z]+)\/$/.test(route))
+      check(
+        html.includes('id="architecture-') && html.includes('class="arch-svg'),
+        `${route} has no architecture drawing`,
+      );
   }
   for (const [path, text] of [
     ['/nonexistent-release-check/', 'Signal lost'],

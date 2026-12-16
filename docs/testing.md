@@ -25,6 +25,15 @@ BASE_URL=http://127.0.0.1:8080 PROJECTS=container scripts/visual.sh
 docker stop web
 ```
 
+## Architecture diagrams
+
+`tests/unit/architecture.test.ts` checks the registry (identities, references,
+numbered steps, both languages, sources, visibility, nothing that looks like an
+address) and the geometry of both layouts of every diagram.
+`tests/e2e/architecture.spec.ts` checks fit at eight widths, navigation, themes,
+keyboard use, the expanded view and the page without JavaScript. The visual
+suite holds one image of each diagram.
+
 ## Visual baselines
 
 `tests/e2e/__screenshots__/` holds layout screenshots in both themes and

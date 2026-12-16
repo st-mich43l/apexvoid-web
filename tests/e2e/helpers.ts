@@ -7,6 +7,7 @@ export const slugs = visibleProducts(products).map((product) => product.slug);
 const englishRoutes = [
   '/',
   '/products/',
+  '/architecture/',
   ...slugs.map((slug) => `/products/${slug}/`),
   '/portfolio/',
   '/about/',

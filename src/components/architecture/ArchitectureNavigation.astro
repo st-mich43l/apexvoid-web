@@ -1,0 +1,21 @@
+---
+interface Props {
+  label: string;
+  items: { href: string; number?: string; text: string }[];
+}
+const { label, items } = Astro.props;
+---
+
+<nav class="shell arch-nav" aria-label={label}>
+  <p>{label}</p>
+  <ul>
+    {items.map((item) => (
+      <li>
+        <a href={item.href}>
+          {item.number && <span aria-hidden="true">{item.number}</span>}
+          {item.text}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

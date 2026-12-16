@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.14.0
+
+AVW: architecture and engineering showcase.
+
+### Added
+
+- An architecture page at `/architecture/` and `/vi/architecture/`, and nine diagrams: ecosystem, infrastructure, delivery, Trading Bot, opportunity lifecycle, Ledger, bank synchronisation, Fate and Photobooth.
+- The product diagrams on their product pages, and a short introduction on the homepage.
+- Native SVG with a separate wide and narrow layout for every diagram, a numbered text alternative, component responsibilities and links to the source at the commit that was read ([sources](docs/architecture-sources.md)).
+- Optional highlighting and an expanded view; the drawings and their text work without JavaScript.
+- Architecture in the header and footer.
+- The Hack The Box profile on the contact page and in the footer.
+
+### Changed
+
+- Between 761 and 820 px the header leaves out "Home" (the logo still leads there) and uses the smaller logo, and the phone footer lays its links in rows, to fit the sixth destination.
+- Release verification, artifact, privacy and budget checks cover the new routes and drawings.
+
 ## 1.13.0
 
 AVP-4: native founder portfolio.

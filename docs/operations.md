@@ -12,7 +12,7 @@ with it, and the built site publishes it at `/version.json`:
 ```json
 {
   "name": "apexvoid-web",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "commit": "<git sha>",
   "builtAt": "<UTC time>"
 }

@@ -30,6 +30,14 @@ const { kind } = Astro.props;
       d="M21.9 4.3 18.7 19.4c-.24 1.07-.87 1.33-1.76.83l-4.87-3.59-2.35 2.26c-.26.26-.48.48-.98.48l.35-4.96 9.02-8.15c.39-.35-.09-.54-.61-.2L6.35 13.09l-4.8-1.5c-1.04-.33-1.06-1.04.22-1.54L20.55 2.81c.87-.32 1.63.2 1.35 1.49Z"
     />
   )}
+  {kind === 'hackthebox' && (
+    <path
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linejoin="round"
+      d="m12 2.8 8.5 4.6v9.2L12 21.2l-8.5-4.6V7.4L12 2.8Zm-8.5 4.6L12 12l8.5-4.6M12 12v9.2"
+    />
+  )}
   {kind === 'linkedin' && (
     <path
       fill="currentColor"

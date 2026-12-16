@@ -1,0 +1,203 @@
+---
+import type { Diagram, Layout } from '../../data/architecture/types';
+import { dictionaries, type Locale } from '../../i18n';
+import {
+  badgePoint,
+  pathData,
+  routePoints,
+} from '../../lib/architecture/geometry';
+import {
+  headroom,
+  nodeShape,
+  rowHeight,
+  textHeight,
+} from '../../lib/architecture/node-shape';
+interface Props {
+  locale: Locale;
+  diagram: Diagram;
+}
+const { locale, diagram } = Astro.props;
+const t = dictionaries[locale].architecture;
+
+const markers = {
+  request: 'arrow',
+  data: 'arrow',
+  command: 'arrow',
+  event: 'open',
+  deployment: 'open',
+  navigation: 'open',
+  feedback: 'hollow',
+} as const;
+
+const drawings = (['wide', 'narrow'] as const).map((name) => {
+  const layout: Layout = diagram.layouts[name];
+  const prefix = `arch-${diagram.id}-${name}`;
+  return {
+    name,
+    prefix,
+    view: `0 0 ${layout.view[0]} ${layout.view[1]}`,
+    areas: (diagram.boundaries ?? []).map((boundary) => ({
+      ...boundary,
+      box: layout.boundaries![boundary.id]!,
+    })),
+    links: diagram.connections.map((link) => {
+      const route = layout.routes[link.id]!;
+      const points = routePoints(
+        route,
+        layout.boxes[link.from]!,
+        layout.boxes[link.to]!,
+      );
+      return {
+        ...link,
+        d: pathData(points),
+        marker: `url(#${prefix}-${markers[link.type]})`,
+        badge: link.step ? badgePoint(route, points) : undefined,
+        text: route.label,
+      };
+    }),
+    nodes: diagram.nodes.map((node) => {
+      const box = layout.boxes[node.id]!;
+      const [x, y, width, height] = box;
+      const lines = node.lines?.map((line) => line[locale]) ?? [];
+      const block = textHeight(!!node.tech, lines.length);
+      const extra = headroom[node.type] ?? 0;
+      const top = y + extra + (height - extra - block) / 2;
+      const after = top + rowHeight.name + (node.tech ? rowHeight.tech : 0);
+      return {
+        ...node,
+        ...nodeShape(node.type, box),
+        label: typeof node.name === 'string' ? node.name : node.name[locale],
+        centre: x + width / 2,
+        nameY: top + 15,
+        techY: top + rowHeight.name + 12,
+        rows: lines.map((line, i) => ({
+          line,
+          y: after + i * rowHeight.line + 13,
+        })),
+      };
+    }),
+  };
+});
+---
+
+<figure class="arch-figure" data-figure>
+  {drawings.map((drawing) => (
+    <svg
+      class={`arch-svg arch-${drawing.name}`}
+      data-layout={drawing.name}
+      viewBox={drawing.view}
+      role="img"
+      aria-label={t.drawingLabel.replace('{title}', diagram.title[locale])}
+    >
+      <defs>
+        <marker
+          id={`${drawing.prefix}-arrow`}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="9"
+          markerHeight="9"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path class="arch-head" d="M0 0L10 5L0 10Z" />
+        </marker>
+        <marker
+          id={`${drawing.prefix}-open`}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="10"
+          markerHeight="10"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path class="arch-head-open" d="M1 1L9 5L1 9" />
+        </marker>
+        <marker
+          id={`${drawing.prefix}-hollow`}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="10"
+          markerHeight="10"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path class="arch-head-hollow" d="M1 1L9 5L1 9Z" />
+        </marker>
+      </defs>
+      {drawing.areas.map((area) => (
+        <g class={`arch-boundary arch-boundary-${area.kind}`}>
+          <rect
+            x={area.box[0]}
+            y={area.box[1]}
+            width={area.box[2]}
+            height={area.box[3]}
+            rx="16"
+          />
+        </g>
+      ))}
+      {drawing.links.map((link) => (
+        <path
+          class={`arch-link arch-link-${link.type}`}
+          d={link.d}
+          marker-end={link.marker}
+          data-link={link.id}
+          data-from={link.from}
+          data-to={link.to}
+        />
+      ))}
+      {drawing.nodes.map((node) => (
+        <g class={`arch-node arch-node-${node.type}`} data-node={node.id}>
+          <title>{node.responsibility[locale]}</title>
+          <path class="arch-shape" d={node.outline} />
+          {node.detail && <path class="arch-detail" d={node.detail} />}
+          <text class="arch-name" x={node.centre} y={node.nameY}>
+            {node.label}
+          </text>
+          {node.tech && (
+            <text class="arch-tech" x={node.centre} y={node.techY}>
+              {node.tech}
+            </text>
+          )}
+          {node.rows.map((row) => (
+            <text class="arch-line" x={node.centre} y={row.y}>
+              {row.line}
+            </text>
+          ))}
+        </g>
+      ))}
+      {/* Captions sit over the lines, so no arrow strikes one through. */}
+      {drawing.areas.map((area) => (
+        <text class="arch-caption" x={area.box[0] + 14} y={area.box[1] + 18}>
+          {area.label[locale]}
+        </text>
+      ))}
+      {drawing.links.map(
+        (link) =>
+          link.text && (
+            <text
+              class="arch-label"
+              x={link.text[0]}
+              y={link.text[1]}
+              text-anchor={link.text[2] ?? 'middle'}
+            >
+              {link.label[locale]}
+            </text>
+          ),
+      )}
+      {drawing.links.map(
+        (link) =>
+          link.badge && (
+            <g class="arch-badge" data-badge={link.id}>
+              <circle cx={link.badge[0]} cy={link.badge[1]} r="11" />
+              <text x={link.badge[0]} y={link.badge[1] + 4.5}>
+                {link.step}
+              </text>
+            </g>
+          ),
+      )}
+    </svg>
+  ))}
+</figure>
