@@ -10,6 +10,8 @@ import '../styles/products.css';
 interface Props {
   locale: Locale;
   title: string;
+  /** Used as the whole document title instead of "title — ApexVoid". */
+  fullTitle?: string;
   description: string;
   noAlternate?: boolean;
   structuredData?: object[];
@@ -17,6 +19,7 @@ interface Props {
 const {
   locale,
   title,
+  fullTitle = `${title} — ${site.name}`,
   description,
   noAlternate = false,
   structuredData = [],
@@ -63,7 +66,7 @@ const socialImage = production
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{`${title} — ${site.name}`}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta
       name="robots"
@@ -82,7 +85,7 @@ const socialImage = production
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content={locale === 'vi' ? 'vi_VN' : 'en_US'} />
-    <meta property="og:title" content={`${title} — ${site.name}`} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {canonical && !noAlternate && (
       <meta property="og:url" content={canonical} />

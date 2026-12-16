@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import FounderHero from '../components/founder/FounderHero.astro';
+import EngineeringImpact from '../components/founder/EngineeringImpact.astro';
+import SelectedEngineering from '../components/founder/SelectedEngineering.astro';
+import FounderCapabilities from '../components/founder/FounderCapabilities.astro';
+import PortfolioCTA from '../components/founder/PortfolioCTA.astro';
+import { founderStructuredData } from '../lib/founder-schema';
+import { dictionaries, type Locale } from '../i18n';
+import '../styles/founder.css';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = dictionaries[locale];
+const metadata = t.metadata.portfolio;
+const url =
+  import.meta.env.SITE_ENV === 'production' && import.meta.env.SITE
+    ? new URL(Astro.url.pathname, import.meta.env.SITE)
+    : undefined;
+---
+
+<Base
+  locale={locale}
+  title={t.nav.portfolio}
+  fullTitle={metadata.title}
+  description={metadata.description}
+  structuredData={founderStructuredData(locale, url, {
+    home: t.nav.home,
+    portfolio: t.nav.portfolio,
+  })}
+>
+  <FounderHero locale={locale} />
+  <EngineeringImpact locale={locale} />
+  <SelectedEngineering locale={locale} />
+  <FounderCapabilities locale={locale} />
+  <PortfolioCTA locale={locale} />
+</Base>

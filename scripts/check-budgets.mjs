@@ -18,6 +18,10 @@ const budgets = {
   total: 180_000,
 };
 
+// The founder page adds its own sheet to the shared one, and has no artwork or
+// galaxy, so it is well under the other limits.
+const founderBudgets = { ...budgets, stylesheets: 9_000 };
+
 /**
  * The width counted for a responsive image: what a 390px phone at a density of
  * two, or a wide screen at a density of one and a half, asks for.
@@ -34,7 +38,12 @@ function candidate(srcset) {
 }
 
 let failed = false;
-for (const page of ['/index.html', '/vi/index.html']) {
+for (const page of [
+  '/index.html',
+  '/vi/index.html',
+  '/portfolio/index.html',
+  '/vi/portfolio/index.html',
+]) {
   const html = file(page).toString();
   const referenced = (pattern) => [
     ...new Set([...html.matchAll(pattern)].map((match) => match[1])),
@@ -44,7 +53,10 @@ for (const page of ['/index.html', '/vi/index.html']) {
   // fetch the ones near the viewport while the page loads.
   const images = [
     ...new Set(
-      referenced(/<source type="image\/avif" srcset="([^"]+)"/g).map(candidate),
+      // Hand-written pictures put `type` first; Astro's puts `srcset` first.
+      referenced(/(<source\b[^>]*type="image\/avif"[^>]*>)/g).map((tag) =>
+        candidate(tag.match(/\bsrcset="([^"]+)"/)[1]),
+      ),
     ),
   ];
   const pictures = html.match(/<picture/g)?.length ?? 0;
@@ -68,10 +80,13 @@ for (const page of ['/index.html', '/vi/index.html']) {
   };
   sizes.total = Object.values(sizes).reduce((a, b) => a + b, 0);
   for (const [name, size] of Object.entries(sizes)) {
-    const over = size > budgets[name];
+    const limit = (page.includes('/portfolio/') ? founderBudgets : budgets)[
+      name
+    ];
+    const over = size > limit;
     failed ||= over;
     console.log(
-      `${over ? 'OVER' : 'ok  '} ${page} ${name}: ${size} of ${budgets[name]} bytes`,
+      `${over ? 'OVER' : 'ok  '} ${page} ${name}: ${size} of ${limit} bytes`,
     );
   }
 }

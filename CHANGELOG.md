@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.13.0
+
+AVP-4: native founder portfolio.
+
+### Added
+
+- A founder page at `/portfolio/` and `/vi/portfolio/`: introduction and portrait, four engineering figures, four selected projects, capabilities, the public products and links to the full portfolio on mich43l.pro.
+- A reviewed snapshot of the portfolio's public profile (schema 2.0.0) with its source commit and checksum, a strict schema that fails the build on anything unexpected, and `pnpm sync:portfolio`.
+- Portfolio in the header and footer, and a link to the founder page from the homepage and About.
+- ProfilePage, Person and breadcrumb structured data for the new page.
+
+### Changed
+
+- The header is set tighter between 761 and 900 px, and the phone footer has less padding, to fit the fifth destination.
+- Release verification and artifact checks include the new routes; artifact checks also refuse résumé details, telephone numbers and unlisted email addresses.
+- All screenshot baselines were retaken: a new menu item falls under the comparison's pixel tolerance, so old ones still passed.
+
 ## 1.12.0
 
 AVW-2: premium product experience and ecosystem showcase.

@@ -64,6 +64,10 @@ The homepage image budget went from 36 KB to 100 KB and the total from 120 KB to
 146.7 KB (English) and 155.2 KB (Vietnamese). Each file is already AVIF at
 quality 52, and a unit test caps it at 60 KB.
 
+The founder page (`/portfolio/`, both languages) is held to the same budgets except
+stylesheets, which are 9 KB: the shared sheet plus about 1.6 KB of its own, on a
+page with no script, artwork or galaxy.
+
 ## 1.11.0 against 1.10.0
 
 11 December 2026. Both production images served on localhost; Chromium 159,

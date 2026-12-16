@@ -1,0 +1,34 @@
+---
+import { founder } from '../../data/founder';
+import { dictionaries, localePath, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = dictionaries[locale].founder;
+---
+
+<section class="cta-section" aria-labelledby="record-title">
+  <div class="shell cta-inner">
+    <h2 class="founder-title" id="record-title">
+      {t.recordTitle}
+    </h2>
+    <div>
+      <p>{t.recordText}</p>
+      <div class="cta-actions">
+        <a
+          class="button primary"
+          href={`${founder.localized[locale].profileUrl}portfolio/`}
+        >
+          {t.recordLink}
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="text-link" href={localePath(locale, '/contact/')}>
+          {t.contact}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,350 @@
+{
+  "schemaVersion": "2.0.0",
+  "identity": {
+    "handle": "mich43l",
+    "displayName": "Michael Dang",
+    "vietnameseName": "Đặng Bảo Phong",
+    "canonicalUrl": "https://mich43l.pro"
+  },
+  "localized": {
+    "en": {
+      "headline": "DevOps & Platform Engineer",
+      "founderTitle": "Founder of ApexVoid",
+      "introduction": "I design, build and operate scalable infrastructure, distributed systems and independent software products — combining software engineering, automation and solution architecture.",
+      "profileUrl": "https://mich43l.pro/"
+    },
+    "vi": {
+      "headline": "Kỹ sư DevOps & Nền tảng",
+      "founderTitle": "Nhà sáng lập ApexVoid",
+      "introduction": "Tôi thiết kế, xây dựng và vận hành hạ tầng có khả năng mở rộng, hệ thống phân tán và sản phẩm phần mềm độc lập — kết hợp kỹ thuật phần mềm, tự động hóa và kiến trúc giải pháp.",
+      "profileUrl": "https://mich43l.pro/vi/"
+    }
+  },
+  "disciplines": [
+    {
+      "en": "Cloud Architecture",
+      "vi": "Kiến trúc đám mây"
+    },
+    {
+      "en": "Distributed Systems",
+      "vi": "Hệ thống phân tán"
+    },
+    {
+      "en": "Infrastructure Automation",
+      "vi": "Tự động hóa hạ tầng"
+    }
+  ],
+  "metricsAsOf": "2026-12",
+  "metrics": [
+    {
+      "id": "careerYears",
+      "value": 8,
+      "unit": "years",
+      "approximate": false,
+      "reference": "career",
+      "display": {
+        "en": "8",
+        "vi": "8"
+      },
+      "label": {
+        "en": "Years of engineering career",
+        "vi": "Năm làm kỹ thuật"
+      },
+      "context": {
+        "en": "Since December 2018",
+        "vi": "Từ tháng 12/2018"
+      }
+    },
+    {
+      "id": "availability",
+      "value": 99.95,
+      "unit": "percent",
+      "approximate": false,
+      "reference": "inceptionlabs",
+      "display": {
+        "en": "99.95%",
+        "vi": "99,95%"
+      },
+      "label": {
+        "en": "Service availability",
+        "vi": "Độ sẵn sàng dịch vụ"
+      },
+      "context": {
+        "en": "Amazon EKS · INCEPTIONLABS",
+        "vi": "Amazon EKS · INCEPTIONLABS"
+      }
+    },
+    {
+      "id": "ccssTickets",
+      "value": 80,
+      "unit": "percent",
+      "approximate": false,
+      "reference": "ccss",
+      "display": {
+        "en": "80%",
+        "vi": "80%"
+      },
+      "label": {
+        "en": "Fewer IT support tickets",
+        "vi": "Giảm yêu cầu hỗ trợ IT"
+      },
+      "context": {
+        "en": "CCSS · Home Credit Vietnam",
+        "vi": "CCSS · Home Credit Vietnam"
+      }
+    },
+    {
+      "id": "awsCost",
+      "value": 12,
+      "unit": "percent",
+      "approximate": true,
+      "reference": "inceptionlabs",
+      "display": {
+        "en": "~12%",
+        "vi": "~12%"
+      },
+      "label": {
+        "en": "Monthly infrastructure cost savings",
+        "vi": "Tiết kiệm chi phí hạ tầng hằng tháng"
+      },
+      "context": {
+        "en": "AWS optimization · INCEPTIONLABS",
+        "vi": "Tối ưu AWS · INCEPTIONLABS"
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "cloud",
+      "name": {
+        "en": "Cloud & Infrastructure",
+        "vi": "Đám mây & Hạ tầng"
+      },
+      "technologies": [
+        "AWS",
+        "EKS",
+        "VPC",
+        "CloudFront",
+        "IAM",
+        "Linux"
+      ]
+    },
+    {
+      "id": "platform",
+      "name": {
+        "en": "Platform Engineering & Automation",
+        "vi": "Kỹ thuật nền tảng & Tự động hóa"
+      },
+      "technologies": [
+        "Kubernetes",
+        "Docker",
+        "Helm",
+        "Terraform",
+        "Ansible",
+        "Argo CD"
+      ]
+    },
+    {
+      "id": "data",
+      "name": {
+        "en": "Distributed Systems & Data",
+        "vi": "Hệ thống phân tán & Dữ liệu"
+      },
+      "technologies": [
+        "Apache Kafka",
+        "Redis",
+        "PostgreSQL",
+        "Event-driven microservices"
+      ]
+    },
+    {
+      "id": "software",
+      "name": {
+        "en": "Software Engineering & Reliability",
+        "vi": "Kỹ thuật phần mềm & Độ tin cậy"
+      },
+      "technologies": [
+        "Go",
+        "Python",
+        "TypeScript",
+        "C# / .NET 8",
+        "Prometheus",
+        "Grafana"
+      ]
+    }
+  ],
+  "featuredProjects": [
+    {
+      "id": "apexvoid-trading",
+      "name": {
+        "en": "ApexVoid Trading Platform",
+        "vi": "ApexVoid Trading Platform"
+      },
+      "category": {
+        "en": "Distributed Systems & Product Engineering",
+        "vi": "Hệ thống phân tán & Kỹ thuật sản phẩm"
+      },
+      "role": {
+        "en": "Founder / Solution Architect / Software & DevOps Engineer",
+        "vi": "Nhà sáng lập / Solution Architect / Kỹ sư Phần mềm & DevOps"
+      },
+      "summary": {
+        "en": "A self-hosted, polyglot, event-driven microservices platform for five gold and foreign-exchange instruments, from multi-timeframe analysis to execution through the cTrader Open API. I own the whole product lifecycle.",
+        "vi": "Nền tảng microservices đa ngôn ngữ, hướng sự kiện, tự vận hành, cho năm sản phẩm vàng và ngoại hối, từ phân tích đa khung thời gian đến đặt lệnh qua cTrader Open API. Tôi phụ trách toàn bộ vòng đời sản phẩm."
+      },
+      "technologies": [
+        "Go",
+        "Python",
+        "Apache Kafka",
+        "Redis",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "url": {
+        "en": "https://mich43l.pro/portfolio/#project-apexvoid-trading",
+        "vi": "https://mich43l.pro/vi/portfolio/#project-apexvoid-trading"
+      },
+      "links": [
+        {
+          "kind": "source",
+          "url": "https://github.com/st-mich43l/apexvoid-trading-bot"
+        },
+        {
+          "kind": "website",
+          "url": "https://trading.apexvoid.net"
+        }
+      ]
+    },
+    {
+      "id": "ccss",
+      "name": {
+        "en": "CCSS",
+        "vi": "CCSS"
+      },
+      "category": {
+        "en": "Enterprise Platform Engineering",
+        "vi": "Kỹ thuật nền tảng doanh nghiệp"
+      },
+      "role": {
+        "en": "Full Stack / DevOps Engineer",
+        "vi": "Full Stack / DevOps Engineer"
+      },
+      "summary": {
+        "en": "Business teams run three contact center tasks themselves: change the outbound number on the SBC, configure the IVR and block inbound numbers. Owned from architecture to production.",
+        "vi": "Đội nghiệp vụ tự thực hiện ba việc của Contact Center: đổi số gọi ra trên SBC, cấu hình IVR và chặn số gọi đến. Phụ trách từ kiến trúc đến production."
+      },
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Python",
+        "Keycloak"
+      ],
+      "outcome": {
+        "id": "ccssTickets",
+        "display": {
+          "en": "80%",
+          "vi": "80%"
+        },
+        "label": {
+          "en": "Fewer IT support tickets",
+          "vi": "Giảm yêu cầu hỗ trợ IT"
+        }
+      },
+      "url": {
+        "en": "https://mich43l.pro/portfolio/#project-ccss",
+        "vi": "https://mich43l.pro/vi/portfolio/#project-ccss"
+      },
+      "links": []
+    },
+    {
+      "id": "aws-kubernetes",
+      "name": {
+        "en": "AWS Kubernetes Modernization",
+        "vi": "Hiện đại hóa Kubernetes trên AWS"
+      },
+      "category": {
+        "en": "Cloud Architecture & Platform Engineering",
+        "vi": "Kiến trúc đám mây & Kỹ thuật nền tảng"
+      },
+      "role": {
+        "en": "DevOps Engineer",
+        "vi": "DevOps Engineer"
+      },
+      "summary": {
+        "en": "Migrated traditional services to Amazon EKS: Terraform and Ansible provisioning, added VPC address space for pods, reusable Helm charts, Argo CD GitOps, observability and progressive releases.",
+        "vi": "Chuyển dịch vụ truyền thống lên Amazon EKS: cấp phát bằng Terraform, Ansible, mở rộng dải IP của VPC cho pod, chart Helm dùng lại, GitOps với Argo CD, observability và phát hành từng bước."
+      },
+      "technologies": [
+        "AWS",
+        "Kubernetes",
+        "Terraform",
+        "Ansible",
+        "Helm",
+        "Argo CD"
+      ],
+      "outcome": {
+        "id": "scaleUp",
+        "display": {
+          "en": "30 → 7 min",
+          "vi": "30 → 7 phút"
+        },
+        "label": {
+          "en": "infrastructure scale-up time",
+          "vi": "thời gian mở rộng hạ tầng"
+        }
+      },
+      "url": {
+        "en": "https://mich43l.pro/portfolio/#project-aws-kubernetes",
+        "vi": "https://mich43l.pro/vi/portfolio/#project-aws-kubernetes"
+      },
+      "links": []
+    },
+    {
+      "id": "infomart-stream",
+      "name": {
+        "en": "Infomart Data Stream",
+        "vi": "Infomart Data Stream"
+      },
+      "category": {
+        "en": "Data Engineering & Event-driven Integration",
+        "vi": "Kỹ thuật dữ liệu & Tích hợp hướng sự kiện"
+      },
+      "role": {
+        "en": "DevOps Engineer",
+        "vi": "DevOps Engineer"
+      },
+      "summary": {
+        "en": "A data streaming service built at Home Credit Vietnam that publishes Genesys InfoMart contact center data to Apache Kafka, moving reporting data out of Genesys into an event stream.",
+        "vi": "Dịch vụ truyền dữ liệu xây dựng tại Home Credit Vietnam, đẩy dữ liệu contact center từ Genesys InfoMart lên Apache Kafka, đưa dữ liệu báo cáo ra khỏi Genesys thành luồng sự kiện."
+      },
+      "technologies": [
+        "Genesys InfoMart",
+        "Genesys Engage",
+        "Apache Kafka"
+      ],
+      "url": {
+        "en": "https://mich43l.pro/portfolio/#project-infomart-stream",
+        "vi": "https://mich43l.pro/vi/portfolio/#project-infomart-stream"
+      },
+      "links": []
+    }
+  ],
+  "professionalLinks": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "url": "https://github.com/st-mich43l"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/mich43l"
+    }
+  ],
+  "ecosystem": {
+    "name": "ApexVoid",
+    "url": "https://apexvoid.net",
+    "relationship": "founder"
+  }
+}

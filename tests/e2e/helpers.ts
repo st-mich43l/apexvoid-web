@@ -8,6 +8,7 @@ const englishRoutes = [
   '/',
   '/products/',
   ...slugs.map((slug) => `/products/${slug}/`),
+  '/portfolio/',
   '/about/',
   '/contact/',
 ];

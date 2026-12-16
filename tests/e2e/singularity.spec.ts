@@ -72,7 +72,9 @@ test('only the home pages run one procedural galaxy', async ({ page }) => {
     expect(backgrounds).toEqual([]);
   }
   expect(
-    images.filter((path) => !/favicon|\/images\/products\//.test(path)),
+    images.filter(
+      (path) => !/favicon|\/images\/products\/|\/_astro\/portrait\./.test(path),
+    ),
   ).toEqual([]);
   expect(errors).toEqual([]);
 });
