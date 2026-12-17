@@ -1,4 +1,5 @@
-:root[data-theme="dark"] { color-scheme: dark;
+:root[data-theme='dark'] {
+  color-scheme: dark;
   --av-color-bg: #09090b;
   --av-color-surface: #111113;
   --av-color-raised: #18181b;
@@ -11,20 +12,9 @@
   --av-color-accent: #a78bfa;
   --av-color-accent-strong: #c4b5fd;
   --av-color-on-accent: #18181b;
-  --bg: var(--av-color-bg);
-  --surface: var(--av-color-surface);
-  --raised: var(--av-color-raised);
-  --text: var(--av-color-text);
-  --muted: var(--av-color-text-muted);
-  --border: var(--av-color-border);
-  --accent: var(--av-color-accent);
-  --accent-strong: var(--av-color-accent-strong);
-  --button-on-accent: var(--av-color-on-accent);
-  --brand-start: var(--av-color-brand-start);
-  --brand-middle: var(--av-color-brand-middle);
-  --brand-end: var(--av-color-brand-end);
 }
-:root[data-theme="light"] { color-scheme: light;
+:root[data-theme='light'] {
+  color-scheme: light;
   --av-color-bg: #fafafa;
   --av-color-surface: #ffffff;
   --av-color-raised: #f4f4f5;
@@ -37,15 +27,6 @@
   --av-color-accent: #7c3aed;
   --av-color-accent-strong: #6d28d9;
   --av-color-on-accent: #ffffff;
-  --bg: var(--av-color-bg);
-  --surface: var(--av-color-surface);
-  --raised: var(--av-color-raised);
-  --text: var(--av-color-text);
-  --muted: var(--av-color-text-muted);
-  --border: var(--av-color-border);
-  --accent: var(--av-color-accent);
-  --accent-strong: var(--av-color-accent-strong);
-  --button-on-accent: var(--av-color-on-accent);
 }
 :root {
   --av-font-sans: 'Geist Sans', 'Arial', sans-serif;
