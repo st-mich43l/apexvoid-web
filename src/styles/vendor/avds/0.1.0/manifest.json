@@ -1,0 +1,9 @@
+{
+  "name": "@apexvoid/design-system",
+  "version": "0.1.0",
+  "schemaVersion": "1.0.0",
+  "files": {
+    "exports/tokens.css": "34367f51ebe7dab0c7b3043b2df1c1a270a08554f580a2451849a6802ceae278",
+    "exports/tokens.json": "c16ec90a8466e3d1c754bf36b1fa16dc70ab5f0296e752be26bcfe9a29388e22"
+  }
+}
