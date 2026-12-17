@@ -12,18 +12,6 @@
   --av-color-accent: #a78bfa;
   --av-color-accent-strong: #c4b5fd;
   --av-color-on-accent: #18181b;
-  --bg: var(--av-color-bg);
-  --surface: var(--av-color-surface);
-  --raised: var(--av-color-raised);
-  --text: var(--av-color-text);
-  --muted: var(--av-color-text-muted);
-  --border: var(--av-color-border);
-  --accent: var(--av-color-accent);
-  --accent-strong: var(--av-color-accent-strong);
-  --button-on-accent: var(--av-color-on-accent);
-  --brand-start: var(--av-color-brand-start);
-  --brand-middle: var(--av-color-brand-middle);
-  --brand-end: var(--av-color-brand-end);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -39,15 +27,6 @@
   --av-color-accent: #7c3aed;
   --av-color-accent-strong: #6d28d9;
   --av-color-on-accent: #ffffff;
-  --bg: var(--av-color-bg);
-  --surface: var(--av-color-surface);
-  --raised: var(--av-color-raised);
-  --text: var(--av-color-text);
-  --muted: var(--av-color-text-muted);
-  --border: var(--av-color-border);
-  --accent: var(--av-color-accent);
-  --accent-strong: var(--av-color-accent-strong);
-  --button-on-accent: var(--av-color-on-accent);
 }
 :root {
   --av-font-sans: 'Geist Sans', 'Arial', sans-serif;
