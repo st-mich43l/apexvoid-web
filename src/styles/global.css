@@ -1,3 +1,5 @@
+@import './vendor/avds/0.1.0/tokens.css';
+
 @font-face {
   font-family: 'Geist Sans';
   src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2');
@@ -46,19 +48,19 @@
   color-scheme: dark;
   --font-sans: 'Geist Sans', 'Arial', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  --bg: #09090b;
-  --surface: #111113;
-  --raised: #18181b;
-  --text: #fafafa;
-  --muted: #a1a1aa;
-  --brand-start: #7c3aed;
-  --brand-middle: #a855f7;
-  --brand-end: #c4b5fd;
-  --accent: #a78bfa;
-  --accent-strong: #c4b5fd;
+  --bg: var(--av-color-bg);
+  --surface: var(--av-color-surface);
+  --raised: var(--av-color-raised);
+  --text: var(--av-color-text);
+  --muted: var(--av-color-text-muted);
+  --brand-start: var(--av-color-brand-start);
+  --brand-middle: var(--av-color-brand-middle);
+  --brand-end: var(--av-color-brand-end);
+  --accent: var(--av-color-accent);
+  --accent-strong: var(--av-color-accent-strong);
   --accent-hover: #b9a5ff;
-  --button-on-accent: #18181b;
-  --border: #27272a;
+  --button-on-accent: var(--av-color-on-accent);
+  --border: var(--av-color-border);
   --shadow: 0 20px 56px rgb(0 0 0 / 20%);
   --shell: 1320px;
   --page-pad: clamp(22px, 4vw, 64px);
@@ -69,19 +71,19 @@
 }
 html[data-theme='light'] {
   color-scheme: light;
-  --bg: #fafafa;
-  --surface: #fff;
-  --raised: #f4f4f5;
-  --text: #18181b;
-  --muted: #52525b;
-  --brand-start: #5b21b6;
-  --brand-middle: #7c3aed;
-  --brand-end: #a78bfa;
-  --accent: #7c3aed;
-  --accent-strong: #6d28d9;
+  --bg: var(--av-color-bg);
+  --surface: var(--av-color-surface);
+  --raised: var(--av-color-raised);
+  --text: var(--av-color-text);
+  --muted: var(--av-color-text-muted);
+  --brand-start: var(--av-color-brand-start);
+  --brand-middle: var(--av-color-brand-middle);
+  --brand-end: var(--av-color-brand-end);
+  --accent: var(--av-color-accent);
+  --accent-strong: var(--av-color-accent-strong);
   --accent-hover: #6d28d9;
-  --button-on-accent: #fff;
-  --border: #e4e4e7;
+  --button-on-accent: var(--av-color-on-accent);
+  --border: var(--av-color-border);
   --shadow: 0 20px 56px rgb(24 24 27 / 8%);
 }
 * {
