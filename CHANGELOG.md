@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.15.0
+
+AVW-FINAL maintenance preparation. This version is not released; the PR remains
+blocked until canonical AVDS provenance is verified.
+
+### Improved
+
+- Architecture source references now pin the latest reviewed website, Trading, Trading Bot and Fate revisions.
+- A local AVDS synchronization command now requires explicit version, source commit and manifest checksum pins, verifies the manifest and asset contents, and copies artifacts without normalization.
+- Artifact checks verify imported token checksums and that the AVDS mark preserves the approved Web geometry.
+- Product and maintenance documentation now records current repository revisions, deployment verification and known limitations.
+
+### Fixed
+
+- The vendored token manifest now matches the imported generated CSS after PR #28.
+
+### Known limitations
+
+- The independent AVDS repository and published v0.1.0 release could not be verified with connected GitHub access. The reported 404 does not distinguish a missing repository from private or unauthorized access.
+- The bilingual design-system showcase is not published because the canonical release is unverified.
+- Local browser screenshot capture is blocked by the environment's Chromium sandbox restrictions; production visual baselines were not recaptured.
+
 ## 1.14.0
 
 AVW: architecture and engineering showcase.

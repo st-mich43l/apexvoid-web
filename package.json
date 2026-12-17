@@ -1,6 +1,6 @@
 {
   "name": "apexvoid-web",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.28.0",
@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "sync:portfolio": "node scripts/sync-portfolio.mjs",
+    "sync:design-system": "node scripts/sync-design-system.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",

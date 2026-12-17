@@ -4,17 +4,17 @@ The diagrams on `/architecture/` and on the product pages are drawn from the
 typed data in `src/data/architecture/`. Nothing is fetched at run time: this
 page records what was read, at which commit, and what was left out.
 
-**Verified on 16 December 2026.** The commits are in
+**Verified on 17 December 2026.** The commits are in
 `src/data/architecture/sources.ts`, and each drawing links to them.
 
 | Repository             | Commit         |
 | ---------------------- | -------------- |
-| `apexvoid-web`         | `aa57a326dd14` |
+| `apexvoid-web`         | `a2611d3c25f0` |
 | `portfolio`            | `0c9bdf7b5414` |
-| `apexvoid-trading-bot` | `80826c912775` |
-| `apexvoid-trading`     | `8653f5bff015` |
+| `apexvoid-trading-bot` | `07de8001eac5` |
+| `apexvoid-trading`     | `6fb093389db9` |
 | `apexvoid-ledger`      | `67ca22b7a695` |
-| `apexvoid-occult`      | `e8fe973be46b` |
+| `apexvoid-occult`      | `900056c68896` |
 | `apexvoid-photobooth`  | `821c160d72e6` |
 | `ansible-library`      | `d08eee52e7cb` |
 | `action-library`       | `23b1dd232bc1` |
