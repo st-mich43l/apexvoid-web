@@ -1,4 +1,4 @@
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
   --av-color-bg: #09090b;
   --av-color-surface: #111113;
@@ -25,7 +25,7 @@
   --brand-middle: var(--av-color-brand-middle);
   --brand-end: var(--av-color-brand-end);
 }
-:root[data-theme="light"] {
+:root[data-theme='light'] {
   color-scheme: light;
   --av-color-bg: #fafafa;
   --av-color-surface: #ffffff;
@@ -50,8 +50,8 @@
   --button-on-accent: var(--av-color-on-accent);
 }
 :root {
-  --av-font-sans: "Geist Sans", "Arial", sans-serif;
-  --av-font-mono: "Geist Mono", monospace;
+  --av-font-sans: 'Geist Sans', 'Arial', sans-serif;
+  --av-font-mono: 'Geist Mono', monospace;
   --av-space-0: 0;
   --av-space-1: 0.25rem;
   --av-space-2: 0.5rem;
