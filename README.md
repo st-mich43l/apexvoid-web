@@ -86,7 +86,7 @@ Configure them under repository Settings → Secrets and variables → Actions. 
 
 The release workflow runs automatically on pushes to `master` (including merged PRs) and also supports manual dispatch from `master`. It runs the `CI` workflow as its validation step, so `CI` does not run separately on pushes to `master`. It deploys the scanned image by digest, then verifies that the new version, commit and digest are what is live; the other products' health is reported and only a new failure fails the run. No production deployment is performed by a pull request. Verification and rollback are described in [operations](docs/operations.md).
 
-Routing handles TLS and HTTP-to-HTTPS redirects. Verify DNS, certificate coverage and renewal and the existing product services before and after release. If the apex returns 502, check that the website container is healthy on the shared network under the expected alias. Do not change email or DNS records as part of the website deployment.
+Routing handles TLS and HTTP-to-HTTPS redirects. Verify DNS, certificate coverage and renewal and the existing product services before and after release. If the apex returns 502, check that the website container is healthy on the shared network under the expected alias. Do not change email or DNS records as part of the website deployment. Long-term ownership, synchronization and incident procedures are in [maintenance](docs/maintenance.md).
 
 No tracking, analytics, form submission, cookies or backend are introduced by this site. The public contact channels are the ones listed in `src/config/site.ts`, approved by the owner. No legal text has been approved. The repository has no selected license.
 

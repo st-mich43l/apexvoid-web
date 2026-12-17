@@ -4,12 +4,12 @@
 
 ## What the site says, and where it comes from
 
-Verified on 11 December 2026 against each repository's default branch and the public site. Recheck a row when its product changes.
+Source revisions refreshed on 17 December 2026. The latest ApexVoid Web production release also recorded HTTP 200 health for all four product roots. Product subroutes below are documented from source; they could not be reached from this workspace because DNS resolution for the product hosts is unavailable.
 
 | Product    | Source repository and revision                       | Destinations                                                       |
 | ---------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| Fate       | `apexvoid-occult` `b51c9fd`                          | `fate.apexvoid.net`                                                |
-| Trading    | `apexvoid-trading` `8653f5b`                         | `trading.apexvoid.net`, `/knowledge-base`, `/trading-bot`          |
+| Fate       | `apexvoid-occult` `900056c`                          | `fate.apexvoid.net`                                                |
+| Trading    | `apexvoid-trading` `6fb0933`                         | `trading.apexvoid.net`, `/knowledge-base`, `/trading-bot`          |
 | Ledger     | `apexvoid-ledger` `67ca22b`                          | `ledger.apexvoid.net`                                              |
 | Photobooth | `apexvoid-photobooth` `821c160`, `webpage` `879cc59` | `photobooth.apexvoid.net`, `/download/`, `/vi/download/`, `/docs/` |
 

@@ -12,6 +12,16 @@ services do.
 These are laboratory numbers and are not a CI gate. The gate is
 `pnpm test:budgets`, which measures bytes.
 
+## Current production CI budget snapshot
+
+The verified 1.14.0 production release at commit `a2611d3` passed the byte
+budgets in Actions run 28 on 17 December 2026. Gzip stylesheet sizes were
+7,385 bytes for the homepage, 8,990 bytes for the founder portfolio and 9,565
+bytes for the architecture page. The portfolio is 10 bytes below its 9,000-byte
+limit. The full budget output is in the CI job log. That workflow does not
+measure Lighthouse, LCP, CLS, TBT or animation frame rate; use the local
+measurement script on a named device before reporting those values.
+
 ## 1.14.0 against 1.13.0
 
 16 December 2026, AVW (architecture diagrams). Production builds, gzip level 9,

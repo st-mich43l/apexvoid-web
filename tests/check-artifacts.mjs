@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 const origin = 'https://apexvoid.net';
@@ -38,6 +39,42 @@ if (
   Object.keys(release).join() !== 'name,version,commit,builtAt'
 )
   throw new Error('Release metadata does not match package.json');
+
+// The consumer keeps a local, byte-for-byte AVDS snapshot. Validate its own
+// manifest and preserve the official mark geometry maintained by the Web repo.
+const avdsRoot = 'src/styles/vendor/avds/0.1.0';
+const avds = JSON.parse(readFileSync(join(avdsRoot, 'manifest.json'), 'utf8'));
+const tokens = JSON.parse(readFileSync(join(avdsRoot, 'tokens.json'), 'utf8'));
+const avdsFiles = {
+  'exports/tokens.css': `${avdsRoot}/tokens.css`,
+  'exports/tokens.json': `${avdsRoot}/tokens.json`,
+  'brand/exports/apexvoid-mark.svg': `${avdsRoot}/apexvoid-mark.svg`,
+};
+if (
+  avds.name !== '@apexvoid/design-system' ||
+  avds.version !== '0.1.0' ||
+  tokens.$schemaVersion !== avds.schemaVersion ||
+  Object.keys(avds.files).sort().join() !== Object.keys(avdsFiles).sort().join()
+)
+  throw new Error('AVDS snapshot manifest or token schema is invalid');
+for (const [artifact, path] of Object.entries(avdsFiles)) {
+  const sha256 = createHash('sha256').update(readFileSync(path)).digest('hex');
+  if (sha256 !== avds.files[artifact])
+    throw new Error(`AVDS artifact checksum mismatch: ${artifact}`);
+}
+const markSource = readFileSync('src/lib/brand/mark.ts', 'utf8');
+const markSvg = readFileSync(`${avdsRoot}/apexvoid-mark.svg`, 'utf8');
+const canonicalViewBox = markSource.match(/MARK_VIEW_BOX = '([^']+)'/)?.[1];
+const canonicalPath = markSource.match(/MARK_PATH =\s*'([^']+)'/s)?.[1];
+if (
+  !canonicalViewBox ||
+  !canonicalPath ||
+  !markSvg.includes(`viewBox="${canonicalViewBox}"`) ||
+  !markSvg.includes(`d="${canonicalPath}"`)
+)
+  throw new Error(
+    'AVDS brand export diverges from the approved Web mark geometry',
+  );
 if (!text('robots.txt').includes(`Sitemap: ${origin}/sitemap-index.xml`))
   throw new Error('Production robots.txt is invalid');
 if (!existsSync('dist/favicon.svg'))

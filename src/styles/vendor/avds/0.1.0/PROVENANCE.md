@@ -1,10 +1,12 @@
-# Vendored AVDS snapshot
+# AVDS snapshot provenance
 
-Version: 0.1.0 (local initialization; not a verified GitHub release)
-Source repository: local `/home/mich43l/Projects/apexvoid-design-system`
-Source commit: 7d3e1992a56906dfad4ec6f3b077b306f21de14b
-Schema: 1.0.0
+- Source repository: `st-mich43l/apexvoid-design-system`
+- Candidate version: `0.1.0`
+- Candidate source revision: `ba046acfb5c546d82e4a687426e5128a1ad4eb4b` (not independently verified)
+- Manifest SHA-256: `9a3f4bbf07284934e39701dd9bc0e08b27b40d1f91c31c4587548ad7b02b298a`
+- Token schema: `1.0.0`
+- Consumer version: `1.15.0`
+- Canonical release verification: Not established
+- Normalization: None; imported files are copied byte-for-byte
 
-This snapshot is included to review integration shape. It must not be treated as
-an approved release artifact until the canonical repository is created, the
-release is generated there, and its checksums are independently verified.
+The candidate pin must be reviewed against the canonical repository release before use. This script validates local structure and checksums; it does not establish repository ownership, that the artifacts exist at the recorded revision, or release authenticity.

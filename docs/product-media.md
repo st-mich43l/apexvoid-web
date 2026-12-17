@@ -8,8 +8,8 @@ Captured on 11 December 2026.
 
 | Product    | Images                                                            | Where they come from                                              | Data shown                                                       |
 | ---------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Fate       | `ziwei-chart`, `ziwei-mobile`, `bazi-chart`, `iching-guide`       | The public site, source `b51c9fd`                                 | Made-up birth details: "Lá số mẫu", 1 January 2000, hour Ngọ     |
-| Trading    | `knowledge-base`, `lesson-chart`, `position-size`, `bot-overview` | The public site, source `8653f5b`                                 | Published teaching material and the calculator's example figures |
+| Fate       | `ziwei-chart`, `ziwei-mobile`, `bazi-chart`, `iching-guide`       | The public site, source `900056c`                                 | Made-up birth details: "Lá số mẫu", 1 January 2000, hour Ngọ     |
+| Trading    | `knowledge-base`, `lesson-chart`, `position-size`, `bot-overview` | The public site, source `6fb0933`                                 | Published teaching material and the calculator's example figures |
 | Ledger     | `overview`, `overview-mobile`, `cash-flow`, `budget`, `loans`     | A local, disposable instance built from `origin/master` `67ca22b` | Invented transactions, accounts, budget, savings and loans       |
 | Photobooth | `booth-welcome`, `guest-looks`, `enhancement-studio`              | Captures committed to `apexvoid-photobooth` `821c160`             | Simulated camera; drawn sample figures                           |
 | Photobooth | `booth-frames`, `booth-result`, `studio-dashboard`                | The product website, `webpage` `879cc59`                          | Demo mode with a simulated camera and sample portraits           |
