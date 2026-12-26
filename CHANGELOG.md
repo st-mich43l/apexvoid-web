@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.17.0
+
+### Added
+
+- An architecture diagram of the founder portfolio, mich43l.pro: how its content is built, checked, released and served from AWS, and how an approved copy reaches the founder page here. The founder page links to it.
+
+### Changed
+
+- The architecture page's document budget is 28,000 bytes, for four diagrams instead of three.
+
+### Security
+
+- `domutils` is held at a patched version. Its advisories stopped the 1.16.0 release at the dependency audit.
+
 ## 1.16.0
 
 Product screenshots, facts and architecture refreshed against the current sources.

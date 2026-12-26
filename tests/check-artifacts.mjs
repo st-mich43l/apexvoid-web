@@ -141,7 +141,7 @@ for (const prefix of ['', 'vi/']) {
 // Each drawing is published once, on the page that owns it.
 const drawings = {
   '': [],
-  'architecture/': ['ecosystem', 'infrastructure', 'delivery'],
+  'architecture/': ['ecosystem', 'infrastructure', 'delivery', 'portfolio'],
   'products/fate/': ['fate'],
   'products/trading/': ['trading-system', 'trading-lifecycle'],
   'products/ledger/': ['ledger', 'ledger-bank-sync'],

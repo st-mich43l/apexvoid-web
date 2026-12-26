@@ -115,6 +115,19 @@ and ports.
   `docs/ARCHITECTURE.md` and `docs/PRINTING.md` disagree about Windows print
   submission, the drawing follows `PRINTING.md` and the code.
 
+### 10 Founder portfolio
+
+- **Read:** `portfolio` `README.md`, `docs/architecture.md`,
+  `docs/public-profile.md`, `docs/aws-deployment.md`, `infra/main.tf`,
+  `infra/cloudfront-static-routes.js`, `.github/workflows/ci.yml`;
+  `apexvoid-web` `docs/founder-portfolio.md`, `src/data/founder/`.
+- **Limits:** hosting is drawn from the Terraform. On the verification date
+  mich43l.pro reported the pinned commit and served `/vi/portfolio/`, which
+  shows the page routing is live. Continuous integration checks the code; the
+  uploaded release is a separate manual step.
+- **Omitted:** bucket and distribution identifiers, account and state backend
+  details, certificate and record values.
+
 ## Changing a diagram
 
 1. Read the source repository first. Do not draw what it does not show.

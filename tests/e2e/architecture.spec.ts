@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { collectErrors, themes, useTheme } from './helpers';
 
 const pages = {
-  '/architecture/': ['ecosystem', 'infrastructure', 'delivery'],
+  '/architecture/': ['ecosystem', 'infrastructure', 'delivery', 'portfolio'],
   '/products/fate/': ['fate'],
   '/products/trading/': ['trading-system', 'trading-lifecycle'],
   '/products/ledger/': ['ledger', 'ledger-bank-sync'],
