@@ -22,11 +22,11 @@ const budgets = {
 // galaxy, so it is well under the other limits.
 const founderBudgets = { ...budgets, stylesheets: 9_000 };
 
-// The architecture page is its drawings: three of them, each at two widths, as
+// The architecture page is its drawings: four of them, each at two widths, as
 // inline SVG and text. No images, no galaxy and no framework.
 const architectureBudgets = {
   ...budgets,
-  document: 24_000,
+  document: 28_000,
   stylesheets: 10_000,
 };
 

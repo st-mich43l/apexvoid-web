@@ -81,7 +81,7 @@ export interface Source {
 
 export interface Diagram {
   id: string;
-  /** Position in the showcase, "01" to "09". */
+  /** Position in the showcase, "01" to "10". */
   number: string;
   /** Product slug; the diagram follows that product's visibility. */
   product?: string;

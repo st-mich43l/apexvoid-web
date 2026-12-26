@@ -22,6 +22,14 @@ limit. The full budget output is in the CI job log. That workflow does not
 measure Lighthouse, LCP, CLS, TBT or animation frame rate; use the local
 measurement script on a named device before reporting those values.
 
+## 1.17.0 architecture page
+
+26 December 2026. The founder portfolio diagram makes four drawings on
+`/architecture/` instead of three, as inline SVG and text at two widths each.
+As `pnpm test:budgets` measures it, the document is 24,383 bytes in English and
+25,993 in Vietnamese, so its budget went from 24,000 to 28,000. Stylesheets,
+scripts, fonts and requests are unchanged, and `/portfolio/` only gains a link.
+
 ## 1.14.0 against 1.13.0
 
 16 December 2026, AVW (architecture diagrams). Production builds, gzip level 9,
@@ -39,8 +47,8 @@ bytes.
 The diagrams are inline SVG, both layouts in the document, so they cost HTML
 rather than requests. No script file, font or image is added; the diagram
 controls are a small inline script, and homepage JavaScript is unchanged.
-`/architecture/` in both languages is held to 24,000 bytes of document and
-10,000 of stylesheets; the other homepage budgets apply to it unchanged.
+`/architecture/` in both languages was held to 24,000 bytes of document (28,000
+since 1.17.0) and 10,000 of stylesheets; the other homepage budgets apply to it unchanged.
 
 ## 1.12.0 against 1.11.0
 

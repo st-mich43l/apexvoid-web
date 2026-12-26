@@ -65,11 +65,11 @@ const texts = (value: unknown): { en: string; vi: string }[] => {
 };
 
 describe('architecture registry', () => {
-  it('holds the nine numbered diagrams with unique identities', () => {
+  it('holds the ten numbered diagrams with unique identities', () => {
     expect(diagrams.map((diagram) => diagram.number)).toEqual(
-      Array.from({ length: 9 }, (_, i) => `0${i + 1}`),
+      Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(2, '0')),
     );
-    expect(new Set(diagrams.map((diagram) => diagram.id)).size).toBe(9);
+    expect(new Set(diagrams.map((diagram) => diagram.id)).size).toBe(10);
     for (const diagram of diagrams)
       for (const list of [
         diagram.nodes,
@@ -146,6 +146,7 @@ describe('visibility', () => {
       'ecosystem',
       'infrastructure',
       'delivery',
+      'portfolio',
     ]);
     expect(
       visibleProducts(products).map((product) => [

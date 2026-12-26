@@ -9,6 +9,7 @@ import { fate } from './fate';
 import { infrastructure } from './infrastructure';
 import { bankSync, ledger } from './ledger';
 import { photobooth } from './photobooth';
+import { portfolio } from './portfolio';
 import { tradingLifecycle, tradingSystem } from './trading';
 import type { Diagram, Layout } from './types';
 
@@ -22,6 +23,7 @@ export const diagrams: Diagram[] = [
   bankSync,
   fate,
   photobooth,
+  portfolio,
 ];
 
 const pick = <T>(record: Record<string, T>, keep: Set<string>) =>

@@ -163,6 +163,7 @@ interface Dictionary {
     recordTitle: string;
     recordText: string;
     recordLink: string;
+    built: string;
     contact: string;
     aboutText: string;
     meet: string;
@@ -446,6 +447,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       recordText:
         'Experience, projects, education and certifications are on my personal portfolio.',
       recordLink: 'View experience and projects',
+      built: 'How my portfolio is built',
       contact: 'Get in touch',
       aboutText: 'ApexVoid was founded by',
       meet: 'Meet the founder',
@@ -739,6 +741,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       recordText:
         'Kinh nghiệm, dự án, học vấn và chứng chỉ có trên trang hồ sơ cá nhân của tôi.',
       recordLink: 'Xem kinh nghiệm và dự án',
+      built: 'Portfolio được xây thế nào',
       contact: 'Liên hệ',
       aboutText: 'ApexVoid được sáng lập bởi',
       meet: 'Gặp nhà sáng lập',
