@@ -4,11 +4,11 @@
 
 ## What the site says, and where it comes from
 
-Source revisions refreshed on 17 December 2026. The latest ApexVoid Web production release also recorded HTTP 200 health for all four product roots. Product subroutes below are documented from source; they could not be reached from this workspace because DNS resolution for the product hosts is unavailable.
+Source revisions refreshed on 26 December 2026. The latest ApexVoid Web production release also recorded HTTP 200 health for all four product roots. Product subroutes below are documented from source; they could not be reached from this workspace because DNS resolution for the product hosts is unavailable.
 
 | Product    | Source repository and revision                       | Destinations                                                       |
 | ---------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| Fate       | `apexvoid-occult` `900056c`                          | `fate.apexvoid.net`                                                |
+| Fate       | `apexvoid-occult` `c1f68b7`                          | `fate.apexvoid.net`                                                |
 | Trading    | `apexvoid-trading` `6fb0933`                         | `trading.apexvoid.net`, `/knowledge-base`, `/trading-bot`          |
 | Ledger     | `apexvoid-ledger` `67ca22b`                          | `ledger.apexvoid.net`                                              |
 | Photobooth | `apexvoid-photobooth` `821c160`, `webpage` `879cc59` | `photobooth.apexvoid.net`, `/download/`, `/vi/download/`, `/docs/` |
@@ -24,7 +24,7 @@ Public URLs match the routes in `apexvoid-routing` `92a50af`.
 
 Capabilities listed on the site:
 
-- **Fate** (live under the name Void Occult): Zi Wei Dou Shu charts, BaZi Four Pillars, I Ching and Liu Yao reading guides, copy and export, AI-assisted interpretation in the Zi Wei tool.
+- **Fate** (live under the name ApexVoid Occult): Zi Wei Dou Shu charts, BaZi Four Pillars, I Ching and Liu Yao reading guides, copy and export for both charts, AI-assisted interpretation of Nam Phái Zi Wei charts.
 - **Trading**: bilingual knowledge base, market structure and price action, strategy and risk lessons, interactive tools, an eight-tool trading toolkit, a public introduction to the Trading Bot.
 - **Ledger**: income and expenses, monthly budgets, cash flow, net worth, saving pot, loans, optional SePay bank activity.
 - **Photobooth**: Canon and webcam capture, guest sessions, frames, colour styles, local media library, printing and export.
@@ -37,7 +37,7 @@ Capabilities listed on the site:
 
 - Version numbers and release dates. Photobooth releases often, so the site links to its download page. Executables and release archives stay on that site.
 - Lesson counts and strategy details for Trading, anything about which strategies trade live, and any account or performance figure.
-- Fate's research or experimental scoring modules.
+- Fate's research or experimental scoring modules, including the yearly score panel under the chart.
 - Real data of any kind. See [`product-media.md`](product-media.md).
 
 ## Rules for copy

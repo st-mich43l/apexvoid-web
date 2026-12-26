@@ -4,19 +4,19 @@ The diagrams on `/architecture/` and on the product pages are drawn from the
 typed data in `src/data/architecture/`. Nothing is fetched at run time: this
 page records what was read, at which commit, and what was left out.
 
-**Verified on 17 December 2026.** The commits are in
+**Verified on 26 December 2026.** The commits are in
 `src/data/architecture/sources.ts`, and each drawing links to them.
 
 | Repository             | Commit         |
 | ---------------------- | -------------- |
-| `apexvoid-web`         | `a2611d3c25f0` |
+| `apexvoid-web`         | `270c765e8518` |
 | `portfolio`            | `0c9bdf7b5414` |
-| `apexvoid-trading-bot` | `07de8001eac5` |
+| `apexvoid-trading-bot` | `c7828a6e28ba` |
 | `apexvoid-trading`     | `6fb093389db9` |
 | `apexvoid-ledger`      | `67ca22b7a695` |
-| `apexvoid-occult`      | `900056c68896` |
+| `apexvoid-occult`      | `c1f68b7ce4d7` |
 | `apexvoid-photobooth`  | `821c160d72e6` |
-| `ansible-library`      | `d08eee52e7cb` |
+| `ansible-library`      | `2105fb8162cc` |
 | `action-library`       | `23b1dd232bc1` |
 | `apexvoid-routing`     | `92a50afcfd98` |
 
@@ -96,13 +96,14 @@ and ports.
 ### 08 Fate calculation and analysis
 
 - **Read:** `apexvoid-occult` `docs/architecture/README.md`,
-  `docs/architecture/ziwei-system.md`, `README.md`,
+  `docs/architecture/ziwei-system.md`, `docs/privacy.md`, `README.md`,
   `deployment-template/docker-compose.yml.j2`.
 - **Limits:** the running release can be behind the commit read; see Fate's own
   `/version.json`. The drawing describes method, not accuracy: none of it is
   offered as scientific prediction.
-- **Omitted:** research candidates and experimental features, live facial
-  analysis among them.
+- **Omitted:** research candidates and experimental features, the yearly score
+  panel and live facial analysis among them; the model version, which is
+  deployment configuration.
 
 ### 09 Photobooth desktop architecture
 
