@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.16.0
+
+Product screenshots, facts and architecture refreshed against the current sources.
+
+### Changed
+
+- All Fate screenshots show its new interface, taken from the revision that is live, with made-up birth details.
+- Fate is named ApexVoid Occult, as on its own site. Its page now says that AI interpretation covers Nam Phái charts only and sends the chart and question to Google Gemini.
+- The Fate diagram describes what is stored: a keyed identifier and the kind of event, never the user's own words. It also explains questions about other years.
+- Architecture sources pin the latest Fate, Trading Bot, Ansible and website revisions. The Trading Bot diagrams were checked and needed no change; Trading, Ledger, Photobooth, routing, action library and portfolio had not moved.
+- The media script follows Fate's new screens and accepts `FATE_URL` and `CHROME_PATH`.
+
 ## 1.15.0
 
 AVW-FINAL maintenance preparation. This version is not released; the PR remains

@@ -138,8 +138,8 @@ export const fate: Diagram = {
       name: 'Gemini',
       lines: [text('Writes the prose', 'Viết lời luận')],
       responsibility: text(
-        'Writes explanatory text, streamed back. Supported for Nam Phái only. It computes no chart and no score.',
-        'Viết lời diễn giải, trả về dạng luồng. Chỉ hỗ trợ Nam Phái. Không tính lá số hay điểm.',
+        'Writes explanatory text from the chart and the question, streamed back. Supported for Nam Phái only. It computes no chart and no score.',
+        'Viết lời diễn giải từ lá số và câu hỏi, trả về dạng luồng. Chỉ hỗ trợ Nam Phái. Không tính lá số hay điểm.',
       ),
     },
     {
@@ -148,8 +148,8 @@ export const fate: Diagram = {
       name: 'MongoDB',
       lines: [text('Some observations', 'Một số ghi nhận')],
       responsibility: text(
-        'Stores some chart-derived observations and events that users report themselves.',
-        'Lưu một số ghi nhận từ lá số và sự kiện người dùng tự khai.',
+        'When recording is enabled, stores some chart-derived observations and the kind of event a user reports, under a keyed identifier. It never stores the user’s own words.',
+        'Khi bật ghi nhận, lưu một số quan sát từ lá số và loại sự kiện người dùng tự kể, theo mã có khóa. Không lưu nguyên văn lời kể.',
       ),
     },
   ],
@@ -323,6 +323,10 @@ export const fate: Diagram = {
       'Research candidates reach production only through a release.',
       'Nội dung nghiên cứu chỉ vào production qua một lần phát hành.',
     ),
+    text(
+      'When a question needs other years, the browser calculates those charts too; the server only reads them.',
+      'Khi câu hỏi cần xem năm khác, trình duyệt tính luôn lá số các năm đó; máy chủ chỉ đọc.',
+    ),
   ],
   layouts: fateLayouts,
   sources: [
@@ -330,6 +334,7 @@ export const fate: Diagram = {
       'apexvoid-occult',
       'docs/architecture/README.md',
       'docs/architecture/ziwei-system.md',
+      'docs/privacy.md',
       'README.md',
       'deployment-template/docker-compose.yml.j2',
     ),

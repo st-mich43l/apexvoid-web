@@ -3,7 +3,8 @@
 //
 //   node scripts/media/capture-product-media.mjs [fate trading ledger photobooth]
 //
-// Only synthetic input is ever typed. Ledger needs the throwaway instance from
+// Only synthetic input is ever typed. FATE_URL points the Fate captures at a
+// local build when the public site cannot be reached. Ledger needs the throwaway instance from
 // ledger-demo.sh (run it fresh each time); Photobooth takes the approved demo
 // captures from its repository (PHOTOBOOTH_REPO).
 import { execFileSync } from 'node:child_process';
@@ -15,21 +16,26 @@ import sharp from 'sharp';
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const out = `${root}public/images/products`;
 const ledger = process.env.LEDGER_URL ?? 'http://127.0.0.1:8093';
+const fateSite = process.env.FATE_URL ?? 'https://fate.apexvoid.net';
 const photobooth =
   process.env.PHOTOBOOTH_REPO ?? `${root}../apexvoid-photobooth`;
 
 /** Widths published for each shape; the largest is the intrinsic size. */
 const widths = { wide: [640, 960, 1440], tall: [390, 780] };
 
-async function save(product, name, source, shape = 'wide') {
+async function save(product, name, source, shape = 'wide', quality = {}) {
+  const { avif = 52, webp = 76 } = quality;
   await mkdir(`${out}/${product}`, { recursive: true });
   for (const width of widths[shape]) {
     const image = sharp(source).resize({ width });
     const base = `${out}/${product}/${name}-${width}`;
-    await image.clone().avif({ quality: 52, effort: 6 }).toFile(`${base}.avif`);
+    await image
+      .clone()
+      .avif({ quality: avif, effort: 6 })
+      .toFile(`${base}.avif`);
     const { height } = await image
       .clone()
-      .webp({ quality: 76, effort: 6 })
+      .webp({ quality: webp, effort: 6 })
       .toFile(`${base}.webp`);
     console.log(`${product}/${name} ${width}×${height}`);
   }
@@ -65,69 +71,72 @@ async function open(page, url) {
   await page.waitForTimeout(800);
 }
 
-/** Removes the floating donation button, which would cover the chart. */
-const withoutDonate = (page) =>
-  page.evaluate(() => {
-    for (const button of document.querySelectorAll('button'))
-      if (button.textContent.trim() === '❤️') button.remove();
-  });
-
 /** A birth moment that belongs to nobody; the forms arrive pre-filled. */
-const synthetic = { date: '01/01/2000', hour: 'Ngọ', name: 'Lá số mẫu' };
+const synthetic = { date: '2000-01-01', hour: 'Ngọ', gender: 'Nam' };
 
 async function ziwei(page) {
-  await open(page, 'https://fate.apexvoid.net/tu-vi');
-  await page.locator('input[name="name"]').fill(synthetic.name);
-  await page.locator('input[name="solarDate"]').fill(synthetic.date);
-  await page.locator('input[name="solarDate"]').blur();
-  await page.locator('select[name="birthHour"]').selectOption(synthetic.hour);
-  await page.locator('select[name="gender"]').selectOption('male');
-  await page.waitForTimeout(1200);
-  await withoutDonate(page);
+  await open(page, `${fateSite}/tu-vi`);
+  await page.getByLabel('Ngày sinh').fill(synthetic.date);
+  await page.getByLabel('Giờ sinh').selectOption(synthetic.hour);
+  await page.getByLabel('Giới tính').selectOption({ label: synthetic.gender });
+  await page.getByRole('button', { name: 'Lập lá số' }).click();
+  // Refuse to publish anything but the invented birth details.
+  await page.getByText('Nam, 1/1/2000, giờ Ngọ').first().waitFor();
+  await page.waitForTimeout(1500);
 }
 
 async function fate(browser) {
   await session(
     browser,
-    { viewport: { width: 1360, height: 1020 }, deviceScaleFactor: 1.5 },
+    { viewport: { width: 1440, height: 1080 }, deviceScaleFactor: 1.5 },
     async (page) => {
       await ziwei(page);
-      await save('fate', 'ziwei-chart', await page.screenshot());
-
-      await open(page, 'https://fate.apexvoid.net/bat-tu');
-      for (const [id, value] of [
-        ['bazi-birth-day', '1'],
-        ['bazi-birth-month', '1'],
-        ['bazi-birth-year', '2000'],
-      ])
-        await page.locator(`#${id}`).selectOption(value);
-      await page.getByLabel('Giờ sinh').selectOption(synthetic.hour);
-      // The gender select has no label; it is the one offering M and F.
-      await page.locator('select:has(option[value="M"])').selectOption('M');
-      await page.waitForTimeout(800);
-      await withoutDonate(page);
-      await save(
-        'fate',
-        'bazi-chart',
-        await page.screenshot({
-          clip: { x: 0, y: 0, width: 1360, height: 850 },
-        }),
-      );
+      // Dense small text: a little more compression keeps it under the cap.
+      await save('fate', 'ziwei-chart', await page.screenshot(), 'wide', {
+        avif: 42,
+        webp: 60,
+      });
     },
   );
   await session(browser, desktop, async (page) => {
-    await open(page, 'https://fate.apexvoid.net/kinh-dich/luc-hao-co-ban');
-    await withoutDonate(page);
+    await open(page, `${fateSite}/bat-tu`);
+    for (const [label, value] of [
+      ['Năm', '2000'],
+      ['Tháng', '1'],
+      ['Ngày', '1'],
+    ])
+      await page
+        .getByRole('combobox', { name: label, exact: true })
+        .selectOption({ label: value });
+    await page.getByLabel('Giờ sinh').selectOption(synthetic.hour);
+    await page
+      .getByLabel('Giới tính')
+      .selectOption({ label: synthetic.gender });
+    await page.getByRole('button', { name: 'Lập lá số' }).click();
+    await page.waitForTimeout(1500);
+    // Building the chart scrolls the page; frame the four pillars.
+    await page
+      .getByRole('heading', { name: 'Tứ Trụ' })
+      .first()
+      .evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -8));
+    await page.waitForTimeout(500);
+    await save('fate', 'bazi-chart', await page.screenshot());
+
+    await open(page, `${fateSite}/kinh-dich/luc-hao-co-ban`);
     await save('fate', 'iching-guide', await page.screenshot());
   });
   await session(browser, phone, async (page) => {
     await ziwei(page);
-    // Past the form, to the chart itself.
+    // Past the toolbar and the palace index, to the full chart itself.
     await page
-      .getByRole('button', { name: /Dạng đọc/ })
-      .evaluate((button) => button.scrollIntoView({ block: 'start' }));
+      .locator('.traditional-chart')
+      .first()
+      .evaluate((chart) => chart.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(500);
-    await save('fate', 'ziwei-mobile', await page.screenshot(), 'tall');
+    await save('fate', 'ziwei-mobile', await page.screenshot(), 'tall', {
+      webp: 70,
+    });
   });
 }
 
@@ -417,7 +426,9 @@ const jobs = {
   photobooth: photoboothImages,
 };
 const wanted = process.argv.slice(2);
-const browser = await chromium.launch();
+const browser = await chromium.launch(
+  process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
+);
 try {
   for (const name of wanted.length ? wanted : Object.keys(jobs)) {
     if (!jobs[name]) throw new Error(`Unknown product: ${name}`);
