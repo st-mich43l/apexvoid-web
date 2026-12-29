@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.17.1
+
+### Security
+
+- The website's server is nginx 1.31.11 or newer. The base image shipped 1.31.7,
+  which nginx.org lists as vulnerable, and upgrading Alpine packages did not move
+  it. The image scan did not report it. The unused nginx modules are removed.
+
 ## 1.17.0
 
 ### Added
